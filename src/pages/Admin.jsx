@@ -11,8 +11,14 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/components/ui/use-toast";
-import { Trash2, Mail, Users, Settings, Crown, CreditCard, CheckCircle } from "lucide-react";
+import { Trash2, Mail, Users, Settings, Crown, CreditCard, CheckCircle, Copy } from "lucide-react";
 import { useLanguage } from "@/components/common/LanguageProvider";
+import {
+  listCalendarTokens,
+  createCalendarToken,
+  deleteCalendarToken,
+  regenerateCalendarToken
+} from "@/api/calendarClient";
 
 const SUBSCRIPTION_PLANS = [
   {
@@ -219,13 +225,18 @@ export default function Admin() {
         <p className="text-gray-600">{t('manageFamlySettings') || 'Manage your famly settings and members.'}</p>
       </div>
 
+
       <Tabs defaultValue="members" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="members">{t('members') || 'Leden'}</TabsTrigger>
           <TabsTrigger value="invitations">{t('invitations') || 'Uitnodigingen'}</TabsTrigger>
           <TabsTrigger value="subscription">{t('subscription') || 'Abonnement'}</TabsTrigger>
           <TabsTrigger value="settings">{t('settings') || 'Instellingen'}</TabsTrigger>
+          <TabsTrigger value="calendar">{t('calendarLinks') || 'Calendar Links'}</TabsTrigger>
         </TabsList>
+        <TabsContent value="calendar" className="space-y-4">
+          <CalendarSharing family={family} />
+        </TabsContent>
 
         <TabsContent value="members" className="space-y-4">
           <Card>
@@ -454,4 +465,137 @@ export default function Admin() {
       </Tabs>
     </div>
   );
+}
+
+// CalendarSharing Component
+function CalendarSharing({ family }) {
+  const [tokens, setTokens] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [creating, setCreating] = useState(false);
+  const [newName, setNewName] = useState("");
+  const { toast } = useToast();
+  const { t } = useLanguage();
+
+  useEffect(() => {
+    fetchTokens();
+  }, []);
+
+  async function fetchTokens() {
+    setLoading(true);
+    try {
+      const data = await listCalendarTokens();
+      setTokens(data.tokens || data);
+    } catch (e) {
+      toast({ title: "Failed to load tokens", variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleCreate(e) {
+    e.preventDefault();
+    if (!newName) return;
+    setCreating(true);
+    try {
+      const created = await createCalendarToken(newName);
+      setNewName("");
+      toast({ title: t('calendarLinkCreated') || "Calendar link created" });
+      fetchTokens();
+    } catch (e) {
+      toast({ title: "Failed to create link", variant: "destructive" });
+    } finally {
+      setCreating(false);
+    }
+  }
+
+  async function handleDelete(id) {
+    if (!window.confirm(t('confirmDeleteCalendarLink') || "Delete this calendar link?")) return;
+    try {
+      await deleteCalendarToken(id);
+      toast({ title: t('calendarLinkDeleted') || "Calendar link deleted" });
+      fetchTokens();
+    } catch (e) {
+      toast({ title: "Failed to delete link", variant: "destructive" });
+    }
+  }
+
+  async function handleRegenerate(id) {
+    if (!window.confirm(t('confirmRegenerateCalendarLink') || "Regenerate this calendar link? Old link will stop working.")) return;
+    try {
+      await regenerateCalendarToken(id);
+      toast({ title: t('calendarLinkRegenerated') || "Calendar link regenerated" });
+      fetchTokens();
+    } catch (e) {
+      toast({ title: "Failed to regenerate link", variant: "destructive" });
+    }
+  }
+
+  function handleCopy(url) {
+    navigator.clipboard.writeText(url);
+    toast({ title: t('copiedToClipboard') || "Copied to clipboard" });
+  }
+
+  const FEED_BASE = `${window.location.origin}/api/calendar/feed`;
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <CalendarIcon className="w-5 h-5" />
+          {t('calendarLinks') || 'Calendar Links'}
+        </CardTitle>
+        <p className="text-gray-500 text-sm">{t('calendarLinksDesc') || 'Share your family calendar securely with external apps (e.g. Outlook, Google Calendar) using these links.'}</p>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <form onSubmit={handleCreate} className="flex gap-2 items-end">
+          <Input
+            value={newName}
+            onChange={e => setNewName(e.target.value)}
+            placeholder={t('calendarLinkName') || 'Device or app name'}
+            disabled={creating}
+            required
+          />
+          <Button type="submit" disabled={creating}>
+            {creating ? t('creating') || 'Creating...' : t('createCalendarLink') || 'Create link'}
+          </Button>
+        </form>
+        {loading ? (
+          <div>{t('loading') || 'Loading'}...</div>
+        ) : tokens.length === 0 ? (
+          <div className="text-gray-500">{t('noCalendarLinks') || 'No calendar links yet.'}</div>
+        ) : (
+          <div className="space-y-3">
+            {tokens.map(token => {
+              const url = `${FEED_BASE}/${token.token}.ics`;
+              return (
+                <div key={token.id} className="flex flex-col md:flex-row md:items-center md:justify-between bg-gray-50 rounded-lg p-3 gap-2">
+                  <div className="flex-1">
+                    <div className="font-medium text-gray-900 flex items-center gap-2">{token.name}
+                      {!token.is_active && <Badge variant="destructive">{t('inactive') || 'Inactive'}</Badge>}
+                    </div>
+                    <div className="text-xs text-gray-500">{url}</div>
+                    <div className="text-xs text-gray-400 mt-1">
+                      {t('lastUsed') || 'Last used'}: {token.last_used_at ? new Date(token.last_used_at).toLocaleString() : t('never') || 'Never'}
+                      {token.last_used_ip && ` (${token.last_used_ip})`}
+                    </div>
+                  </div>
+                  <div className="flex gap-2 items-center mt-2 md:mt-0">
+                    <Button size="icon" variant="ghost" onClick={() => handleCopy(url)} title={t('copyLink') || 'Copy link'}>
+                      <Copy className="w-4 h-4" />
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => handleRegenerate(token.id)}>{t('regenerate') || 'Regenerate'}</Button>
+                    <Button size="sm" variant="destructive" onClick={() => handleDelete(token.id)}>{t('delete') || 'Delete'}</Button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function CalendarIcon(props) {
+  return <svg {...props} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>;
 }

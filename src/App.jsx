@@ -19,6 +19,7 @@ import Tasks from '@/pages/Tasks';
 import Events from '@/pages/Events';
 import Wishlist from '@/pages/Wishlist';
 import FamilyMembers from '@/pages/FamilyMembers';
+import FamilyMemberPage from '@/pages/FamilyMemberPage';
 import Connectors from '@/pages/Connectors';
 import Chat from '@/pages/Chat';
 import AIAssistant from '@/pages/AIAssistant';
@@ -50,6 +51,7 @@ function App() {
           <Route path="/events" element={<RequireAuth><PageWithLayout><Events /></PageWithLayout></RequireAuth>} />
           <Route path="/wishlist" element={<RequireAuth><PageWithLayout><Wishlist /></PageWithLayout></RequireAuth>} />
           <Route path="/familymembers" element={<RequireAuth><PageWithLayout><FamilyMembers /></PageWithLayout></RequireAuth>} />
+          <Route path="/member/:id" element={<RequireAuth><PageWithLayout><FamilyMemberPage /></PageWithLayout></RequireAuth>} />
           <Route path="/connectors" element={<RequireAuth><PageWithLayout><Connectors /></PageWithLayout></RequireAuth>} />
           <Route path="/chat" element={<RequireAuth><PageWithLayout><Chat /></PageWithLayout></RequireAuth>} />
           <Route path="/aiassistant" element={<RequireAuth><PageWithLayout><AIAssistant /></PageWithLayout></RequireAuth>} />
