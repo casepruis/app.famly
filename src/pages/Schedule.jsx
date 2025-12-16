@@ -181,6 +181,7 @@ export default function Schedule() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [dashboardFavorite, setDashboardFavorite] = useState(null);
   const [isMembersSidebarOpen, setIsMembersSidebarOpen] = useState(false);
+  const [isAiProcessing, setIsAiProcessing] = useState(false);
   const familyId = user?.family_id;
   
   const navigate = useNavigate();
@@ -274,6 +275,7 @@ export default function Schedule() {
     console.log('🚀 [SCHEDULE] editType:', editType);
     console.log('🚀 [SCHEDULE] familyId from context:', familyId);
     
+    setIsAiProcessing(true);
     try {
       // Use shared event service for AI processing
       const eventService = createEventService(familyId, familyMembers);
@@ -294,10 +296,12 @@ export default function Schedule() {
           tasks: reviewPayload.aiResult?.suggestedTasks?.length || 0,
           insights: reviewPayload.planningInsights?.length || 0
         });
+        setIsAiProcessing(false);
         setIsReviewDialogOpen(true);
       } else {
         console.log('🔍 [SCHEDULE] No suggestions, proceeding directly to save');
-        handleConfirmSave(reviewPayload.originalEvent, [], editType);
+        await handleConfirmSave(reviewPayload.originalEvent, [], editType);
+        setIsAiProcessing(false);
       }
     } catch (err) {
       console.error("🚨 [SCHEDULE] ===== HANDLEPROCESSSAVE ERROR =====");
@@ -306,7 +310,8 @@ export default function Schedule() {
       console.error("🚨 [SCHEDULE] Error message:", err.message);
       console.error("🚨 [SCHEDULE] Error stack:", err.stack);
       console.error("🚨 [SCHEDULE] ===== PROCEEDING TO SAVE WITHOUT AI =====");
-      handleConfirmSave(eventData, [], editType);
+      await handleConfirmSave(eventData, [], editType);
+      setIsAiProcessing(false);
     }
   };
 
@@ -748,8 +753,17 @@ export default function Schedule() {
   }
 
   return (
-    <div className="p-4 sm:p-6 h-full flex flex-col">
+    <div className="p-4 sm:p-6 h-full flex flex-col relative">
       <Joyride steps={scheduleTourSteps} run={runTour} onComplete={handleTourComplete} />
+
+      {/* AI Processing Overlay */}
+      {isAiProcessing && (
+        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm">
+          <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+          <div className="mt-4 text-blue-700 font-semibold text-xl">FamlyAI is trying to help...</div>
+          <div className="mt-2 text-gray-600 text-sm">Analyzing your event and generating suggestions</div>
+        </div>
+      )}
 
       <div className="flex flex-col lg:flex-row gap-6 flex-1 min-h-0">
         {isMembersSidebarOpen && (

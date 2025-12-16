@@ -9,7 +9,7 @@ import { createPageUrl } from "@/utils";
 import MemberDialog from "../components/familymembers/MemberDialog";
 import { useToast } from "@/components/ui/use-toast";
 import { useLanguage } from "@/components/common/LanguageProvider";
-import { MoreHorizontal, Trash, Edit, Gift, MessageCircle, Bot, User as UserIcon, Mail, Plus } from "lucide-react";
+import { MoreHorizontal, Trash, Edit, Gift, MessageCircle, Bot, User as UserIcon, Mail, Plus, Settings } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import Joyride from "../components/common/Joyride";
 import { SendEmail } from "@/api/integrations";
@@ -512,7 +512,11 @@ const handleSave = async (memberData) => {
                           {member.name ? member.name.charAt(0) : '?'}
                         </span>
                       </div>
-                      <h3 className="font-semibold text-gray-900 text-lg">{member.name || 'Unknown'}</h3>
+                      <h3 className="font-semibold text-gray-900 text-lg">
+                        <Button variant="link" className="p-0 h-auto min-h-0 text-lg" onClick={() => navigate(`/member/${member.id}`)}>
+                          {member.name || 'Unknown'}
+                        </Button>
+                      </h3>
                       <p className="text-sm text-gray-500 capitalize mb-2">{t(member.role) || member.role || 'Unknown'}</p>
 
                       {/* Show connection status and email */}
@@ -560,9 +564,9 @@ const handleSave = async (memberData) => {
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-48">
-                              <DropdownMenuItem onClick={() => handleEdit(member)}>
-                                <Edit className="mr-2 h-4 w-4" />
-                                {t('edit') || 'Edit'}
+                              <DropdownMenuItem onClick={() => navigate(`/member/${member.id}`)}>
+                                <Settings className="mr-2 h-4 w-4" />
+                                {t('configure') || 'Configure'}
                               </DropdownMenuItem>
                               {member.pending_user_email && (
                                 <DropdownMenuItem onClick={() => handleResendInvitation(member)}>
