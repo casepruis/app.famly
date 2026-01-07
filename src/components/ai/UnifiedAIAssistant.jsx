@@ -481,24 +481,35 @@ export default function UnifiedAIAssistant({ conversationContext, allFamilyMembe
       console.log('🤖 Using backend agent for:', messageText.substring(0, 50));
       
       const response = await AIAgent.chat(familyId, messageText, {
-        language: languageToUse
+        language: languageToUse,
+        // Include family context for better responses
+        familyMembers: allFamilyMembers,
+        conversationHistory: conversation.slice(-3), // Last 3 messages for basic context
+        user: user
       });
       
       console.log('🤖 Agent response:', response);
       
+      // Handle different response formats from backend
+      const responseMessage = response.message || response.response || response.content || 'No response';
+      const suggestions = response.suggestions || response.actions || [];
+      
       // Add the agent's response message
       setConversation(prev => [
         ...prev,
-        { role: 'assistant', content: response.message }
+        { role: 'assistant', content: responseMessage }
       ]);
       
       // Process any suggestions from the agent
-      if (response.suggestions && response.suggestions.length > 0) {
+      console.log('🔍 Checking for suggestions in response:', { suggestions, hasLength: suggestions.length });
+      if (suggestions && suggestions.length > 0) {
+        console.log('✅ Found suggestions:', suggestions);
         const tasks = [];
         const events = [];
         const wishlist = [];
         
-        for (const suggestion of response.suggestions) {
+        for (const suggestion of suggestions) {
+          console.log('📝 Processing suggestion:', suggestion);
           if (suggestion.action_type === 'create_task') {
             tasks.push({
               ...suggestion.action_data,
@@ -515,6 +526,7 @@ export default function UnifiedAIAssistant({ conversationContext, allFamilyMembe
         }
         
         if (tasks.length || events.length || wishlist.length) {
+          console.log('🎯 Creating pending action with:', { tasks, events, wishlist });
           const eventsWithSelection = events.map((e, idx) => ({
             id: e.id || `event-${Date.now()}-${idx}`,
             selected: true,
@@ -529,7 +541,15 @@ export default function UnifiedAIAssistant({ conversationContext, allFamilyMembe
               language: languageToUse,
             }
           });
+          console.log('✅ Pending action set - confirmation panel should appear');
         }
+      } else {
+        console.log('ℹ️ No suggestions found in backend response');
+        console.log('⚠️ Backend LLM should return structured task suggestions instead of conversational responses');
+        console.log('🔄 Consider improving the backend agent to return action_type and action_data for task creation');
+        
+        // Log the response to help debug why backend isn't returning suggestions
+        console.log('Backend response for debugging:', { responseMessage, suggestions, originalResponse: response });
       }
       
       // Refresh data if tool calls were made
@@ -873,146 +893,170 @@ export default function UnifiedAIAssistant({ conversationContext, allFamilyMembe
               <MessageCircle className="w-12 h-12 mx-auto text-gray-300 mb-2" />
               <p className="mb-1 font-medium">{t('aiAssistantTitle') || 'Your personal assistant'}</p>
               <p className="text-sm text-gray-500 mb-4">{t('aiAssistantTagline') || 'How can I simplify your family life?'}</p>
+              
+              {/* Simple Quick Action Buttons */}
+              <div className="flex flex-wrap gap-2 justify-center mb-4">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleSend(t('scheduleAppointmentPrompt') || "Schedule my appointment for tomorrow")}
+                  disabled={isProcessing || !!pendingAction}
+                  className="text-xs bg-white hover:bg-blue-50 border-blue-200 text-blue-700"
+                >
+                  📅 {t('scheduleAppointment') || 'Schedule appointment'}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleSend(t('createTaskPrompt') || "Create a task to tidy my room")}
+                  disabled={isProcessing || !!pendingAction}
+                  className="text-xs bg-white hover:bg-blue-50 border-blue-200 text-blue-700"
+                >
+                  ✅ {t('createTask') || 'Create task'}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleSend(t('addToWishlistPrompt') || "Add a new game to my wishlist")}
+                  disabled={isProcessing || !!pendingAction}
+                  className="text-xs bg-white hover:bg-blue-50 border-blue-200 text-blue-700"
+                >
+                  🎯 {t('addToWishlist') || 'Add to wishlist'}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleSend(t('showSchedulePrompt') || "Show my family's schedule")}
+                  disabled={isProcessing || !!pendingAction}
+                  className="text-xs bg-white hover:bg-blue-50 border-blue-200 text-blue-700"
+                >
+                  👥 {t('showSchedule') || 'Show schedule'}
+                </Button>
+              </div>
+              
               <div className="text-sm space-y-1 text-gray-400">
-                <p>"{t('scheduleMyAppointment') || "Schedule my appointment for tomorrow"}"</p>
-                <p>"{t('addToMyWishlist') || "Add a new game to my wishlist"}"</p>
-                <p>"{t('createMyTasks') || "Create a task to tidy my room"}"</p>
-                <p>"{t('showMyWishlist') || "Show my wishlist"}"</p>
+                <p>{t('aiHelpText') || 'Click a button above or type your request'}</p>
               </div>
             </motion.div>
-          ) : conversation.map((msg, index) => (
-            <motion.div
-              key={index}
-              layout
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className={`flex items-end gap-2 ${msg.role === 'user' ? 'justify-end' : 'items-start'}`}
-            >
-              {msg.role === 'assistant' && (
-                <div className="w-8 h-8 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 flex items-center justify-center shrink-0">
-                  <Bot className="w-5 h-5 text-white" />
-                </div>
-              )}
-              <div className="flex flex-col" style={{ alignItems: msg.role === 'user' ? 'flex-end' : 'flex-start' }}>
-                <div
-                  className={`max-w-md p-3 rounded-2xl break-words ${
-                    msg.role === 'user'
-                      ? 'bg-blue-500 text-white rounded-br-lg'
-                      : 'bg-white text-gray-800 border rounded-bl-lg'
+          ) : (
+            conversation.map((msg, index) => (
+              <motion.div
+                key={index}
+                layout
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className={`flex items-end gap-2 ${msg.role === 'user' ? 'justify-end' : 'items-start'}`}
+              >
+                  {msg.role === 'assistant' && (
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 flex items-center justify-center shrink-0">
+                      <Bot className="w-5 h-5 text-white" />
+                    </div>
+                  )}
+                  <div className="flex flex-col" style={{ alignItems: msg.role === 'user' ? 'flex-end' : 'flex-start' }}>
+                    <div
+                      className={`rounded-2xl break-words ${
+                        msg.role === 'user'
+                          ? 'bg-blue-500 text-white rounded-br-lg max-w-md'
+                      : 'bg-white text-gray-800 border rounded-bl-lg max-w-2xl'
                   }`}
                 >
-                  <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
-                </div>
+                  {/* Chat message content */}
+                  <div className="p-3">
+                    <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
+                  </div>
 
-                {/* Review panel using shared components */}
-
-                {index === conversation.length - 1 && pendingAction && (
-                  <ActionReviewPanel
-                    tasks={pendingAction.action_payload?.tasks || []}
-                    events={pendingAction.action_payload?.events || []}
-                    wishlist={pendingAction.action_payload?.items || []}
-                    familyMembers={allFamilyMembers}
-                    onCancel={handleCancelAction}
-                    confirmLabel="Yes, sounds good"
-                    cancelLabel="Cancel"
-                    onConfirm={async (confirmed) => {
-                      const { tasks = [], events = [], items = [] } = confirmed;
-                      const familyId = user?.family_id;
-                      const language = pendingAction.action_payload?.language || currentLanguage;
-                      
-                      try {
-                        if (tasks && tasks.length) await Task.bulkCreate(tasks);
-                        
-                        let createdEvents = [];
-                        if (events && events.length) {
-                          console.log('🔧 DEBUG: bulkCreate events triggered');
-                          console.log('🔧 DEBUG: Raw events array:', events);
-                          // Apply timezone conversion to all events and add language
-                          const convertedEvents = events.map(event => {
-                            const converted = convertEventPayloadTimezone(event, allFamilyMembers);
-                            if (language) {
-                              converted.language = language;
-                              console.log('🔧 DEBUG: Added language to bulk event:', converted.language);
-                            }
-                            return converted;
-                          });
-                          console.log('🔧 DEBUG: After bulk conversion:', convertedEvents);
-                          createdEvents = await ScheduleEvent.bulkCreate(convertedEvents);
-                        }
-                        if (items && items.length) await WishlistItem.bulkCreate(items);
-                        
-                        if ((tasks && tasks.length) || (events && events.length) || (items && items.length)) {
-                          setConversation(prev => ([...prev, { role: 'assistant', content: 'Items added!' }]));
-                        }
-                        
-                        // Note: Backend agent already includes task suggestions in its response
-                        // No additional AI analysis needed for events created via agent
-                        if (false && createdEvents.length > 0 && familyId) { // Disabled - agent handles this
-                          setPendingAction(null); // Clear current pending action first
-                          setIsProcessing(true);
+                  {/* Embedded suggestions within the same chat bubble */}
+                  {index === conversation.length - 1 && pendingAction && (
+                    <div className="border-t border-gray-100">
+                      <ActionReviewPanel
+                        tasks={pendingAction.action_payload?.tasks || []}
+                        events={pendingAction.action_payload?.events || []}
+                        wishlist={pendingAction.action_payload?.items || []}
+                        familyMembers={allFamilyMembers}
+                        onCancel={handleCancelAction}
+                        confirmLabel="Yes, sounds good"
+                        cancelLabel="Cancel"
+                        onConfirm={async (confirmed) => {
+                          const { tasks = [], events = [], items = [] } = confirmed;
+                          const familyId = user?.family_id;
+                          const language = pendingAction.action_payload?.language || currentLanguage;
                           
                           try {
-                            console.log('🤖 Analyzing created events for suggestions...');
+                            // Convert confirmed items back to suggestions format for backend
+                            const suggestions = [
+                              ...tasks.map(task => ({
+                                id: task.id || `task-${Date.now()}`,
+                                title: task.title,
+                                description: task.description || `Task: ${task.title}`,
+                                action_type: "create_task",
+                                action_data: task,
+                                priority: task.priority || "medium"
+                              })),
+                              ...events.map(event => ({
+                                id: event.id || `event-${Date.now()}`,
+                                title: event.title,
+                                description: event.description || `Event: ${event.title}`,
+                                action_type: "create_event", 
+                                action_data: event,
+                                priority: "medium"
+                              })),
+                              ...items.map(item => ({
+                                id: item.id || `item-${Date.now()}`,
+                                title: item.name || item.title,
+                                description: item.description || item.notes || `Wishlist item: ${item.name || item.title}`,
+                                action_type: "add_to_wishlist",
+                                action_data: {
+                                  name: item.name || item.title,
+                                  title: item.name || item.title,  // Backend tool expects 'title'
+                                  member_id: item.family_member_id,  // Backend tool expects 'member_id'
+                                  family_member_id: item.family_member_id,  // Keep for compatibility
+                                  url: item.url || "",
+                                  description: item.description || item.notes || "",
+                                  notes: item.notes || item.description || "",
+                                },
+                                priority: "low"
+                              }))
+                            ];
                             
-                            for (const event of createdEvents) {
-                              const analysis = await AIAgent.analyzeEvent(familyId, {
-                                ...event,
-                                language
-                              });
-                              
-                              console.log('🤖 Event analysis result:', analysis);
-                              
-                              // Collect task suggestions
-                              const suggestedTasks = [];
-                              if (analysis.suggested_tasks && analysis.suggested_tasks.length > 0) {
-                                for (const task of analysis.suggested_tasks) {
-                                  const assignedTo = task.assignee_id ? [task.assignee_id] : (task.assigned_to || []);
-                                  suggestedTasks.push({
-                                    title: task.title,
-                                    description: task.description,
-                                    due_date: task.due_date,
-                                    assigned_to: assignedTo,
-                                    status: 'pending',
-                                    priority: task.priority || 'medium',
-                                    family_id: familyId,
-                                    related_event_id: event.id,
-                                    ai_suggested: true,
-                                    selected: true
-                                  });
-                                }
+                            console.log('✅ Confirming suggestions via backend API:', suggestions);
+                            
+                            // Use the confirmation API
+                            const result = await AIAgent.confirmSuggestions(familyId, suggestions, "task");
+                            
+                            console.log('✅ Confirmation result:', result);
+                            
+                            // Add confirmation message to conversation
+                            setConversation(prev => [
+                              ...prev,
+                              { 
+                                role: 'assistant', 
+                                content: result.message || "Great! I've created everything for you."
                               }
-                              
-                              // Show task suggestions if any
-                              if (suggestedTasks.length > 0) {
-                                setPendingAction({
-                                  action_payload: {
-                                    tasks: suggestedTasks,
-                                    events: [],
-                                    items: [],
-                                    language
-                                  }
-                                });
+                            ]);
+                            
+                            setPendingAction(null);
+                            if (onUpdate) onUpdate();
+                          } catch (e) {
+                            console.error('❌ Confirmation failed:', e);
+                            setConversation(prev => [
+                              ...prev,
+                              { 
+                                role: 'assistant', 
+                                content: `Sorry, I encountered an error: ${e.message}`
                               }
-                            }
-                          } catch (analysisError) {
-                            console.error('🚨 Event analysis failed:', analysisError);
+                            ]);
                           } finally {
-                            setIsProcessing(false);
+                            setPendingAction(null);
                           }
-                          return;
-                        }
-                      } catch (e) {
-                        console.error('🚨 Error in confirm handler:', e);
-                        setConversation(prev => ([...prev, { role: 'assistant', content: 'Some items could not be saved.' }]));
-                      } finally {
-                        setPendingAction(null);
-                      }
-                    }}
-                  />
-                )}
+                        }}
+                      />
+                    </div>
+                  )}
+                </div>
               </div>
             </motion.div>
-          ))}
+            ))
+          )}
         </AnimatePresence>
 
         <div ref={conversationEndRef} />

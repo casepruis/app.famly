@@ -1,13 +1,12 @@
 import React, { useState } from "react";
-
 import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
-
+import { Loader2, CheckSquare, Calendar, Star, X } from "lucide-react";
+import { useLanguage } from "./LanguageProvider";
 import InlineTaskReview from "../chat/InlineTaskReview";
 import InlineEventReview from "../schedule/InlineEventReview";
 import InlineWishlistReview from "../familymembers/InlineWishlistReview";
 
-// Unified review panel for tasks, events, wishlist
+// Clean, professional review panel for AI suggestions
 export default function ActionReviewPanel({
   tasks = [],
   events = [],
@@ -15,11 +14,11 @@ export default function ActionReviewPanel({
   familyMembers = [],
   onCancel,
   onConfirm,
-  confirmLabel = "Add selected",
-  cancelLabel = "Cancel",
+  confirmLabel,
+  cancelLabel,
   isLoading = false,
 }) {
-  // Local selection state
+  const { language, t } = useLanguage();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Tasks: use InlineTaskReview for inline editing/assignment
@@ -52,57 +51,104 @@ export default function ActionReviewPanel({
     );
   };
 
+  const totalItems = editableTasks.length + editableEvents.length + editableWishlist.length;
+
+  if (totalItems === 0) {
+    return null;
+  }
+
   return (
-    <div className="rounded-xl border-2 border-blue-200 bg-blue-50/60 shadow-lg p-3 sm:p-4 space-y-4 sm:space-y-5 max-w-2xl w-full">
-      <h3 className="font-bold text-sm sm:text-base text-blue-900 mb-2">AI Suggestions: select what you want to add</h3>
-      {editableTasks.length > 0 && (
-        <div className="border border-blue-200 rounded-lg p-3 mb-2">
-          <h4 className="font-semibold text-sm sm:text-base text-green-800 mb-3">Tasks</h4>
-          {editableTasks.map((task, i) => (
-            <InlineTaskReview
-              key={i}
-              task={task}
-              taskIndex={i}
-              familyMembers={familyMembers}
-              onTaskUpdate={handleTaskUpdate}
-            />
-          ))}
-        </div>
-      )}
-      {editableEvents.length > 0 && (
-        <div className="border border-emerald-200 rounded-lg p-3 mb-2">
-          <h4 className="font-semibold text-sm sm:text-base text-emerald-800 mb-3">Events</h4>
-          {editableEvents.map((event, i) => (
-            <InlineEventReview
-              key={i}
-              event={event}
-              eventIndex={i}
-              familyMembers={familyMembers}
-              onEventUpdate={handleEventUpdate}
-            />
-          ))}
-        </div>
-      )}
-      {editableWishlist.length > 0 && (
-        <div className="border border-purple-200 rounded-lg p-3 mb-2">
-          <h4 className="font-semibold text-sm sm:text-base text-purple-800 mb-3">Wishlist Items</h4>
-          {editableWishlist.map((item, i) => (
-            <InlineWishlistReview
-              key={i}
-              item={item}
-              itemIndex={i}
-              familyMembers={familyMembers}
-              onWishlistUpdate={handleWishlistUpdate}
-            />
-          ))}
-        </div>
-      )}
-      <div className="flex flex-col sm:flex-row justify-end gap-2 sm:gap-2 pt-4 border-t border-blue-100 mt-4">
-        <Button variant="ghost" size="sm" onClick={onCancel} disabled={isSubmitting || isLoading} className="w-full sm:w-auto">{cancelLabel}</Button>
+    <div className="bg-white border-t border-gray-200 overflow-hidden">
+      {/* Compact Header */}
+      <div className="px-4 py-2 border-b border-gray-100 flex items-center justify-between">
+        <h3 className="text-sm font-medium text-gray-700">
+          {t('reviewSuggestions')} ({totalItems})
+        </h3>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onCancel}
+          className="h-7 w-7 p-0 text-gray-400 hover:text-gray-600"
+        >
+          <X className="h-4 w-4" />
+        </Button>
+      </div>
+
+      {/* Compact Content */}
+      <div className="p-3 space-y-3 max-h-96 overflow-y-auto">{/* Tasks Section */}
+        {editableTasks.length > 0 && (
+          <div className="space-y-2">
+            <div className="flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+              <CheckSquare className="h-3.5 w-3.5" />
+              <span>{t('tasks')} ({editableTasks.length})</span>
+            </div>
+            {editableTasks.map((task, i) => (
+              <div key={i} className="bg-emerald-50/50 rounded p-2 border border-emerald-100">
+                <InlineTaskReview
+                  task={task}
+                  taskIndex={i}
+                  familyMembers={familyMembers}
+                  onTaskUpdate={handleTaskUpdate}
+                />
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Events Section */}
+        {editableEvents.length > 0 && (
+          <div className="space-y-2">
+            <div className="flex items-center gap-1.5 text-xs font-medium text-blue-700">
+              <Calendar className="h-3.5 w-3.5" />
+              <span>{t('events')} ({editableEvents.length})</span>
+            </div>
+            {editableEvents.map((event, i) => (
+              <div key={i} className="bg-blue-50/50 rounded p-2 border border-blue-100">
+                <InlineEventReview
+                  event={event}
+                  eventIndex={i}
+                  familyMembers={familyMembers}
+                  onEventUpdate={handleEventUpdate}
+                />
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Wishlist Section */}
+        {editableWishlist.length > 0 && (
+          <div className="space-y-2">
+            <div className="flex items-center gap-1.5 text-xs font-medium text-purple-700">
+              <Star className="h-3.5 w-3.5" />
+              <span>{t('wishlist')} ({editableWishlist.length})</span>
+            </div>
+            {editableWishlist.map((item, i) => (
+              <div key={i} className="bg-purple-50/50 rounded p-2 border border-purple-100">
+                <InlineWishlistReview
+                  item={item}
+                  itemIndex={i}
+                  familyMembers={familyMembers}
+                  onWishlistUpdate={handleWishlistUpdate}
+                />
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Compact Footer */}
+      <div className="bg-gray-50 px-3 py-2 flex justify-end gap-2 border-t border-gray-100">
+        <Button 
+          variant="outline" 
+          size="sm"
+          onClick={onCancel} 
+          disabled={isSubmitting || isLoading}
+          className="h-8 px-4 text-xs"
+        >
+          {cancelLabel || t('cancel')}
+        </Button>
         <Button
           size="sm"
-          className="bg-blue-600 hover:bg-blue-700 font-semibold px-6 w-full sm:w-auto"
-          disabled={isSubmitting || isLoading}
           onClick={async () => {
             setIsSubmitting(true);
             try {
@@ -115,9 +161,11 @@ export default function ActionReviewPanel({
               setIsSubmitting(false);
             }
           }}
+          disabled={isSubmitting || isLoading}
+          className="h-8 px-6 text-xs bg-blue-600 hover:bg-blue-700"
         >
-          {(isSubmitting || isLoading) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {confirmLabel}
+          {(isSubmitting || isLoading) && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
+          {confirmLabel || t('confirmAndAdd')}
         </Button>
       </div>
     </div>

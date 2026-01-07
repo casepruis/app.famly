@@ -13,6 +13,9 @@
 2. **No duplicated code** - Extract shared logic into hooks (`src/hooks/`), services (`src/services/`), or utility functions (`src/lib/` or `src/utils/`). If you see similar code in multiple places, refactor it.
 3. **Single source of truth** - Each piece of data should have one canonical source. Use `FamilyDataContext` for family/events/tasks data.
 4. **Minimize API calls** - Batch requests where possible. Don't fetch data that's already available in context.
+5. **Use LLM for smart parsing** - Never hardcode keywords or patterns for user input parsing. Let the backend LLM agents handle smart language understanding instead of hardcoding "create|task|toevoegen|taken" type logic.
+6. **Always use translations** - All user-facing text must use translation functions `t()`. Never hardcode English strings like "Schedule appointment" - use `t('scheduleAppointment')` instead.
+7. **CHECK INSTRUCTION FILES** - Before modifying any code file, check if there's a corresponding instruction file in `instructions/[project]/[path]/[filename].md`. After changes, update the instruction file with new patterns and lessons learned. See `instructions/GITHUB_WORKFLOW_INSTRUCTIONS.md` for details.
 
 ## Key Workflows
 - **Install dependencies:** `npm install`

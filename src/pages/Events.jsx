@@ -282,7 +282,7 @@ function Events() {
           });
         }
       }
-  // if (reload) await reload();
+      if (reload) await reload();
       handleDialogClose();
     } catch (error) {
       toast({ title: t('errorSavingEvent'), description: eventData.title, variant: 'destructive', duration: 5000 });

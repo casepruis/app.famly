@@ -119,5 +119,36 @@ export const AIAgent = {
   // Get AI agent status
   getStatus: async () => {
     return await fetchWithAuth('/ai-agent/status');
+  },
+
+  /**
+   * Confirm and execute suggestions from an agent
+   * @param {string} familyId - Family ID
+   * @param {array} suggestions - Suggestions to confirm and execute
+   * @param {string} agentName - Name of the agent that created the suggestions
+   * @returns {Promise<{agent: string, message: string, tool_calls: array}>}
+   */
+  confirmSuggestions: async (familyId, suggestions, agentName) => {
+    console.log('✅ [AI-AGENT] confirmSuggestions called:', { familyId, agentName, suggestionCount: suggestions.length });
+    
+    if (!familyId || !suggestions || !agentName) {
+      throw new Error('familyId, suggestions, and agentName are required for confirmation');
+    }
+    
+    try {
+      const result = await fetchWithAuth(`/agents/confirm/${familyId}`, {
+        method: 'POST',
+        body: JSON.stringify({
+          suggestions,
+          agent_name: agentName
+        })
+      });
+      
+      console.log('✅ [AI-AGENT] confirmSuggestions response:', result);
+      return result;
+    } catch (error) {
+      console.error('🚨 [AI-AGENT] confirmSuggestions failed:', error);
+      throw error;
+    }
   }
 };
