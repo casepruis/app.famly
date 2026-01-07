@@ -69,10 +69,11 @@ const Wishlist = () => {
 
   const handleClaim = async (item) => {
     try {
-      // await WishlistItem.update(item.id, { status: 'claimed', claimed_by_name: user?.name });
+      await WishlistItem.update(item.id, { status: 'claimed', claimed_by_name: user?.name });
       toast({ title: "Item geclaimd!", description: `Je hebt ${item.name} succesvol geclaimd.`, duration: 5000 });
-  loadItems(member.id);
+      loadItems();
     } catch (e) {
+      console.error("Fout bij claimen item:", e);
       toast({ title: "Fout", description: "Kon item niet claimen.", variant: "destructive", duration: 5000 });
     }
   };
@@ -80,10 +81,11 @@ const Wishlist = () => {
   const handleUnclaim = async (item) => {
     if (window.confirm("Weet je zeker dat je dit item wilt vrijgeven zodat het weer beschikbaar is?")) {
       try {
-        // await WishlistItem.update(item.id, { status: 'available', claimed_by_name: null });
+        await WishlistItem.update(item.id, { status: 'available', claimed_by_name: null });
         toast({ title: "Item vrijgegeven", description: `${item.name} is weer beschikbaar.`, duration: 5000 });
-  loadItems(member.id);
+        loadItems();
       } catch (e) {
+        console.error("Fout bij vrijgeven item:", e);
         toast({ title: "Fout", description: "Kon item niet vrijgeven.", variant: "destructive", duration: 5000 });
       }
     }
@@ -115,12 +117,12 @@ const Wishlist = () => {
           console.warn("Kon prijs niet automatisch ophalen:", priceError);
         }
       }
-      // await WishlistItem.create({
-      //   name: newItem.name,
-      //   url: newItem.url || null,
-      //   price: price,
-      //   family_member_id: memberId
-      // });
+      await WishlistItem.create({
+        name: newItem.name,
+        url: newItem.url || null,
+        price: price,
+        family_member_id: memberId
+      });
       toast({ title: "Item toegevoegd!", description: `${newItem.name} is toegevoegd aan de verlanglijst.`, duration: 5000 });
       setNewItem({ name: '', url: '', price: '' });
       setShowAddForm(false);
@@ -136,10 +138,11 @@ const Wishlist = () => {
   const handleDeleteItem = async (itemId) => {
     if (window.confirm(`Weet je zeker dat je dit item wilt verwijderen?`)) {
       try {
-        // await WishlistItem.delete(itemId);
+        await WishlistItem.delete(itemId);
         toast({ title: "Item verwijderd", description: "Het item is verwijderd van de verlanglijst.", duration: 5000 });
-  loadItems(member.id);
+        loadItems();
       } catch (e) {
+        console.error("Fout bij verwijderen item:", e);
         toast({ title: "Fout", description: "Kon item niet verwijderen.", variant: "destructive", duration: 5000 });
       }
     }
