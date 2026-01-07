@@ -166,18 +166,17 @@ export default function MemberDialog({ isOpen, onClose, member, onSave, onInvite
             </div>
           )}
 
-          {/* Email for new member (invite by email) */}
+          {/* Email for new member (invite by email) - OPTIONAL for children */}
           {!isAI && !isEditing && (
             <>
               <div>
-                <Label htmlFor="invite-email">{t('emailAddress')}</Label>
+                <Label htmlFor="invite-email">{t('emailAddress')} {t('optional') || '(optional)'}</Label>
                 <Input
                   id="invite-email"
                   type="email"
                   value={inviteData.email}
                   onChange={(e) => setInviteData(prev => ({ ...prev, email: e.target.value }))}
                   placeholder={t('enterEmailAddress')}
-                  required
                 />
               </div>
               <div>
