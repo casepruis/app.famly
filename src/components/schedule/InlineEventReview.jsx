@@ -179,104 +179,105 @@ export default function InlineEventReview({ event, eventIndex, familyMembers, on
   const eventDateTime = formatEventDateTimeDisplay(event.start_time, event.end_time);
 
   return (
-    <div className="flex flex-col gap-3 p-3 sm:p-4 bg-emerald-50/80 border border-emerald-200/90 rounded-lg text-sm w-full shadow-sm">
-      <div className="flex items-start gap-3 min-w-0">
+    <div className="space-y-2">
+      {/* Event title with checkbox */}
+      <div className="flex items-center gap-2">
         <Checkbox
           id={`event-select-${eventIndex}`}
-          checked={event.selected || false}
+          checked={event.selected !== false}
           onCheckedChange={(checked) => handleUpdate('selected', checked)}
-          className="h-4 w-4 flex-shrink-0 mt-2"
+          className="h-3.5 w-3.5 flex-shrink-0"
         />
-        <div className="flex-1 min-w-0">
-          <Input
-            value={event.title}
-            onChange={(e) => handleUpdate('title', e.target.value)}
-            className="w-full h-8 sm:h-9 text-sm border-emerald-300 bg-white mb-3"
-            placeholder={t('eventTitle') || 'Event title'}
+        <Input
+          value={event.title || ''}
+          onChange={(e) => handleUpdate('title', e.target.value)}
+          className="flex-1 h-7 text-xs border-blue-200 bg-white"
+          placeholder={t('eventTitle') || 'Event title'}
+        />
+      </div>
+      
+      {/* Start time - compact */}
+      <div className="flex items-center gap-2 pl-5">
+        <span className="text-xs text-blue-600 w-10">Start</span>
+        <div className="flex gap-1 flex-1">
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" className="justify-start text-left font-normal h-7 text-xs flex-1">
+                <Calendar className="mr-1 h-3 w-3" />
+                {getDateFromDateTime(event.start_time) ? format(new Date(getDateFromDateTime(event.start_time)), 'MMM dd') : 'Date'}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0">
+              <CalendarPicker
+                mode="single"
+                selected={getDateFromDateTime(event.start_time) ? new Date(getDateFromDateTime(event.start_time)) : undefined}
+                onSelect={(date) => handleUpdate('start_time', combineDateAndTime(date ? format(date, 'yyyy-MM-dd') : '', getTimeFromDateTime(event.start_time)))}
+                initialFocus
+              />
+            </PopoverContent>
+          </Popover>
+          <TimePicker
+            value={getTimeFromDateTime(event.start_time)}
+            onChange={(time) => handleUpdate('start_time', combineDateAndTime(getDateFromDateTime(event.start_time), time))}
+            placeholder="Time"
           />
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-emerald-700 flex-shrink-0" />
-            <div className="grid grid-cols-2 gap-2">
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button variant="outline" className="justify-start text-left font-normal h-8 sm:h-9 text-sm">
-                    <Calendar className="mr-2 h-4 w-4" />
-                    {getDateFromDateTime(event.start_time) ? format(new Date(getDateFromDateTime(event.start_time)), 'MMM dd') : 'Start date'}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0">
-                  <CalendarPicker
-                    mode="single"
-                    selected={getDateFromDateTime(event.start_time) ? new Date(getDateFromDateTime(event.start_time)) : undefined}
-                    onSelect={(date) => handleUpdate('start_time', combineDateAndTime(date ? format(date, 'yyyy-MM-dd') : '', getTimeFromDateTime(event.start_time)))}
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
-              <TimePicker
-                value={getTimeFromDateTime(event.start_time)}
-                onChange={(time) => handleUpdate('start_time', combineDateAndTime(getDateFromDateTime(event.start_time), time))}
-                placeholder="Start time"
-              />
-            </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-emerald-700 flex-shrink-0" />
-            <div className="grid grid-cols-2 gap-2">
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button variant="outline" className="justify-start text-left font-normal h-8 sm:h-9 text-sm">
-                    <Clock className="mr-2 h-4 w-4" />
-                    {getDateFromDateTime(event.end_time) ? format(new Date(getDateFromDateTime(event.end_time)), 'MMM dd') : 'End date'}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0">
-                  <CalendarPicker
-                    mode="single"
-                    selected={getDateFromDateTime(event.end_time) ? new Date(getDateFromDateTime(event.end_time)) : undefined}
-                    onSelect={(date) => handleUpdate('end_time', combineDateAndTime(date ? format(date, 'yyyy-MM-dd') : '', getTimeFromDateTime(event.end_time)))}
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
-              <TimePicker
-                value={getTimeFromDateTime(event.end_time)}
-                onChange={(time) => handleUpdate('end_time', combineDateAndTime(getDateFromDateTime(event.end_time), time))}
-                placeholder="End time"
-              />
-            </div>
-            </div>
-            {eventDateTime && (
-              <div className="text-sm text-emerald-600 italic pl-6">
-                {eventDateTime.date} {eventDateTime.time && `• ${eventDateTime.time}`}
-              </div>
-            )}
-          </div>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2 sm:gap-3 pl-7">
-        <span className="text-xs text-emerald-700 font-medium">Assign to:</span>
-        {familyMembers.map(member => {
-          const isChecked = (event.assigned_to || []).includes(member.id);
-          console.log(`🔍 Checkbox for ${member.name} (${member.id}):`, {
-            assigned_to: event.assigned_to,
-            memberId: member.id,
-            isChecked: isChecked
-          });
-          
-          return (
-            <div key={member.id} className="flex items-center gap-1.5 whitespace-nowrap">
-              <Checkbox
-                id={`event-${eventIndex}-member-${member.id}`}
-                checked={isChecked}
-                onCheckedChange={(checked) => handleMemberAssignmentChange(member.id, checked)}
-                className="h-4 w-4"
+      
+      {/* End time - compact */}
+      <div className="flex items-center gap-2 pl-5">
+        <span className="text-xs text-blue-600 w-10">End</span>
+        <div className="flex gap-1 flex-1">
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" className="justify-start text-left font-normal h-7 text-xs flex-1">
+                <Calendar className="mr-1 h-3 w-3" />
+                {getDateFromDateTime(event.end_time) ? format(new Date(getDateFromDateTime(event.end_time)), 'MMM dd') : 'Date'}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0">
+              <CalendarPicker
+                mode="single"
+                selected={getDateFromDateTime(event.end_time) ? new Date(getDateFromDateTime(event.end_time)) : undefined}
+                onSelect={(date) => handleUpdate('end_time', combineDateAndTime(date ? format(date, 'yyyy-MM-dd') : '', getTimeFromDateTime(event.end_time)))}
+                initialFocus
               />
-              <label htmlFor={`event-${eventIndex}-member-${member.id}`} className="text-sm font-medium text-emerald-800 cursor-pointer">{member.name}</label>
-            </div>
-          );
-        })}
+            </PopoverContent>
+          </Popover>
+          <TimePicker
+            value={getTimeFromDateTime(event.end_time)}
+            onChange={(time) => handleUpdate('end_time', combineDateAndTime(getDateFromDateTime(event.end_time), time))}
+            placeholder="Time"
+          />
+        </div>
+      </div>
+      
+      {eventDateTime && (
+        <div className="text-xs text-blue-600 pl-5 italic">
+          {eventDateTime.date} {eventDateTime.time && `• ${eventDateTime.time}`}
+        </div>
+      )}
+      
+      {/* Member assignment - compact pills */}
+      <div className="flex flex-wrap gap-2 pl-5">
+        {familyMembers.map(member => (
+          <label 
+            key={member.id} 
+            className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-xs cursor-pointer transition-colors ${
+              (event.assigned_to || []).includes(member.id)
+                ? 'bg-blue-200 text-blue-900 font-medium' 
+                : 'bg-gray-100 text-gray-600 hover:bg-blue-100'
+            }`}
+          >
+            <input
+              type="checkbox"
+              checked={(event.assigned_to || []).includes(member.id)}
+              onChange={(e) => handleMemberAssignmentChange(member.id, e.target.checked)}
+              className="sr-only"
+            />
+            {member.name}
+          </label>
+        ))}
       </div>
     </div>
   );

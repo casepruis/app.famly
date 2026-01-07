@@ -135,64 +135,72 @@ export default function InlineTaskReview({ task, taskIndex, familyMembers, onTas
   };
 
   return (
-    <div className="flex flex-col gap-3 p-3 sm:p-4 bg-blue-50/80 border border-blue-200/90 rounded-lg text-sm w-full shadow-sm">
-      <div className="flex items-start gap-3 min-w-0">
+    <div className="space-y-2">
+      {/* Task title with checkbox */}
+      <div className="flex items-center gap-2">
         <Checkbox
           id={`task-select-${taskIndex}`}
-          checked={task.selected || false}
+          checked={task.selected !== false}
           onCheckedChange={(checked) => handleUpdate('selected', checked)}
-          className="h-4 w-4 flex-shrink-0 mt-2"
+          className="h-3.5 w-3.5 flex-shrink-0"
         />
-        <div className="flex-1 min-w-0">
-          <Input
-            value={task.title}
-            onChange={(e) => handleUpdate('title', e.target.value)}
-            className="w-full h-8 sm:h-9 text-sm border-blue-300 bg-white mb-3"
-            placeholder={t('taskTitle') || 'Task title'}
-          />
-          <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-blue-700 flex-shrink-0" />
-          <div className="grid grid-cols-2 gap-2">
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button variant="outline" className="justify-start text-left font-normal h-8 sm:h-9 text-sm">
-                  <Calendar className="mr-2 h-4 w-4" />
-                  {getDateFromDateTime(task.due_date) ? format(new Date(getDateFromDateTime(task.due_date)), 'MMM dd') : 'Select date'}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0">
-                <CalendarPicker
-                  mode="single"
-                  selected={getDateFromDateTime(task.due_date) ? new Date(getDateFromDateTime(task.due_date)) : undefined}
-                  onSelect={(date) => handleUpdate('due_date', combineDateAndTime(date ? format(date, 'yyyy-MM-dd') : '', getTimeFromDateTime(task.due_date)))}
-                  initialFocus
-                />
-              </PopoverContent>
-            </Popover>
-            <TimePicker
-              value={getTimeFromDateTime(task.due_date)}
-              onChange={(time) => handleUpdate('due_date', combineDateAndTime(getDateFromDateTime(task.due_date), time))}
-              placeholder="Select time"
-            />
-          </div>
-            {task.due_date && (
-              <span className="text-sm text-blue-600 whitespace-nowrap">({formatDueDateDisplay(task.due_date)})</span>
-            )}
-          </div>
-        </div>
+        <Input
+          value={task.title || ''}
+          onChange={(e) => handleUpdate('title', e.target.value)}
+          className="flex-1 h-7 text-xs border-emerald-200 bg-white"
+          placeholder={t('taskTitle') || 'Task title'}
+        />
       </div>
-      <div className="flex flex-wrap items-center gap-2 sm:gap-3 pl-7">
-        <span className="text-xs text-blue-700 font-medium">Assign to:</span>
+      
+      {/* Due date - compact */}
+      <div className="flex items-center gap-2 pl-5">
+        <div className="flex gap-1 flex-1">
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" className="justify-start text-left font-normal h-7 text-xs flex-1">
+                <Calendar className="mr-1 h-3 w-3" />
+                {getDateFromDateTime(task.due_date) ? format(new Date(getDateFromDateTime(task.due_date)), 'MMM dd') : 'Date'}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0">
+              <CalendarPicker
+                mode="single"
+                selected={getDateFromDateTime(task.due_date) ? new Date(getDateFromDateTime(task.due_date)) : undefined}
+                onSelect={(date) => handleUpdate('due_date', combineDateAndTime(date ? format(date, 'yyyy-MM-dd') : '', getTimeFromDateTime(task.due_date)))}
+                initialFocus
+              />
+            </PopoverContent>
+          </Popover>
+          <TimePicker
+            value={getTimeFromDateTime(task.due_date)}
+            onChange={(time) => handleUpdate('due_date', combineDateAndTime(getDateFromDateTime(task.due_date), time))}
+            placeholder="Time"
+          />
+        </div>
+        {task.due_date && (
+          <span className="text-xs text-emerald-600">({formatDueDateDisplay(task.due_date)})</span>
+        )}
+      </div>
+      
+      {/* Member assignment - compact pills */}
+      <div className="flex flex-wrap gap-2 pl-5">
         {familyMembers.map(member => (
-          <div key={member.id} className="flex items-center gap-1.5 whitespace-nowrap">
-            <Checkbox
-              id={`task-${taskIndex}-member-${member.id}`}
+          <label 
+            key={member.id} 
+            className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-xs cursor-pointer transition-colors ${
+              (task.assigned_to || []).includes(member.id)
+                ? 'bg-emerald-200 text-emerald-900 font-medium' 
+                : 'bg-gray-100 text-gray-600 hover:bg-emerald-100'
+            }`}
+          >
+            <input
+              type="checkbox"
               checked={(task.assigned_to || []).includes(member.id)}
-              onCheckedChange={(checked) => handleMemberAssignmentChange(member.id, checked)}
-              className="h-4 w-4"
+              onChange={(e) => handleMemberAssignmentChange(member.id, e.target.checked)}
+              className="sr-only"
             />
-            <label htmlFor={`task-${taskIndex}-member-${member.id}`} className="text-sm font-medium text-blue-800 cursor-pointer">{member.name}</label>
-          </div>
+            {member.name}
+          </label>
         ))}
       </div>
     </div>

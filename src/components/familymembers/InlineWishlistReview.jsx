@@ -25,8 +25,11 @@ export default function InlineWishlistReview({ item, itemIndex, familyMembers, o
           className="h-3.5 w-3.5 flex-shrink-0"
         />
         <Input
-          value={item.name || ''}
-          onChange={(e) => handleUpdate('name', e.target.value)}
+          value={item.name || item.title || ''}
+          onChange={(e) => {
+            handleUpdate('name', e.target.value);
+            handleUpdate('title', e.target.value);
+          }}
           className="flex-1 h-7 text-xs border-purple-200 bg-white"
           placeholder={t('wishlistItemName') || 'Wishlist item'}
         />
