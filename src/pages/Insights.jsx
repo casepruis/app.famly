@@ -30,15 +30,7 @@ const Insights = () => {
         animate={{ opacity: 1, y: 0 }}
         className="mb-6"
       >
-        <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-lg flex items-center justify-center">
-            <Lightbulb className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-gray-800">{t('insights') || 'Insights'}</h1>
-            <p className="text-sm text-gray-500">{t('insightsSubtitle') || 'AI-powered suggestions for your family'}</p>
-          </div>
-        </div>
+        <h1 className="text-2xl font-bold text-gray-900">{t('insights') || 'Insights'}</h1>
       </motion.div>
 
       {/* No Family State */}
@@ -46,17 +38,11 @@ const Insights = () => {
         <motion.div 
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-amber-50 border border-amber-200 rounded-lg p-5"
+          className="bg-gray-50 border border-gray-200 rounded-lg p-5"
         >
-          <div className="flex items-start space-x-3">
-            <Users className="w-5 h-5 text-amber-600 mt-0.5" />
-            <div>
-              <h3 className="font-medium text-amber-800">{t('familySetupRequired') || 'Family Setup Required'}</h3>
-              <p className="text-sm text-amber-700 mt-1">
-                {t('insightsRequireFamily') || 'Create a family and add events to see AI-powered insights.'}
-              </p>
-            </div>
-          </div>
+          <p className="text-sm text-gray-600">
+            {t('insightsRequireFamily') || 'Create a family and add events to see AI-powered insights.'}
+          </p>
         </motion.div>
       )}
 

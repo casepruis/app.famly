@@ -220,59 +220,15 @@ const PlanningAgentInsights = ({ familyId, analysisType = 'full', analysisWindow
 
   return (
     <div className="space-y-4">
-      {/* Analysis Summary */}
-      {analysisResult && (
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-lg p-4"
-        >
-          <h3 className="font-semibold text-gray-800 mb-2">Planning Agent Analysis</h3>
-          <p className="text-gray-600 text-sm mb-3">{analysisResult.summary}</p>
-          <div className="flex items-center space-x-4 text-xs text-gray-500">
-            <span>📊 {analysisResult.total_problems} Issues</span>
-            <span>💡 {analysisResult.total_opportunities} Opportunities</span>
-            <span>🕒 {new Date(analysisResult.analysis_timestamp).toLocaleString()}</span>
-          </div>
-        </motion.div>
-      )}
-
-      {/* Quick Actions */}
-      <div className="flex space-x-2 mb-4">
-        <button 
-          onClick={() => analyzeSchedule('problems')}
-          className="px-3 py-1 bg-orange-100 text-orange-700 rounded-md text-sm hover:bg-orange-200"
-          disabled={loading}
-        >
-          🚨 Check Problems
-        </button>
-        <button 
-          onClick={() => analyzeSchedule('opportunities')}
-          className="px-3 py-1 bg-blue-100 text-blue-700 rounded-md text-sm hover:bg-blue-200"
-          disabled={loading}
-        >
-          💡 Find Opportunities
-        </button>
-        <button 
-          onClick={() => analyzeSchedule('full')}
-          className="px-3 py-1 bg-purple-100 text-purple-700 rounded-md text-sm hover:bg-purple-200"
-          disabled={loading}
-        >
-          🔍 Full Analysis
-        </button>
-      </div>
-
       {/* Insights List */}
       <AnimatePresence>
         {insights.length === 0 && !loading ? (
           <motion.div 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="text-center py-8 text-gray-500"
+            className="text-center py-12 text-gray-500 text-sm"
           >
-            <Lightbulb className="w-12 h-12 mx-auto mb-3 text-gray-300" />
-            <p>No insights to show right now.</p>
-            <p className="text-sm">Your family schedule looks well organized!</p>
+            <p>No insights available right now.</p>
           </motion.div>
         ) : (
           <div className="space-y-3">
@@ -283,95 +239,47 @@ const PlanningAgentInsights = ({ familyId, analysisType = 'full', analysisWindow
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 20 }}
                 transition={{ delay: index * 0.1 }}
-                className={`rounded-lg border-2 p-4 ${getSeverityColor(insight.severity)}`}
+                className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-sm transition-shadow"
               >
                 {/* Insight Header */}
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex items-center space-x-2">
-                    {getInsightIcon(insight.type, insight.severity)}
-                    <div>
-                      <h4 className="font-semibold text-gray-800">{insight.title}</h4>
-                      <p className="text-sm text-gray-600 capitalize">
-                        {insight.type} • {insight.severity} priority • {Math.round(insight.confidence * 100)}% confidence
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex space-x-1">
-                    <button
-                      onClick={() => resolveInsight(insight.id)}
-                      className="p-1 text-green-600 hover:bg-green-100 rounded"
-                      title="Mark as resolved"
-                    >
-                      <CheckCircle className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={() => dismissInsight(insight.id)}
-                      className="p-1 text-gray-500 hover:bg-gray-100 rounded"
-                      title="Dismiss"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
+                <div className="flex items-start justify-between mb-2">
+                  <h4 className="font-medium text-gray-900">{insight.title}</h4>
+                  <button
+                    onClick={() => dismissInsight(insight.id)}
+                    className="text-gray-400 hover:text-gray-600"
+                    title="Dismiss"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
                 </div>
 
                 {/* Insight Description */}
-                <p className="text-gray-700 text-sm mb-3">{insight.description}</p>
-                
-                {/* Reasoning */}
-                {insight.reasoning && (
-                  <p className="text-xs text-gray-500 italic mb-3">💭 {insight.reasoning}</p>
-                )}
+                <p className="text-sm text-gray-600 mb-3">{insight.description}</p>
 
                 {/* Action Items */}
                 {insight.actions && insight.actions.length > 0 && (
-                  <div className="space-y-2">
-                    <h5 className="text-sm font-medium text-gray-700">Suggested Actions:</h5>
+                  <div className="space-y-2 mt-3 pt-3 border-t border-gray-100">
                     {insight.actions.map((action) => (
-                      <motion.div
+                      <div
                         key={action.id}
-                        className="flex items-center space-x-2 bg-white bg-opacity-50 rounded-md p-2"
+                        className="flex items-start justify-between gap-3"
                       >
-                        <div className="text-gray-500">
-                          {getActionIcon(action.category)}
-                        </div>
-                        <div className="flex-1">
-                          <div className="flex items-center space-x-2">
-                            <span className="text-sm font-medium">{action.title}</span>
-                            <span className={`px-1.5 py-0.5 text-xs rounded ${
-                              action.priority === 'high' ? 'bg-red-100 text-red-700' :
-                              action.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
-                              'bg-gray-100 text-gray-700'
-                            }`}>
-                              {action.priority}
-                            </span>
-                          </div>
-                          <p className="text-xs text-gray-600">{action.description}</p>
-                          {action.deadline && (
-                            <p className="text-xs text-gray-500">
-                              ⏰ By {new Date(action.deadline).toLocaleDateString()}
-                            </p>
-                          )}
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-gray-900">{action.title}</p>
+                          <p className="text-xs text-gray-500 mt-0.5">{action.description}</p>
                         </div>
                         <button
                           onClick={() => executeAction(action, insight)}
-                          className="px-3 py-1 bg-blue-500 text-white text-xs rounded-md hover:bg-blue-600 transition-colors flex items-center space-x-1"
-                          title={`Create ${action.category === 'family_time' ? 'event' : 'task'} for this suggestion`}
+                          className="flex-shrink-0 px-3 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 transition-colors"
+                          title={`Create ${action.category === 'family_time' ? 'event' : 'task'}`}
                         >
-                          <Plus className="w-3 h-3" />
-                          <span>{action.category === 'family_time' ? 'Create Event' : 'Create Task'}</span>
+                          {action.category === 'family_time' ? 'Add Event' : 'Add Task'}
                         </button>
-                      </motion.div>
+                      </div>
                     ))}
                   </div>
                 )}
 
-                {/* Expiry */}
-                {insight.expires_at && (
-                  <div className="mt-3 text-xs text-gray-500 flex items-center space-x-1">
-                    <Clock className="w-3 h-3" />
-                    <span>Relevant until {new Date(insight.expires_at).toLocaleDateString()}</span>
-                  </div>
-                )}
               </motion.div>
             ))}
           </div>
