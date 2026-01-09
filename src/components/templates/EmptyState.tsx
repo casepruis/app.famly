@@ -1,18 +1,21 @@
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { LucideIcon } from "lucide-react";
+
+interface EmptyStateProps {
+  icon?: LucideIcon;
+  title: string;
+  description: string;
+  action?: () => void;
+  actionLabel?: string;
+  children?: React.ReactNode;
+}
 
 /**
  * EmptyState Component
  * 
  * A reusable component to display when there's no data to show.
  * Provides a clear, friendly message with an optional call-to-action.
- * 
- * @param {Object} props
- * @param {React.ComponentType} props.icon - Lucide icon component to display
- * @param {string} props.title - Main heading text
- * @param {string} props.description - Explanatory text
- * @param {Function} [props.action] - Optional callback when action button is clicked
- * @param {string} [props.actionLabel] - Label for the action button
- * @param {React.ReactNode} [props.children] - Optional custom content instead of action button
  * 
  * @example
  * <EmptyState
@@ -30,7 +33,7 @@ export function EmptyState({
   action, 
   actionLabel,
   children 
-}) {
+}: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
       {/* Icon */}
@@ -65,9 +68,7 @@ export function EmptyState({
  * 
  * EmptyState wrapped in a Card for use within card layouts.
  */
-import { Card } from "@/components/ui/card";
-
-export function EmptyStateCard(props) {
+export function EmptyStateCard(props: EmptyStateProps) {
   return (
     <Card className="p-card">
       <EmptyState {...props} />

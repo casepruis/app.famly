@@ -12,23 +12,56 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
+interface FormFieldProps {
+  label: string;
+  id?: string;
+  error?: string;
+  hint?: string;
+  required?: boolean;
+  children: React.ReactNode;
+}
+
+interface FormSectionProps {
+  title?: string;
+  description?: string;
+  children: React.ReactNode;
+}
+
+interface FormActionsProps {
+  onCancel?: () => void;
+  onSubmit: (e?: React.FormEvent) => void;
+  submitLabel?: string;
+  cancelLabel?: string;
+  isLoading?: boolean;
+  isValid?: boolean;
+}
+
+interface StandardFormProps {
+  title?: string;
+  description?: string;
+  onSubmit: (e: React.FormEvent) => void;
+  onCancel?: () => void;
+  children: React.ReactNode;
+  submitLabel?: string;
+  isLoading?: boolean;
+  showCard?: boolean;
+}
+
+interface InlineFormFieldProps {
+  label: string;
+  description?: string;
+  children: React.ReactNode;
+}
+
+interface FormGridProps {
+  columns?: number;
+  children: React.ReactNode;
+}
+
 /**
  * FormField
  * 
  * A consistent form field with label, input, and error message.
- * 
- * @param {Object} props
- * @param {string} props.label - Field label text
- * @param {string} [props.id] - Input ID (auto-generated if not provided)
- * @param {string} [props.error] - Error message to display
- * @param {string} [props.hint] - Optional hint text
- * @param {boolean} [props.required] - Whether field is required
- * @param {React.ReactNode} props.children - Input component
- * 
- * @example
- * <FormField label="Email" error={errors.email} required>
- *   <Input type="email" {...register("email")} />
- * </FormField>
  */
 export function FormField({ 
   label, 
@@ -37,7 +70,7 @@ export function FormField({
   hint, 
   required = false,
   children 
-}) {
+}: FormFieldProps) {
   const fieldId = id || label.toLowerCase().replace(/\s+/g, '-');
   
   return (
@@ -80,7 +113,7 @@ export function FormField({
  *   <FormField label="Email"><Input /></FormField>
  * </FormSection>
  */
-export function FormSection({ title, description, children }) {
+export function FormSection({ title, description, children }: FormSectionProps) {
   return (
     <div className="space-y-4">
       {(title || description) && (
@@ -133,7 +166,7 @@ export function FormActions({
   cancelLabel = "Cancel",
   isLoading = false,
   isValid = true
-}) {
+}: FormActionsProps) {
   return (
     <div className="flex justify-end space-x-4 pt-6 border-t">
       {onCancel && (
@@ -193,7 +226,7 @@ export function StandardForm({
   submitLabel = "Save",
   isLoading = false,
   showCard = true
-}) {
+}: StandardFormProps) {
   const formContent = (
     <form onSubmit={onSubmit} className="space-y-6">
       {(title || description) && (
@@ -249,7 +282,7 @@ export function StandardForm({
  *   <Switch />
  * </InlineFormField>
  */
-export function InlineFormField({ label, description, children }) {
+export function InlineFormField({ label, description, children }: InlineFormFieldProps) {
   return (
     <div className="flex items-center justify-between py-3 border-b last:border-0">
       <div className="flex-1 mr-4">
@@ -284,7 +317,7 @@ export function InlineFormField({ label, description, children }) {
  *   <FormField label="Last Name"><Input /></FormField>
  * </FormGrid>
  */
-export function FormGrid({ columns = 2, children }) {
+export function FormGrid({ columns = 2, children }: FormGridProps) {
   const gridClass = `grid grid-cols-1 md:grid-cols-${columns} gap-4`;
   
   return (

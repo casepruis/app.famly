@@ -8,6 +8,24 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
+interface ListSkeletonProps {
+  count?: number;
+  className?: string;
+}
+
+interface TableSkeletonProps {
+  rows?: number;
+  columns?: number;
+}
+
+interface FormSkeletonProps {
+  fields?: number;
+}
+
+interface AvatarSkeletonProps {
+  size?: 'sm' | 'md' | 'lg';
+}
+
 /**
  * CardSkeleton
  * 
@@ -46,7 +64,7 @@ export function CardSkeleton() {
  * @example
  * {isLoading ? <ListSkeleton count={5} /> : <TaskList tasks={tasks} />}
  */
-export function ListSkeleton({ count = 3, className = "" }) {
+export function ListSkeleton({ count = 3, className = "" }: ListSkeletonProps) {
   return (
     <div className={`space-y-4 ${className}`}>
       {Array.from({ length: count }).map((_, i) => (
@@ -74,7 +92,7 @@ export function ListSkeleton({ count = 3, className = "" }) {
  * @example
  * {isLoading ? <TableSkeleton rows={10} columns={5} /> : <DataTable />}
  */
-export function TableSkeleton({ rows = 5, columns = 4 }) {
+export function TableSkeleton({ rows = 5, columns = 4 }: TableSkeletonProps) {
   return (
     <div className="space-y-3">
       {/* Header */}
@@ -107,7 +125,7 @@ export function TableSkeleton({ rows = 5, columns = 4 }) {
  * @example
  * {isLoading ? <FormSkeleton fields={6} /> : <EventForm />}
  */
-export function FormSkeleton({ fields = 4 }) {
+export function FormSkeleton({ fields = 4 }: FormSkeletonProps) {
   return (
     <div className="space-y-4">
       {Array.from({ length: fields }).map((_, i) => (
@@ -137,7 +155,7 @@ export function FormSkeleton({ fields = 4 }) {
  * @example
  * {isLoading ? <AvatarSkeleton size="lg" /> : <UserAvatar user={user} />}
  */
-export function AvatarSkeleton({ size = 'md' }) {
+export function AvatarSkeleton({ size = 'md' }: AvatarSkeletonProps) {
   const sizeClasses = {
     sm: 'h-8 w-8',
     md: 'h-12 w-12',

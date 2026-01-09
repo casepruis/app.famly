@@ -9,33 +9,73 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Check, Edit, Trash2, Calendar, Clock } from "lucide-react";
+
+interface ListItemProps {
+  avatar?: string;
+  avatarFallback?: string;
+  title: string;
+  subtitle?: string;
+  badge?: React.ReactNode;
+  actions?: React.ReactNode;
+  onClick?: () => void;
+  hoverable?: boolean;
+  className?: string;
+}
+
+interface Task {
+  id: string;
+  title: string;
+  description?: string;
+  status: string;
+  assigned_to?: Array<{ name: string }>;
+}
+
+interface TaskListItemProps {
+  task: Task;
+  onToggle: (id: string) => void;
+  onEdit?: (id: string) => void;
+  onDelete?: (id: string) => void;
+}
+
+interface ScheduleEvent {
+  id: string;
+  title: string;
+  start_time: string;
+  end_time?: string;
+  family_member_ids?: string[];
+  family_members?: Array<{ name: string; color: string }>;
+}
+
+interface EventListItemProps {
+  event: ScheduleEvent;
+  onClick?: (id: string) => void;
+  onEdit?: (id: string) => void;
+  onDelete?: (id: string) => void;
+}
+
+interface Member {
+  id: string;
+  name: string;
+  role: 'parent' | 'child' | 'guardian' | 'other';
+  color: string;
+}
+
+interface MemberListItemProps {
+  member: Member;
+  onClick?: (id: string) => void;
+  actions?: React.ReactNode;
+}
+
+interface SimpleListProps<T> {
+  items: T[];
+  renderItem: (item: T) => React.ReactNode;
+  className?: string;
+}
 
 /**
- * ListItem
- * 
- * A standard list item with optional avatar, actions, and metadata.
- * 
- * @param {Object} props
- * @param {string} [props.avatar] - Avatar image URL
- * @param {string} [props.avatarFallback] - Avatar fallback text
- * @param {string} props.title - Main item text
- * @param {string} [props.subtitle] - Secondary text
- * @param {React.ReactNode} [props.badge] - Optional badge element
- * @param {React.ReactNode} [props.actions] - Action buttons
- * @param {Function} [props.onClick] - Click handler for the item
- * @param {boolean} [props.hoverable=false] - Show hover effect
- * @param {string} [props.className] - Additional CSS classes
- * 
- * @example
- * <ListItem 
- *   avatar={user.avatar}
- *   avatarFallback={user.initials}
- *   title={user.name}
- *   subtitle={user.email}
- *   badge={<Badge>Admin</Badge>}
- *   actions={<Button size="icon" variant="ghost"><Edit /></Button>}
- *   hoverable
- * />
+ * ListItem - A standard list item with optional avatar, actions, and metadata.
  */
 export function ListItem({ 
   avatar,
@@ -47,7 +87,7 @@ export function ListItem({
   onClick,
   hoverable = false,
   className = "" 
-}) {
+}: ListItemProps) {
   const baseClass = "flex items-center space-x-4 py-3 px-2 rounded-lg transition-colors";
   const hoverClass = hoverable ? "hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer" : "";
   const clickClass = onClick ? "cursor-pointer" : "";
@@ -91,28 +131,9 @@ export function ListItem({
 }
 
 /**
- * TaskListItem
- * 
- * A specialized list item for tasks with checkbox and status.
- * 
- * @param {Object} props
- * @param {Object} props.task - Task object
- * @param {Function} props.onToggle - Toggle completion handler
- * @param {Function} [props.onEdit] - Edit handler
- * @param {Function} [props.onDelete] - Delete handler
- * 
- * @example
- * <TaskListItem 
- *   task={task}
- *   onToggle={(id) => toggleTask(id)}
- *   onEdit={(id) => editTask(id)}
- *   onDelete={(id) => deleteTask(id)}
- * />
+ * TaskListItem - A specialized list item for tasks with checkbox and status.
  */
-import { Check, Edit, Trash2 } from "lucide-react";
-import { Checkbox } from "@/components/ui/checkbox";
-
-export function TaskListItem({ task, onToggle, onEdit, onDelete }) {
+export function TaskListItem({ task, onToggle, onEdit, onDelete }: TaskListItemProps) {
   const isCompleted = task.status === 'completed';
   
   return (
@@ -173,26 +194,9 @@ export function TaskListItem({ task, onToggle, onEdit, onDelete }) {
 }
 
 /**
- * EventListItem
- * 
- * A specialized list item for calendar events.
- * 
- * @param {Object} props
- * @param {Object} props.event - Event object
- * @param {Function} [props.onClick] - Click handler
- * @param {Function} [props.onEdit] - Edit handler
- * @param {Function} [props.onDelete] - Delete handler
- * 
- * @example
- * <EventListItem 
- *   event={event}
- *   onClick={(id) => viewEvent(id)}
- *   onEdit={(id) => editEvent(id)}
- * />
+ * EventListItem - A specialized list item for calendar events.
  */
-import { Calendar, Clock } from "lucide-react";
-
-export function EventListItem({ event, onClick, onEdit, onDelete }) {
+export function EventListItem({ event, onClick, onEdit, onDelete }: EventListItemProps) {
   return (
     <div 
       className="flex items-start space-x-4 py-3 px-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer"
@@ -283,23 +287,9 @@ export function EventListItem({ event, onClick, onEdit, onDelete }) {
 }
 
 /**
- * MemberListItem
- * 
- * A specialized list item for family members.
- * 
- * @param {Object} props
- * @param {Object} props.member - Member object
- * @param {Function} [props.onClick] - Click handler
- * @param {React.ReactNode} [props.actions] - Custom action buttons
- * 
- * @example
- * <MemberListItem 
- *   member={member}
- *   onClick={(id) => viewMember(id)}
- *   actions={<Button size="icon" variant="ghost"><Edit /></Button>}
- * />
+ * MemberListItem - A specialized list item for family members.
  */
-export function MemberListItem({ member, onClick, actions }) {
+export function MemberListItem({ member, onClick, actions }: MemberListItemProps) {
   const roleColors = {
     parent: 'bg-blue-100 text-blue-800',
     child: 'bg-green-100 text-green-800',
@@ -340,22 +330,9 @@ export function MemberListItem({ member, onClick, actions }) {
 }
 
 /**
- * SimpleList
- * 
- * A basic list container with consistent spacing.
- * 
- * @param {Object} props
- * @param {Array} props.items - Array of items
- * @param {Function} props.renderItem - Function to render each item
- * @param {string} [props.className] - Additional CSS classes
- * 
- * @example
- * <SimpleList 
- *   items={tasks}
- *   renderItem={(task) => <TaskListItem key={task.id} task={task} />}
- * />
+ * SimpleList - A basic list container with consistent spacing.
  */
-export function SimpleList({ items, renderItem, className = "" }) {
+export function SimpleList<T>({ items, renderItem, className = "" }: SimpleListProps<T>) {
   return (
     <div className={`space-y-2 ${className}`}>
       {items.map(renderItem)}

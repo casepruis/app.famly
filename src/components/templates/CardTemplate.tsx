@@ -8,6 +8,50 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { ChevronDown, LucideIcon } from "lucide-react";
+import { useState } from "react";
+
+interface StandardCardProps {
+  title?: string;
+  description?: string;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+}
+
+interface StatCardProps {
+  label: string;
+  value: string | number;
+  icon?: LucideIcon;
+  trend?: string;
+  trendDirection?: 'up' | 'down' | 'neutral';
+  className?: string;
+}
+
+interface ListCardProps<T> {
+  title?: string;
+  items: T[];
+  renderItem: (item: T) => React.ReactNode;
+  action?: React.ReactNode;
+  emptyState?: React.ReactNode;
+  className?: string;
+}
+
+interface ActionCardProps {
+  icon: LucideIcon;
+  title: string;
+  description?: string;
+  onClick: () => void;
+  className?: string;
+}
+
+interface CollapsibleCardProps {
+  title: string;
+  description?: string;
+  defaultOpen?: boolean;
+  children: React.ReactNode;
+  className?: string;
+}
 
 /**
  * StandardCard
@@ -37,7 +81,7 @@ export function StandardCard({
   action, 
   children, 
   className = "" 
-}) {
+}: StandardCardProps) {
   return (
     <Card className={`p-card ${className}`}>
       {(title || description || action) && (
@@ -100,7 +144,7 @@ export function StatCard({
   trend, 
   trendDirection = 'neutral',
   className = "" 
-}) {
+}: StatCardProps) {
   const trendColors = {
     up: 'text-green-600',
     down: 'text-red-600',
@@ -155,14 +199,14 @@ export function StatCard({
  *   emptyState={<EmptyState icon={CheckSquare} title="No tasks" />}
  * />
  */
-export function ListCard({ 
+export function ListCard<T>({ 
   title, 
   items, 
   renderItem, 
   action, 
   emptyState,
   className = "" 
-}) {
+}: ListCardProps<T>) {
   return (
     <StandardCard title={title} action={action} className={className}>
       {items.length === 0 ? (
@@ -203,7 +247,7 @@ export function ActionCard({
   description, 
   onClick,
   className = "" 
-}) {
+}: ActionCardProps) {
   return (
     <Card 
       className={`p-card cursor-pointer transition-all hover:shadow-md hover:scale-[1.02] active:scale-95 ${className}`}
@@ -232,24 +276,14 @@ export function ActionCard({
  * CollapsibleCard
  * 
  * A card with collapsible content.
- * 
- * @param {Object} props
- * @param {string} props.title - Card title
- * @param {string} [props.description] - Optional description
- * @param {boolean} [props.defaultOpen=true] - Whether card starts open
- * @param {React.ReactNode} props.children - Card content
- * @param {string} [props.className] - Additional CSS classes
  */
-import { ChevronDown } from "lucide-react";
-import { useState } from "react";
-
 export function CollapsibleCard({ 
   title, 
   description, 
   defaultOpen = true,
   children,
   className = "" 
-}) {
+}: CollapsibleCardProps) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
   
   return (
