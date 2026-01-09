@@ -1,5 +1,10 @@
 // Gmail connector API client
-import { apiUrl } from './config';
+
+// API base URL (same pattern as other clients)
+const API_BASE =
+  (typeof window !== "undefined" && window.__API_BASE)
+  || (import.meta?.env?.VITE_API_BASE)
+  || "/api";
 
 const getHeaders = () => {
   const token = localStorage.getItem('famlyai_token');
@@ -15,7 +20,7 @@ export const GmailConnector = {
    */
   async getStatus(familyMemberId) {
     const response = await fetch(
-      `${apiUrl}/connectors/gmail/status/${familyMemberId}`,
+      `${API_BASE}/connectors/gmail/status/${familyMemberId}`,
       {
         method: 'GET',
         headers: getHeaders(),
@@ -35,7 +40,7 @@ export const GmailConnector = {
    */
   async connect(familyMemberId) {
     const response = await fetch(
-      `${apiUrl}/connectors/gmail/connect`,
+      `${API_BASE}/connectors/gmail/connect`,
       {
         method: 'POST',
         headers: getHeaders(),
@@ -55,7 +60,7 @@ export const GmailConnector = {
    */
   async completeCallback(code, state, familyMemberId) {
     const response = await fetch(
-      `${apiUrl}/connectors/gmail/callback`,
+      `${API_BASE}/connectors/gmail/callback`,
       {
         method: 'POST',
         headers: getHeaders(),
@@ -79,7 +84,7 @@ export const GmailConnector = {
    */
   async scan(familyMemberId, daysBack = 7) {
     const response = await fetch(
-      `${apiUrl}/connectors/gmail/scan`,
+      `${API_BASE}/connectors/gmail/scan`,
       {
         method: 'POST',
         headers: getHeaders(),
@@ -102,7 +107,7 @@ export const GmailConnector = {
    */
   async disconnect(familyMemberId) {
     const response = await fetch(
-      `${apiUrl}/connectors/gmail/disconnect/${familyMemberId}`,
+      `${API_BASE}/connectors/gmail/disconnect/${familyMemberId}`,
       {
         method: 'DELETE',
         headers: getHeaders(),

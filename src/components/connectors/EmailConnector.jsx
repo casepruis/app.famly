@@ -6,16 +6,44 @@ import { useToast } from "@/components/ui/use-toast";
 import { Mail, Calendar, CheckSquare, Loader2, AlertCircle, ExternalLink, Trash2 } from "lucide-react";
 import { GmailConnector } from '@/api/gmailConnectorClient';
 import { motion, AnimatePresence } from "framer-motion";
+import { useTranslation } from 'react-i18next';
+import { useFamilyData } from '@/contexts/FamilyDataContext';
+import entities from '@/api/entities';
 
 export default function EmailConnector({ familyMemberId, memberName }) {
+  const { t } = useTranslation();
+  const { family, refreshEvents, refreshTasks } = useFamilyData();
   const [status, setStatus] = useState({ connected: false, loading: true });
   const [scanning, setScanning] = useState(false);
+  const [scanProgress, setScanProgress] = useState('');
   const [extractedItems, setExtractedItems] = useState([]);
   const [showItems, setShowItems] = useState(false);
+  const [addingItems, setAddingItems] = useState(new Set());
   const { toast } = useToast();
 
   useEffect(() => {
     loadStatus();
+    
+    // Check if we just completed OAuth flow
+    const urlParams = new URLSearchParams(window.location.search);
+    const gmailConnected = urlParams.get('gmail_connected');
+    const email = urlParams.get('email');
+    
+    if (gmailConnected === 'true' && email) {
+      // Show success message
+      toast({
+        title: t('gmailConnector.connected'),
+        description: t('gmailConnector.connectedSuccess', { email }),
+        variant: 'default',
+        duration: 5000
+      });
+      
+      // Clean up URL parameters
+      window.history.replaceState({}, '', window.location.pathname);
+      
+      // Reload status to show connected state
+      setTimeout(() => loadStatus(), 500);
+    }
   }, [familyMemberId]);
 
   const loadStatus = async () => {
@@ -43,8 +71,8 @@ export default function EmailConnector({ familyMemberId, memberName }) {
     } catch (error) {
       console.error('Failed to connect Gmail:', error);
       toast({
-        title: 'Connection Failed',
-        description: 'Could not connect to Gmail. Please try again.',
+        title: t('gmailConnector.connectionFailed'),
+        description: t('gmailConnector.connectionError'),
         variant: 'destructive',
         duration: 5000
       });
@@ -54,33 +82,41 @@ export default function EmailConnector({ familyMemberId, memberName }) {
   const handleScan = async () => {
     setScanning(true);
     setExtractedItems([]);
+    setScanProgress(t('gmailConnector.connecting'));
     
     try {
-      const items = await GmailConnector.scan(familyMemberId, 7);
+      // Show progress feedback
+      setTimeout(() => setScanProgress(t('gmailConnector.fetching')), 500);
+      setTimeout(() => setScanProgress(t('gmailConnector.analyzing')), 2000);
+      
+      const items = await GmailConnector.scan(familyMemberId, 2);
+      setScanProgress(t('gmailConnector.processing', { count: items.length }));
+      
       setExtractedItems(items);
       setShowItems(true);
       
       toast({
-        title: 'Scan Complete',
-        description: `Found ${items.length} actionable items in your emails`,
+        title: t('gmailConnector.scanComplete'),
+        description: t('gmailConnector.foundItems', { count: items.length }),
         duration: 5000
       });
       
     } catch (error) {
       console.error('Failed to scan emails:', error);
       toast({
-        title: 'Scan Failed',
-        description: 'Could not scan emails. Please try again.',
+        title: t('gmailConnector.scanFailed'),
+        description: t('gmailConnector.scanError'),
         variant: 'destructive',
         duration: 5000
       });
     } finally {
       setScanning(false);
+      setScanProgress('');
     }
   };
 
   const handleDisconnect = async () => {
-    if (!window.confirm('Disconnect Gmail? You can reconnect anytime.')) return;
+    if (!window.confirm(t('gmailConnector.disconnectConfirm'))) return;
     
     try {
       await GmailConnector.disconnect(familyMemberId);
@@ -89,18 +125,88 @@ export default function EmailConnector({ familyMemberId, memberName }) {
       setShowItems(false);
       
       toast({
-        title: 'Disconnected',
-        description: 'Gmail has been disconnected',
+        title: t('gmailConnector.disconnected'),
+        description: t('gmailConnector.disconnectedSuccess'),
         duration: 5000
       });
       
     } catch (error) {
       console.error('Failed to disconnect:', error);
       toast({
-        title: 'Error',
-        description: 'Could not disconnect Gmail',
+        title: t('error'),
+        description: t('gmailConnector.disconnectError'),
         variant: 'destructive',
         duration: 5000
+      });
+    }
+  };
+
+  const handleAddToCalendar = async (item, index) => {
+    if (addingItems.has(index)) return; // Prevent double-click
+    
+    setAddingItems(prev => new Set(prev).add(index));
+    
+    try {
+      if (item.type === 'event' || item.type === 'reservation') {
+        // Add as calendar event
+        const eventData = {
+          family_id: family.id,
+          title: item.title,
+          description: item.description || `From email: ${item.source_subject}`,
+          start_time: item.start_time || new Date().toISOString(),
+          end_time: item.end_time || null,
+          location: item.location || null,
+          event_type: item.category || 'other',
+          assigned_to: [familyMemberId]
+        };
+        
+        await entities.createScheduleEvent(eventData);
+        await refreshEvents();
+        
+        toast({
+          title: t('gmailConnector.addedToCalendar'),
+          description: t('gmailConnector.eventAdded', { title: item.title }),
+          duration: 3000
+        });
+        
+      } else if (item.type === 'task') {
+        // Add as task
+        const taskData = {
+          family_id: family.id,
+          title: item.title,
+          description: item.description || `From email: ${item.source_subject}`,
+          due_date: item.start_time || null,
+          assigned_to: familyMemberId,
+          category: item.category || 'other',
+          status: 'pending'
+        };
+        
+        await entities.createTask(taskData);
+        await refreshTasks();
+        
+        toast({
+          title: t('gmailConnector.addedToTasks'),
+          description: t('gmailConnector.taskAdded', { title: item.title }),
+          duration: 3000
+        });
+      }
+      
+      // Remove item from extracted list
+      setExtractedItems(prev => prev.filter((_, i) => i !== index));
+      
+    } catch (error) {
+      console.error('Failed to add item:', error);
+      toast({
+        title: t('error'),
+        description: t('gmailConnector.addError'),
+        variant: 'destructive',
+        duration: 5000
+      });
+    } finally {
+      setAddingItems(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(index);
+        return newSet;
       });
     }
   };
@@ -135,7 +241,7 @@ export default function EmailConnector({ familyMemberId, memberName }) {
       <Card>
         <CardContent className="pt-6 text-center">
           <Loader2 className="w-8 h-8 animate-spin mx-auto text-blue-500 mb-2" />
-          <p className="text-sm text-gray-500">Loading Gmail status...</p>
+          <p className="text-sm text-gray-500">{t('gmailConnector.loading')}</p>
         </CardContent>
       </Card>
     );
@@ -151,13 +257,13 @@ export default function EmailConnector({ familyMemberId, memberName }) {
                 <Mail className="w-6 h-6 text-white" />
               </div>
               <div>
-                <CardTitle className="text-lg">Gmail Connector</CardTitle>
-                <p className="text-sm text-gray-500">Auto-scan emails for events & tasks</p>
+                <CardTitle className="text-lg">{t('gmailConnector.title')}</CardTitle>
+                <p className="text-sm text-gray-500">{t('gmailConnector.subtitle')}</p>
               </div>
             </div>
             {status.connected && (
               <Badge className="bg-green-100 text-green-700 hover:bg-green-100">
-                Connected
+                {t('gmailConnector.connected')}
               </Badge>
             )}
           </div>
@@ -169,12 +275,12 @@ export default function EmailConnector({ familyMemberId, memberName }) {
                 <div className="flex gap-3">
                   <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
                   <div className="text-sm">
-                    <p className="font-medium text-blue-900 mb-1">How it works:</p>
+                    <p className="font-medium text-blue-900 mb-1">{t('gmailConnector.howItWorks')}</p>
                     <ul className="text-blue-700 space-y-1 list-disc list-inside">
-                      <li>Connect your Gmail account securely</li>
-                      <li>We scan recent emails for reservations, appointments, events</li>
-                      <li>AI extracts dates, locations, and details automatically</li>
-                      <li>Add them to your family calendar with one click</li>
+                      <li>{t('gmailConnector.step1')}</li>
+                      <li>{t('gmailConnector.step2')}</li>
+                      <li>{t('gmailConnector.step3')}</li>
+                      <li>{t('gmailConnector.step4')}</li>
                     </ul>
                   </div>
                 </div>
@@ -186,11 +292,11 @@ export default function EmailConnector({ familyMemberId, memberName }) {
                 size="lg"
               >
                 <Mail className="w-5 h-5 mr-2" />
-                Connect Gmail Account
+                {t('gmailConnector.connectButton')}
               </Button>
               
               <p className="text-xs text-center text-gray-500">
-                Read-only access. You can disconnect anytime.
+                {t('gmailConnector.readOnly')}
               </p>
             </>
           ) : (
@@ -205,7 +311,7 @@ export default function EmailConnector({ familyMemberId, memberName }) {
                       </p>
                       {status.last_scan && (
                         <p className="text-green-700">
-                          Last scanned: {new Date(status.last_scan).toLocaleDateString()}
+                          {t('gmailConnector.lastScanned', { date: new Date(status.last_scan).toLocaleDateString() })}
                         </p>
                       )}
                     </div>
@@ -231,12 +337,12 @@ export default function EmailConnector({ familyMemberId, memberName }) {
                   {scanning ? (
                     <>
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Scanning...
+                      {scanProgress || t('gmailConnector.scanning')}
                     </>
                   ) : (
                     <>
                       <Mail className="w-4 h-4 mr-2" />
-                      Scan Emails Now
+                      {t('gmailConnector.scanButton')}
                     </>
                   )}
                 </Button>
@@ -246,7 +352,7 @@ export default function EmailConnector({ familyMemberId, memberName }) {
                     variant="ghost"
                     onClick={() => setShowItems(!showItems)}
                   >
-                    {showItems ? 'Hide' : 'Show'} Items ({extractedItems.length})
+                    {showItems ? t('common.hide') : t('common.show')} {t('gmailConnector.items')} ({extractedItems.length})
                   </Button>
                 )}
               </div>
@@ -265,7 +371,7 @@ export default function EmailConnector({ familyMemberId, memberName }) {
           >
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Found in Emails</CardTitle>
+                <CardTitle className="text-lg">{t('gmailConnector.foundInEmails')}</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
@@ -287,7 +393,7 @@ export default function EmailConnector({ familyMemberId, memberName }) {
                             <h4 className="font-medium text-gray-900">{item.title}</h4>
                             {item.category && (
                               <Badge className={getCategoryColor(item.category)}>
-                                {item.category}
+                                {t(`categories.${item.category}`)}
                               </Badge>
                             )}
                           </div>
@@ -310,13 +416,22 @@ export default function EmailConnector({ familyMemberId, memberName }) {
                           
                           {item.source_subject && (
                             <div className="mt-2 pt-2 border-t text-xs text-gray-400">
-                              From email: "{item.source_subject}"
+                              {t('gmailConnector.fromEmail', { subject: item.source_subject })}
                             </div>
                           )}
                         </div>
                         
-                        <Button size="sm" variant="outline">
-                          Add to Calendar
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => handleAddToCalendar(item, index)}
+                          disabled={addingItems.has(index)}
+                        >
+                          {addingItems.has(index) ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          ) : (
+                            item.type === 'task' ? t('gmailConnector.addToTasks') : t('gmailConnector.addToCalendar')
+                          )}
                         </Button>
                       </div>
                     </motion.div>
