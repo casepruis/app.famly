@@ -1135,7 +1135,7 @@ export const getTranslation = (key, lang = 'en', options = {}) => {
   // Handle interpolation - only process if text is valid and options exist
   if (text && typeof text === 'string' && options && typeof options === 'object') {
     Object.keys(options).forEach(optionKey => {
-      if (optionKey !== 'count' && options[optionKey] != null) {
+      if (options[optionKey] != null) {
         const regex = new RegExp(`{${optionKey}}`, 'g');
         text = text.replace(regex, String(options[optionKey]));
       }

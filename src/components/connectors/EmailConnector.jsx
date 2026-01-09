@@ -150,7 +150,12 @@ export default function EmailConnector({ familyMemberId, memberName }) {
       if (item.type === 'event' || item.type === 'reservation') {
         // Add as calendar event
         const startTime = item.start_time || new Date().toISOString();
-        const endTime = item.end_time || new Date(new Date(startTime).getTime() + 60 * 60 * 1000).toISOString();
+        const startDate = new Date(startTime);
+        const endDate = new Date(startDate.getTime() + 60 * 60 * 1000); // +1 hour
+        const endTime = item.end_time || endDate.toISOString();
+        
+        console.log('🔍 [EVENT] start_time:', startTime, 'end_time:', endTime);
+        
         const eventData = {
           family_id: family.id,
           title: item.title,
@@ -426,7 +431,7 @@ export default function EmailConnector({ familyMemberId, memberName }) {
                           
                           {item.source_subject && (
                             <div className="mt-2 pt-2 border-t text-xs text-gray-400">
-                              {t('gmailConnector.fromEmail', { subject: item.source_subject })}
+                              {t('gmailConnector.fromEmail', { email: item.source_subject })}
                             </div>
                           )}
                         </div>
