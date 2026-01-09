@@ -362,24 +362,24 @@ const translations = {
       step4: '4. Review and add items to your family calendar or task list',
       connectButton: 'Connect Gmail',
       readOnly: 'Read-only access to scan emails',
-      lastScanned: 'Last scanned: {{time}}',
+      lastScanned: 'Last scanned: {time}',
       scanButton: 'Scan recent emails',
       scanning: 'Scanning...',
       connecting: 'Connecting to Gmail...',
       fetching: 'Fetching emails...',
       analyzing: 'Analyzing with AI...',
-      processing: 'Processing {{count}} items...',
+      processing: 'Processing {count} items...',
       items: 'items',
       foundInEmails: 'Found in emails',
-      fromEmail: 'From: {{email}}',
+      fromEmail: 'From: {email}',
       addToCalendar: 'Add to calendar',
       addToTasks: 'Add to tasks',
       connectedTitle: 'Gmail connected',
-      connectedSuccess: 'Successfully connected to {{email}}',
+      connectedSuccess: 'Successfully connected to {email}',
       connectionFailed: 'Connection failed',
       connectionError: 'Failed to connect Gmail account',
       scanComplete: 'Scan complete',
-      foundItems: 'Found {{count}} potential items',
+      foundItems: 'Found {count} potential items',
       scanFailed: 'Scan failed',
       scanError: 'Failed to scan emails',
       disconnectConfirm: 'Are you sure you want to disconnect Gmail?',
@@ -414,12 +414,8 @@ const translations = {
     
     // Common UI elements
     common: {
-      hide: {
-        items: 'Hide items'
-      },
-      show: {
-        items: 'Show items'
-      }
+      hide: 'Hide',
+      show: 'Show'
     },
     
     // Additional missing keys
@@ -428,6 +424,8 @@ const translations = {
     deviceName: 'Device name',
     enterDeviceName: 'Enter device name',
     NoCalendarLinks: 'No calendar links',
+    noCalendarLinks: 'No calendar links',
+    shareCalendarDesc: 'Share your calendar with others',
     
   },
   nl: {
@@ -792,24 +790,24 @@ const translations = {
       step4: '4. Bekijk en voeg items toe aan je familieagenda of takenlijst',
       connectButton: 'Verbind Gmail',
       readOnly: 'Alleen-lezen toegang om e-mails te scannen',
-      lastScanned: 'Laatst gescand: {{time}}',
+      lastScanned: 'Laatst gescand: {time}',
       scanButton: 'Scan recente e-mails',
       scanning: 'Scannen...',
       connecting: 'Verbinden met Gmail...',
       fetching: 'E-mails ophalen...',
       analyzing: 'Analyseren met AI...',
-      processing: '{{count}} items verwerken...',
+      processing: '{count} items verwerken...',
       items: 'items',
       foundInEmails: 'Gevonden in e-mails',
-      fromEmail: 'Van: {{email}}',
+      fromEmail: 'Van: {email}',
       addToCalendar: 'Toevoegen aan agenda',
       addToTasks: 'Toevoegen aan taken',
       connectedTitle: 'Gmail verbonden',
-      connectedSuccess: 'Succesvol verbonden met {{email}}',
+      connectedSuccess: 'Succesvol verbonden met {email}',
       connectionFailed: 'Verbinding mislukt',
       connectionError: 'Kan Gmail-account niet verbinden',
       scanComplete: 'Scan voltooid',
-      foundItems: '{{count}} potentiële items gevonden',
+      foundItems: '{count} potentiële items gevonden',
       scanFailed: 'Scan mislukt',
       scanError: 'Kan e-mails niet scannen',
       disconnectConfirm: 'Weet je zeker dat je Gmail wilt ontkoppelen?',
@@ -844,12 +842,8 @@ const translations = {
     
     // Common UI elements
     common: {
-      hide: {
-        items: 'Verberg items'
-      },
-      show: {
-        items: 'Toon items'
-      }
+      hide: 'Verberg',
+      show: 'Toon'
     },
     
     // Additional missing keys
@@ -858,6 +852,8 @@ const translations = {
     deviceName: 'Apparaatnaam',
     enterDeviceName: 'Voer apparaatnaam in',
     NoCalendarLinks: 'Geen agenda-koppelingen',
+    noCalendarLinks: 'Geen agenda-koppelingen',
+    shareCalendarDesc: 'Deel je agenda met anderen',
     
   },
   es: {

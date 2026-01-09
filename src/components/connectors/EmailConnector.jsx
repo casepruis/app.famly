@@ -12,7 +12,7 @@ import { ScheduleEvent, Task } from "@/api/entities";
 
 export default function EmailConnector({ familyMemberId, memberName }) {
   const { t } = useLanguage();
-  const { family, refreshEvents, refreshTasks } = useFamilyData();
+  const { family, reload } = useFamilyData();
   const [status, setStatus] = useState({ connected: false, loading: true });
   const [scanning, setScanning] = useState(false);
   const [scanProgress, setScanProgress] = useState('');
@@ -150,19 +150,20 @@ export default function EmailConnector({ familyMemberId, memberName }) {
       if (item.type === 'event' || item.type === 'reservation') {
         // Add as calendar event
         const startTime = item.start_time || new Date().toISOString();
+        const endTime = item.end_time || new Date(new Date(startTime).getTime() + 60 * 60 * 1000).toISOString();
         const eventData = {
           family_id: family.id,
           title: item.title,
           description: item.description || `From email: ${item.source_subject}`,
           start_time: startTime,
-          end_time: item.end_time || new Date(new Date(startTime).getTime() + 60 * 60 * 1000).toISOString(), // +1 hour if no end_time
+          end_time: endTime,
           location: item.location || null,
           event_type: item.category || 'other',
           family_member_ids: [familyMemberId]
         };
         
         await ScheduleEvent.create(eventData);
-        await refreshEvents();
+        await reload();
         
         toast({
           title: t('gmailConnector.addedToCalendar'),
@@ -191,7 +192,7 @@ export default function EmailConnector({ familyMemberId, memberName }) {
         };
         
         await Task.create(taskData);
-        await refreshTasks();
+        await reload();
         
         toast({
           title: t('gmailConnector.addedToTasks'),
