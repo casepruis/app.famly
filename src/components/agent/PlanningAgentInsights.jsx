@@ -11,7 +11,7 @@ const PlanningAgentInsights = ({ familyId, analysisType = 'full', analysisWindow
   const [error, setError] = useState(null);
   const [analysisResult, setAnalysisResult] = useState(null);
   
-  const { familyData } = useFamilyData();
+  const { familyData, events, tasks } = useFamilyData();
 
   const analyzeSchedule = async (type = 'full') => {
     if (!familyId) return;
@@ -156,11 +156,12 @@ const PlanningAgentInsights = ({ familyId, analysisType = 'full', analysisWindow
     }
   };
 
+  // Refresh insights when events or tasks change
   useEffect(() => {
     if (familyId) {
       analyzeSchedule(analysisType);
     }
-  }, [familyId, analysisType, daysAhead]);
+  }, [familyId, analysisType, daysAhead, events?.length, tasks?.length]);
 
   const getInsightIcon = (type, severity) => {
     if (type === 'problem' || type === 'warning') {
