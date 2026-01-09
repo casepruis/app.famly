@@ -988,7 +988,11 @@ export default function UnifiedAIAssistant({ conversationContext, allFamilyMembe
                                 title: event.title,
                                 description: event.description || `Event: ${event.title}`,
                                 action_type: "create_event", 
-                                action_data: event,
+                                action_data: {
+                                  ...event,
+                                  family_member_ids: event.assigned_to || event.family_member_ids || [],
+                                  assigned_to: event.assigned_to || event.family_member_ids || []
+                                },
                                 priority: "medium"
                               })),
                               ...items.map(item => ({
@@ -1189,8 +1193,8 @@ export default function UnifiedAIAssistant({ conversationContext, allFamilyMembe
       )}
 
       {/* Composer */}
-      <div className="border-t p-2 sm:p-4 bg-white flex-shrink-0">
-        <div className="relative flex items-center gap-2">
+      <div className="border-t border-gray-200 bg-white p-4 flex-shrink-0">
+        <div className="relative flex items-center gap-2 bg-gray-50 rounded-xl border border-gray-200 p-2 shadow-sm focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 transition-all">
           <Textarea
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
@@ -1199,7 +1203,7 @@ export default function UnifiedAIAssistant({ conversationContext, allFamilyMembe
               ? (currentLanguage === 'nl' ? 'Klik op de microfoon om te spreken...' : 'Click the microphone to speak...')
               : (t('typeYourMessage') || "Type your message...")
             }
-            className="w-full pr-28 rounded-lg border-gray-300 focus:ring-blue-500 focus:border-blue-500 resize-none"
+            className="w-full pr-24 bg-transparent border-none focus:ring-0 resize-none text-sm placeholder:text-gray-400"
             rows={1}
             disabled={isProcessing || !!pendingAction || isListening}
           />
