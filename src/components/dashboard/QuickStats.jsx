@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { StatCard } from "@/components/templates";
 import { CheckCircle, Clock, Calendar, Users } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
@@ -60,21 +60,12 @@ export default function QuickStats({ stats }) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1 }}
             >
-              <Card id={`quick-stat-${index}`} className="hover:shadow-lg transition-all duration-300 border-none shadow-md h-full">
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium text-gray-600">
-                    {stat.title}
-                  </CardTitle>
-                  <div className={`p-2 rounded-xl ${stat.bgColor}`}>
-                    <stat.icon className={`w-4 h-4 ${stat.textColor}`} />
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold text-gray-900 mb-1">
-                    {stat.value}
-                  </div>
-                </CardContent>
-              </Card>
+              <StatCard
+                label={stat.title}
+                value={stat.value}
+                icon={stat.icon}
+                className="hover:shadow-lg transition-all duration-300 border-none shadow-md h-full"
+              />
             </motion.div>
           </Link>
         ))}

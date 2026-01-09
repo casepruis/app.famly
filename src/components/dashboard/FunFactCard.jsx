@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { StandardCard } from "@/components/templates";
 import { Lightbulb, Loader2 } from "lucide-react";
 import { useLanguage } from "@/components/common/LanguageProvider";
 import { InvokeLLM, getLLMEstimatedCost } from "@/api/integrations";
@@ -112,34 +112,23 @@ export default function FunFactCard() {
     }, [currentLanguage]);
     
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+      <StandardCard
+        title={
+          <div className="flex items-center gap-2">
             <Lightbulb className="w-5 h-5 text-yellow-400" />
             {t("Fun Fact of the Day")}
-          </CardTitle>
-        </CardHeader>
-        {/* <CardContent>
-          {isLoadingFact ? (
-            <div className="flex items-center gap-2 text-muted-foreground">
-              <Loader2 className="animate-spin w-4 h-4" />
-              {t("Loading...")}
-            </div>
-          ) : (
-            <div>{funFact}</div>
-          )}
-        </CardContent> */}
-        <CardContent>
-          <div className="min-h-[50px] flex items-start">
-            <div className="text-sm text-famly-text-secondary leading-relaxed">
-              {isLoadingFact ? (
-                <span className="flex items-center gap-2 text-gray-400"><Loader2 className="w-4 h-4 animate-spin" /> {t('loading') || 'Loading...'}</span>
-              ) : (
-                funFact
-              )}
-            </div>
           </div>
-        </CardContent>
-      </Card>
+        }
+      >
+        <div className="min-h-[50px] flex items-start">
+          <div className="text-sm text-famly-text-secondary leading-relaxed">
+            {isLoadingFact ? (
+              <span className="flex items-center gap-2 text-gray-400"><Loader2 className="w-4 h-4 animate-spin" /> {t('loading') || 'Loading...'}</span>
+            ) : (
+              funFact
+            )}
+          </div>
+        </div>
+      </StandardCard>
     );
   }
