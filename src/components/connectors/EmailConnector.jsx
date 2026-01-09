@@ -8,7 +8,7 @@ import { GmailConnector } from '@/api/gmailConnectorClient';
 import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/components/common/LanguageProvider";
 import { useFamilyData } from "@/hooks/FamilyDataContext";
-import entities from '@/api/entities';
+import { ScheduleEvent, Task } from "@/api/entities";
 
 export default function EmailConnector({ familyMemberId, memberName }) {
   const { t } = useLanguage();
@@ -160,7 +160,7 @@ export default function EmailConnector({ familyMemberId, memberName }) {
           assigned_to: [familyMemberId]
         };
         
-        await entities.createScheduleEvent(eventData);
+        await ScheduleEvent.create(eventData);
         await refreshEvents();
         
         toast({
@@ -181,7 +181,7 @@ export default function EmailConnector({ familyMemberId, memberName }) {
           status: 'pending'
         };
         
-        await entities.createTask(taskData);
+        await Task.create(taskData);
         await refreshTasks();
         
         toast({
