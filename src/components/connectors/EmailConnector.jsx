@@ -152,16 +152,23 @@ export default function EmailConnector({ familyMemberId, memberName }) {
         const startTime = item.start_time || new Date().toISOString();
         const startDate = new Date(startTime);
         
-        // Calculate end_time: use provided end_time if different from start_time, else add 1 hour
+        // Calculate end_time: compare actual Date values, not strings
         let endTime;
-        if (item.end_time && item.end_time !== item.start_time) {
-          endTime = item.end_time;
+        if (item.end_time) {
+          const endDate = new Date(item.end_time);
+          // Only use provided end_time if it's actually later than start_time
+          if (endDate.getTime() > startDate.getTime()) {
+            endTime = item.end_time;
+          } else {
+            // Same or earlier time - add 1 hour
+            endTime = new Date(startDate.getTime() + 60 * 60 * 1000).toISOString();
+          }
         } else {
-          const endDate = new Date(startDate.getTime() + 60 * 60 * 1000); // +1 hour
-          endTime = endDate.toISOString();
+          // No end_time provided - add 1 hour
+          endTime = new Date(startDate.getTime() + 60 * 60 * 1000).toISOString();
         }
         
-        console.log('🔍 [EVENT] start_time:', startTime, 'end_time:', endTime);
+        console.log('🔍 [EVENT] start_time:', startTime, 'end_time:', endTime, 'start ms:', startDate.getTime(), 'end ms:', new Date(endTime).getTime());
         
         const eventData = {
           family_id: family.id,
