@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { StandardCard } from "@/components/templates/CardTemplate";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -171,14 +171,12 @@ export default function MessageProcessor() {
   return (
     <div className="space-y-6">
       {/* Webhook Configuration */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Smartphone className="w-5 h-5 text-green-500" />
-            WhatsApp Integration
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
+      <StandardCard
+        title="WhatsApp Integration"
+        icon={Smartphone}
+        iconColor="text-green-500"
+      >
+        <div className="space-y-4">
           <div>
             <Label>Webhook URL</Label>
             <div className="flex gap-2">
@@ -201,90 +199,81 @@ export default function MessageProcessor() {
               <li>• Supports natural language like "remind me to pick up kids at 3pm"</li>
             </ul>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </StandardCard>
 
       {/* Test Interface */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <MessageSquare className="w-5 h-5 text-blue-500" />
-            Test Message Processing
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div>
-            <Label>Test Message</Label>
-            <div className="flex gap-2">
-              <Input
-                value={testMessage}
-                onChange={(e) => setTestMessage(e.target.value)}
-                placeholder="e.g., 'Remind Max to do homework by 6pm tomorrow'"
-                className="flex-1"
-              />
-              <Button 
-                onClick={testWebhookMessage} 
-                disabled={isProcessing || !testMessage.trim()}
-                className="gap-2"
-              >
-                <Zap className="w-4 h-4" />
-                Process
-              </Button>
-            </div>
+      <StandardCard
+        title="Test Message Processing"
+        icon={MessageSquare}
+        iconColor="text-blue-500"
+      >
+        <div>
+          <Label>Test Message</Label>
+          <div className="flex gap-2">
+            <Input
+              value={testMessage}
+              onChange={(e) => setTestMessage(e.target.value)}
+              placeholder="e.g., 'Remind Max to do homework by 6pm tomorrow'"
+              className="flex-1"
+            />
+            <Button 
+              onClick={testWebhookMessage} 
+              disabled={isProcessing || !testMessage.trim()}
+              className="gap-2"
+            >
+              <Zap className="w-4 h-4" />
+              Process
+            </Button>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </StandardCard>
 
       {/* Recent Messages */}
       {recentMessages.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Recent Processed Messages</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {recentMessages.map((msg) => (
-                <div key={msg.id} className="border rounded-lg p-3">
-                  <div className="flex items-start justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <Badge variant="outline">{msg.sender}</Badge>
-                      <Badge className={
-                        msg.intent === 'create_task' ? 'bg-blue-100 text-blue-800' :
-                        msg.intent === 'create_event' ? 'bg-green-100 text-green-800' :
-                        msg.intent === 'create_both' ? 'bg-purple-100 text-purple-800' :
-                        'bg-gray-100 text-gray-800'
-                      }>
-                        {msg.intent}
-                      </Badge>
-                    </div>
-                    <span className="text-xs text-gray-500">
-                      {msg.timestamp.toLocaleTimeString()}
-                    </span>
+        <StandardCard title="Recent Processed Messages">
+          <div className="space-y-3">
+            {recentMessages.map((msg) => (
+              <div key={msg.id} className="border rounded-lg p-3">
+                <div className="flex items-start justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline">{msg.sender}</Badge>
+                    <Badge className={
+                      msg.intent === 'create_task' ? 'bg-blue-100 text-blue-800' :
+                      msg.intent === 'create_event' ? 'bg-green-100 text-green-800' :
+                      msg.intent === 'create_both' ? 'bg-purple-100 text-purple-800' :
+                      'bg-gray-100 text-gray-800'
+                    }>
+                      {msg.intent}
+                    </Badge>
                   </div>
-                  
-                  <div className="space-y-2">
-                    <div>
-                      <span className="text-sm font-medium text-gray-700">Message: </span>
-                      <span className="text-sm">{msg.message}</span>
-                    </div>
-                    <div>
-                      <span className="text-sm font-medium text-gray-700">Response: </span>
-                      <span className="text-sm text-green-700">{msg.response}</span>
-                    </div>
-                    {msg.created_items.length > 0 && (
-                      <div className="flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-green-500" />
-                        <span className="text-sm text-green-700">
-                          Created: {msg.created_items.join(', ')}
-                        </span>
-                      </div>
-                    )}
-                  </div>
+                  <span className="text-xs text-gray-500">
+                    {msg.timestamp.toLocaleTimeString()}
+                  </span>
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+                
+                <div className="space-y-2">
+                  <div>
+                    <span className="text-sm font-medium text-gray-700">Message: </span>
+                    <span className="text-sm">{msg.message}</span>
+                  </div>
+                  <div>
+                    <span className="text-sm font-medium text-gray-700">Response: </span>
+                    <span className="text-sm text-green-700">{msg.response}</span>
+                  </div>
+                  {msg.created_items.length > 0 && (
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-green-500" />
+                      <span className="text-sm text-green-700">
+                        Created: {msg.created_items.join(', ')}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </StandardCard>
       )}
     </div>
   );
