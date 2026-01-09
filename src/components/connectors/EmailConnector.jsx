@@ -7,7 +7,7 @@ import { Mail, Calendar, CheckSquare, Loader2, AlertCircle, ExternalLink, Trash2
 import { GmailConnector } from '@/api/gmailConnectorClient';
 import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/components/common/LanguageProvider";
-import { useFamilyData } from '@/contexts/FamilyDataContext';
+import { useFamilyData } from "@/hooks/FamilyDataContext";
 import entities from '@/api/entities';
 
 export default function EmailConnector({ familyMemberId, memberName }) {
