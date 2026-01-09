@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/use-toast";
 import { useLanguage } from "@/components/common/LanguageProvider";
 import { Edit, CalendarIcon, Copy, Trash2, RotateCw, Palette } from "lucide-react";
+import EmailConnector from "@/components/connectors/EmailConnector";
 
 export default function FamilyMemberPage() {
   const { id } = useParams();
@@ -336,6 +337,11 @@ export default function FamilyMemberPage() {
             )}
           </CardContent>
         </Card>
+      </div>
+      
+      {/* Email Connector */}
+      <div className="mt-6">
+        <EmailConnector familyMemberId={member.id} memberName={member.name} />
       </div>
       
       {/* Additional Actions */}
