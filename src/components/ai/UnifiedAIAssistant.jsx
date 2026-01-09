@@ -1205,8 +1205,8 @@ export default function UnifiedAIAssistant({ conversationContext, allFamilyMembe
       )}
 
       {/* Composer */}
-      <div className="border-t border-gray-200 bg-gradient-to-b from-white to-gray-50 p-4 flex-shrink-0 shadow-lg">
-        <div className="relative flex items-center gap-2 bg-white rounded-2xl border-2 border-gray-200 p-3 shadow-md focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 transition-all max-w-4xl mx-auto">
+      <div className="border-t border-gray-200 bg-white p-4 flex-shrink-0">
+        <div className="relative flex items-center gap-3">
           <Textarea
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
@@ -1215,11 +1215,11 @@ export default function UnifiedAIAssistant({ conversationContext, allFamilyMembe
               ? (currentLanguage === 'nl' ? 'Klik op de microfoon om te spreken...' : 'Click the microphone to speak...')
               : (t('typeYourMessage') || "Type your message...")
             }
-            className="w-full pr-24 bg-transparent border-none focus:ring-0 resize-none text-sm placeholder:text-gray-400"
+            className="flex-1 rounded-lg border border-gray-300 px-4 py-2.5 pr-24 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
             rows={1}
             disabled={isProcessing || !!pendingAction || isListening}
           />
-          <div className="absolute right-2 top-1/2 -translate-y-1/2 flex gap-1">
+          <div className="absolute right-3 top-1/2 -translate-y-1/2 flex gap-2">
             <Button 
               variant="ghost" 
               size="icon" 
