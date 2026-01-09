@@ -2,6 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Import design tokens */
+@import './styles/design-tokens.css';
 
 /* :root {
   font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;

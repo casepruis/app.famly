@@ -82,6 +82,20 @@ module.exports = {
   		animation: {
   			'accordion-down': 'accordion-down 0.2s ease-out',
   			'accordion-up': 'accordion-up 0.2s ease-out'
+  		},
+  		spacing: {
+  			'card': '1.5rem',  // 24px - standard card padding
+  		},
+  		transitionDuration: {
+  			'fast': '150ms',
+  			'base': '200ms',
+  			'slow': '300ms',
+  		},
+  		minWidth: {
+  			'touch': '44px',  // Minimum touch target size
+  		},
+  		minHeight: {
+  			'touch': '44px',  // Minimum touch target size
   		}
   	}
   },
