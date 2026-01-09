@@ -490,9 +490,8 @@ const handleSave = async (memberData) => {
                 <UserIcon className="w-5 h-5 text-blue-500" />
                 {t('familyMembers') || 'Family Members'}
               </h2>
-              <Button onClick={handleAddNew} size="sm">
-                <Plus className="mr-2 h-4 w-4" />
-                {t('addMember') || 'Add Member'}
+              <Button variant="ghost" size="icon" onClick={handleAddNew} className="text-gray-500 hover:text-gray-700" title={t('addMember') || 'Add Member'}>
+                <Plus className="w-5 h-5" />
               </Button>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">

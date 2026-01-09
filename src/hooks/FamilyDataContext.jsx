@@ -185,8 +185,24 @@ export function FamilyDataProvider({ children }) {
     if (tokenChecked) loadData();
   }, [tokenChecked, loadData]);
 
+  // Compute derived values
+  const memberId = members.find(m => m.user_id === user?.id)?.id;
+  const isFamilyMember = !!memberId;
+
   return (
-    <FamilyDataContext.Provider value={{ user, family, members, events, tasks, planningInsights, isLoading, error, reload: loadData }}>
+    <FamilyDataContext.Provider value={{ 
+      user, 
+      family, 
+      members, 
+      events, 
+      tasks, 
+      planningInsights, 
+      isLoading, 
+      error, 
+      reload: loadData,
+      memberId,
+      isFamilyMember
+    }}>
       {children}
     </FamilyDataContext.Provider>
   );

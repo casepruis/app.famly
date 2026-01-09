@@ -2,12 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { FamilyMember, WishlistItem } from '@/api/entities';
 import { useFamilyData } from "@/hooks/FamilyDataContext";
-// Debug: log WishlistItem after all imports
-console.log('WishlistItem import:', WishlistItem);
+import { useLanguage } from "@/components/common/LanguageProvider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
-import { Gift, Lock, Loader2, Link as LinkIcon, Check, PartyPopper, PlusCircle, Trash2, X } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Gift, Lock, Loader2, Link as LinkIcon, Check, Plus, X, Trash2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/components/ui/use-toast";
 import { InvokeLLM } from "@/api/integrations";
@@ -15,6 +14,8 @@ import { InvokeLLM } from "@/api/integrations";
 const Wishlist = () => {
   const [searchParams] = useSearchParams();
   const { user, family, members, isFamilyMember, memberId } = useFamilyData();
+  const { t } = useLanguage();
+  const { toast } = useToast();
   const [items, setItems] = useState([]);
   const [showAddForm, setShowAddForm] = useState(false);
   const [newItem, setNewItem] = useState({ name: '', url: '', price: '' });
@@ -23,7 +24,6 @@ const Wishlist = () => {
   const [password, setPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [member, setMember] = useState(null);
-  const toast = useToast();
 
 
   useEffect(() => {
@@ -55,14 +55,13 @@ const Wishlist = () => {
       console.log('Calling WishlistItem.filter with', memberIdToLoad);
       const response = await WishlistItem.filter({ family_member_id: memberIdToLoad });
       console.log('WishlistItem.filter response:', response);
-      // Try to support both array and {results: array}
       const itemsArray = Array.isArray(response) ? response : (response?.results || []);
       setItems(itemsArray);
       setAccessState('visible');
     } catch (e) {
       setItems([]);
       setAccessState('error');
-      setErrorMessage('Kon verlanglijst niet laden.');
+      setErrorMessage(t('couldNotLoadWishlist') || 'Could not load wishlist');
       console.error('WishlistItem.filter error:', e);
     }
   };
@@ -70,23 +69,23 @@ const Wishlist = () => {
   const handleClaim = async (item) => {
     try {
       await WishlistItem.update(item.id, { status: 'claimed', claimed_by_name: user?.name });
-      toast({ title: "Item geclaimd!", description: `Je hebt ${item.name} succesvol geclaimd.`, duration: 5000 });
-      loadItems();
+      toast({ title: t('itemClaimed') || 'Item claimed!', description: t('itemClaimedSuccess', { name: item.name }) || `You claimed ${item.name}`, duration: 5000 });
+      loadItems(member.id);
     } catch (e) {
-      console.error("Fout bij claimen item:", e);
-      toast({ title: "Fout", description: "Kon item niet claimen.", variant: "destructive", duration: 5000 });
+      console.error("Error claiming item:", e);
+      toast({ title: t('error') || 'Error', description: t('couldNotClaimItem') || 'Could not claim item', variant: "destructive", duration: 5000 });
     }
   };
 
   const handleUnclaim = async (item) => {
-    if (window.confirm("Weet je zeker dat je dit item wilt vrijgeven zodat het weer beschikbaar is?")) {
+    if (window.confirm(t('confirmUnclaimItem') || 'Release this item?')) {
       try {
         await WishlistItem.update(item.id, { status: 'available', claimed_by_name: null });
-        toast({ title: "Item vrijgegeven", description: `${item.name} is weer beschikbaar.`, duration: 5000 });
-        loadItems();
+        toast({ title: t('itemReleased') || 'Item released', description: t('itemReleasedSuccess', { name: item.name }) || `${item.name} is available again`, duration: 5000 });
+        loadItems(member.id);
       } catch (e) {
-        console.error("Fout bij vrijgeven item:", e);
-        toast({ title: "Fout", description: "Kon item niet vrijgeven.", variant: "destructive", duration: 5000 });
+        console.error("Error releasing item:", e);
+        toast({ title: t('error') || 'Error', description: t('couldNotReleaseItem') || 'Could not release item', variant: "destructive", duration: 5000 });
       }
     }
   };
@@ -94,7 +93,7 @@ const Wishlist = () => {
   const handleAddItem = async (e) => {
     e.preventDefault();
     if (!newItem.name) {
-      toast({ title: "Naam is verplicht", variant: "destructive", duration: 5000 });
+      toast({ title: t('nameRequired') || 'Name required', variant: "destructive", duration: 5000 });
       return;
     }
     setIsAdding(true);
@@ -103,7 +102,7 @@ const Wishlist = () => {
       if (newItem.url && !price) {
         try {
           const priceResult = await InvokeLLM({
-            prompt: `Haal de numerieke prijs uit de inhoud van deze URL: ${newItem.url}`,
+            prompt: `Extract the numeric price from this URL content: ${newItem.url}`,
             add_context_from_internet: true,
             response_json_schema: {
               type: "object",
@@ -114,36 +113,36 @@ const Wishlist = () => {
             price = priceResult.price;
           }
         } catch (priceError) {
-          console.warn("Kon prijs niet automatisch ophalen:", priceError);
+          console.warn("Could not auto-fetch price:", priceError);
         }
       }
       await WishlistItem.create({
         name: newItem.name,
         url: newItem.url || null,
         price: price,
-        family_member_id: memberId
+        family_member_id: member.id
       });
-      toast({ title: "Item toegevoegd!", description: `${newItem.name} is toegevoegd aan de verlanglijst.`, duration: 5000 });
+      toast({ title: t('itemAdded') || 'Item added!', description: t('itemAddedSuccess', { name: newItem.name }) || `${newItem.name} added to wishlist`, duration: 5000 });
       setNewItem({ name: '', url: '', price: '' });
       setShowAddForm(false);
-      loadItems();
+      loadItems(member.id);
     } catch (e) {
-      console.error("Fout bij toevoegen item:", e);
-      toast({ title: "Fout", description: "Kon item niet toevoegen.", variant: "destructive", duration: 5000 });
+      console.error("Error adding item:", e);
+      toast({ title: t('error') || 'Error', description: t('couldNotAddItem') || 'Could not add item', variant: "destructive", duration: 5000 });
     } finally {
       setIsAdding(false);
     }
   };
 
   const handleDeleteItem = async (itemId) => {
-    if (window.confirm(`Weet je zeker dat je dit item wilt verwijderen?`)) {
+    if (window.confirm(t('confirmDeleteItem') || 'Delete this item?')) {
       try {
         await WishlistItem.delete(itemId);
-        toast({ title: "Item verwijderd", description: "Het item is verwijderd van de verlanglijst.", duration: 5000 });
-        loadItems();
+        toast({ title: t('itemDeleted') || 'Item deleted', description: t('itemDeletedSuccess') || 'Item removed from wishlist', duration: 5000 });
+        loadItems(member.id);
       } catch (e) {
-        console.error("Fout bij verwijderen item:", e);
-        toast({ title: "Fout", description: "Kon item niet verwijderen.", variant: "destructive", duration: 5000 });
+        console.error("Error deleting item:", e);
+        toast({ title: t('error') || 'Error', description: t('couldNotDeleteItem') || 'Could not delete item', variant: "destructive", duration: 5000 });
       }
     }
   };
@@ -151,216 +150,231 @@ const Wishlist = () => {
   const handleCopyUrl = () => {
     navigator.clipboard.writeText(window.location.href);
     toast({
-      title: "Link gekopieerd!",
-      description: "De link naar deze verlanglijst is naar je klembord gekopieerd.",
+      title: t('linkCopied') || 'Link copied!',
+      description: t('wishlistLinkCopied') || 'Wishlist link copied to clipboard',
       duration: 5000
     });
   };
 
   if (accessState === 'loading') {
-    // If member is null after loading, show a fallback error
     if (members && members.length > 0 && !member) {
       return (
-        <div className="min-h-screen bg-gray-50 p-4 sm:p-8 flex flex-col justify-center items-center">
-          <div className="text-center">
-            <X className="w-12 h-12 mx-auto text-red-500 mb-4" />
-            <h1 className="text-2xl font-bold text-gray-800">Geen geldige gebruiker</h1>
-            <p className="text-gray-500 mt-1">Kon geen familielid vinden voor deze verlanglijst.</p>
-          </div>
+        <div className="container mx-auto p-6">
+          <Card>
+            <CardContent className="pt-6 text-center">
+              <X className="w-12 h-12 mx-auto text-red-500 mb-4" />
+              <h2 className="text-xl font-semibold mb-2">{t('noValidMember') || 'No valid member'}</h2>
+              <p className="text-muted-foreground">{t('memberNotFound') || 'Could not find family member'}</p>
+            </CardContent>
+          </Card>
         </div>
       );
     }
     return (
-      <div className="min-h-screen bg-gray-50 p-4 sm:p-8 flex flex-col justify-center items-center">
-        <div className="text-center">
-          <Loader2 className="w-12 h-12 animate-spin mx-auto text-pink-500 mb-4" />
-          <h1 className="text-2xl font-bold text-gray-800">Verlanglijst laden...</h1>
-          <p className="text-gray-500 mt-1">Even geduld alstublieft</p>
-        </div>
+      <div className="container mx-auto p-6">
+        <Card>
+          <CardContent className="pt-6 text-center">
+            <Loader2 className="w-12 h-12 animate-spin mx-auto text-primary mb-4" />
+            <h2 className="text-xl font-semibold mb-2">{t('loadingWishlist') || 'Loading wishlist...'}</h2>
+            <p className="text-muted-foreground">{t('pleaseWait') || 'Please wait'}</p>
+          </CardContent>
+        </Card>
       </div>
     );
   }
 
   if (accessState === 'error') {
     return (
-      <div className="min-h-screen bg-gray-50 p-4 sm:p-8 flex flex-col justify-center items-center">
-        <div className="text-center">
-          <X className="w-12 h-12 mx-auto text-red-500 mb-4" />
-          <h1 className="text-2xl font-bold text-gray-800">Fout</h1>
-          <p className="text-gray-500 mt-1">Er is iets misgegaan</p>
-          <div className="mt-4 p-4 text-red-600 rounded-md bg-red-50">{errorMessage}</div>
-        </div>
+      <div className="container mx-auto p-6">
+        <Card>
+          <CardContent className="pt-6 text-center">
+            <X className="w-12 h-12 mx-auto text-red-500 mb-4" />
+            <h2 className="text-xl font-semibold mb-2">{t('error') || 'Error'}</h2>
+            <p className="text-muted-foreground mb-4">{t('somethingWentWrong') || 'Something went wrong'}</p>
+            <div className="p-4 text-red-600 rounded-md bg-red-50">{errorMessage}</div>
+          </CardContent>
+        </Card>
       </div>
     );
   }
 
   if (accessState === 'password_prompt') {
     return (
-      <div className="min-h-screen bg-gray-50 p-4 sm:p-8">
-        <div className="max-w-3xl mx-auto">
-          <header className="text-center mb-8">
-            <div style={{ backgroundColor: member?.color || '#e2e8f0' }} className="w-24 h-24 rounded-full mx-auto mb-4 flex items-center justify-center text-4xl font-bold text-white shadow-lg">
+      <div className="container mx-auto p-6 max-w-md">
+        <Card>
+          <CardHeader>
+            <div style={{ backgroundColor: member?.color || '#8b5cf6' }} className="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center text-white text-2xl font-bold">
               {member?.name?.charAt(0)?.toUpperCase() || '🔒'}
             </div>
-            <h1 className="text-4xl font-bold text-gray-800">Verlanglijst</h1>
-            <p className="text-gray-500 mt-1">Voer het wachtwoord in om deze verlanglijst te bekijken.</p>
-          </header>
-          <Card className="max-w-sm mx-auto">
-            <CardContent className="p-6">
-              <form onSubmit={handlePasswordSubmit} className="space-y-4">
-                <h3 className="font-semibold text-lg flex items-center gap-2"><Lock className="w-5 h-5"/> Deze verlanglijst is beschermd.</h3>
-                <Input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Voer wachtwoord in" required />
-                <Button type="submit" className="w-full">Ontgrendel verlanglijst</Button>
-                {errorMessage && <p className="text-sm text-red-500">{errorMessage}</p>}
-              </form>
-            </CardContent>
-          </Card>
-        </div>
+            <CardTitle className="text-center">{t('wishlist') || 'Wishlist'}</CardTitle>
+            <p className="text-center text-muted-foreground">{t('enterPasswordToView') || 'Enter password to view'}</p>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handlePasswordSubmit} className="space-y-4">
+              <div className="flex items-center gap-2 mb-4">
+                <Lock className="w-5 h-5 text-muted-foreground"/>
+                <span className="font-medium">{t('wishlistProtected') || 'This wishlist is protected'}</span>
+              </div>
+              <Input 
+                type="password" 
+                value={password} 
+                onChange={e => setPassword(e.target.value)} 
+                placeholder={t('enterPassword') || 'Enter password'} 
+                required 
+              />
+              <Button type="submit" className="w-full">{t('unlock') || 'Unlock'}</Button>
+              {errorMessage && <p className="text-sm text-red-500">{errorMessage}</p>}
+            </form>
+          </CardContent>
+        </Card>
       </div>
     );
   }
 
   if (accessState === 'visible') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 p-6">
-        <div className="max-w-4xl mx-auto">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
-            <div>
-              <div className="w-16 h-16 rounded-full mb-4 flex items-center justify-center text-white text-2xl font-bold shadow-lg" style={{ backgroundColor: member?.color || '#8b5cf6' }}>
-                {member?.name?.charAt(0)?.toUpperCase() || '🎁'}
+      <div className="container mx-auto p-6">
+        <Card className="mb-6">
+          <CardHeader>
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-full flex items-center justify-center text-white text-xl font-bold" style={{ backgroundColor: member?.color || '#8b5cf6' }}>
+                  {member?.name?.charAt(0)?.toUpperCase() || '🎁'}
+                </div>
+                <div>
+                  <h1 className="text-2xl font-bold flex items-center gap-2">
+                    <Gift className="w-6 h-6" />
+                    {t('wishlist') || 'Wishlist'} {member?.name ? `- ${member.name}` : ''}
+                  </h1>
+                  {member?.dob && (
+                    <p className="text-muted-foreground text-sm">
+                      {t('turningAge', { age: new Date().getFullYear() - new Date(member.dob).getFullYear() + 1 }) || `Turning ${new Date().getFullYear() - new Date(member.dob).getFullYear() + 1}`}
+                    </p>
+                  )}
+                </div>
               </div>
-              <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-                <Gift className="w-8 h-8 text-pink-500" />
-                Verlanglijst {member?.name ? `voor ${member.name}` : ''}
-              </h1>
-              {member?.dob && (
-                <p className="text-gray-500">Wordt {new Date().getFullYear() - new Date(member.dob).getFullYear() + 1} jaar!</p>
-              )}
-              <div className="flex items-center gap-2 text-purple-600 mt-2">
-                <PartyPopper className="w-5 h-5" />
-                <span className="text-lg">Cadeautjes die mij blij maken!</span>
-              </div>
-            </div>
-            <Button onClick={handleCopyUrl} variant="outline" className="gap-2">
-              <LinkIcon className="w-4 h-4" />
-              Kopieer link
-            </Button>
-          </div>
-
-          {isFamilyMember && (
-            <div className="mb-6 flex justify-center">
-              <Button onClick={() => setShowAddForm(!showAddForm)} className="gap-2">
-                <PlusCircle className="w-4 h-4" />
-                {showAddForm ? 'Annuleren' : 'Nieuw item toevoegen'}
+              <Button onClick={handleCopyUrl} variant="outline" size="sm" className="gap-2">
+                <LinkIcon className="w-4 h-4" />
+                {t('copyLink') || 'Copy link'}
               </Button>
             </div>
+          </CardHeader>
+        </Card>
+
+        {isFamilyMember && (
+          <div className="mb-6 flex justify-end">
+            <Button variant="ghost" size="icon" onClick={() => setShowAddForm(!showAddForm)} className="text-gray-500 hover:text-gray-700" title={showAddForm ? t('cancel') : t('addNewItem')}>
+              {showAddForm ? <X className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+            </Button>
+          </div>
+        )}
+
+        <AnimatePresence>
+          {showAddForm && (
+            <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}>
+              <Card className="mb-6">
+                <CardContent className="pt-6">
+                  <form onSubmit={handleAddItem} className="space-y-4">
+                    <Input
+                      placeholder={t('whatDoYouWant') || 'What do you want?'}
+                      value={newItem.name}
+                      onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
+                      required
+                    />
+                    <Input
+                      placeholder={t('productLink') + ' (' + t('optional') + ')'}
+                      value={newItem.url}
+                      onChange={(e) => setNewItem({ ...newItem, url: e.target.value })}
+                    />
+                    <Input
+                      type="number"
+                      step="0.01"
+                      placeholder={t('price') + ' (' + t('optional') + ' - ' + t('autoFetched') + ')'}
+                      value={newItem.price}
+                      onChange={(e) => setNewItem({ ...newItem, price: e.target.value })}
+                    />
+                    <Button type="submit" disabled={isAdding} className="w-full">
+                      {isAdding ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Plus className="w-4 h-4 mr-2" />}
+                      {isAdding ? t('adding') : t('addItem')}
+                    </Button>
+                  </form>
+                </CardContent>
+              </Card>
+            </motion.div>
           )}
+        </AnimatePresence>
 
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           <AnimatePresence>
-            {showAddForm && (
-              <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}>
-                <Card className="mb-6 bg-white/80 backdrop-blur-sm border-purple-200">
-                  <CardContent className="p-6">
-                    <form onSubmit={handleAddItem} className="space-y-4">
-                      <Input
-                        placeholder="Wat wil je graag hebben?"
-                        value={newItem.name}
-                        onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
-                        required
-                      />
-                      <Input
-                        placeholder="Link naar product (optioneel)"
-                        value={newItem.url}
-                        onChange={(e) => setNewItem({ ...newItem, url: e.target.value })}
-                      />
-                      <Input
-                        type="number"
-                        step="0.01"
-                        placeholder="Prijs (optioneel - wordt automatisch opgehaald)"
-                        value={newItem.price}
-                        onChange={(e) => setNewItem({ ...newItem, price: e.target.value })}
-                      />
-                      <Button type="submit" disabled={isAdding} className="w-full">
-                        {isAdding ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <PlusCircle className="w-4 h-4 mr-2" />}
-                        {isAdding ? 'Toevoegen...' : 'Item toevoegen'}
-                      </Button>
-                    </form>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            )}
-          </AnimatePresence>
+            {items.map((item, index) => (
+              <motion.div key={item.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ delay: index * 0.05 }}>
+                <Card className={`h-full ${item.status === 'claimed' ? 'opacity-60' : ''}`}>
+                  <CardContent className="pt-6">
+                    <div className="flex justify-between items-start mb-3">
+                      <h3 className={`font-semibold text-lg ${item.status === 'claimed' ? 'line-through text-muted-foreground' : ''}`}>
+                        {item.name}
+                      </h3>
+                      {isFamilyMember && (
+                        <Button variant="ghost" size="icon" onClick={() => handleDeleteItem(item.id)} className="text-red-500 hover:text-red-700 h-8 w-8">
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      )}
+                    </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <AnimatePresence>
-              {items.map((item, index) => (
-                <motion.div key={item.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ delay: index * 0.1 }}>
-                  <Card className={`h-full transition-all duration-300 ${item.status === 'claimed' ? 'bg-gray-50 opacity-75' : 'bg-white/80 backdrop-blur-sm hover:shadow-lg'} border-purple-200`}>
-                    <CardContent className="p-6">
-                      <div className="flex justify-between items-start mb-3">
-                        <h3 className={`font-bold text-lg ${item.status === 'claimed' ? 'line-through text-gray-500' : 'text-gray-900'}`}>
-                          {item.name}
-                        </h3>
+                    {typeof item.price === 'number' && (
+                      <p className={`text-xl font-bold mb-3 ${item.status === 'claimed' ? 'text-muted-foreground' : 'text-green-600'}`}>
+                        €{item.price.toFixed(2)}
+                      </p>
+                    )}
+
+                    {item.url && (
+                      <a href={item.url} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-2 text-sm mb-4 hover:underline ${item.status === 'claimed' ? 'text-muted-foreground' : 'text-primary'}`}>
+                        <LinkIcon className="w-4 h-4" />
+                        {t('viewProduct') || 'View product'}
+                      </a>
+                    )}
+
+                    {item.status === 'claimed' ? (
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2 text-green-600 bg-green-50 dark:bg-green-950 px-3 py-2 rounded-lg">
+                          <Check className="w-4 h-4" />
+                          <span className="text-sm font-medium">
+                            {t('claimedBy', { name: item.claimed_by_name }) || `Claimed by ${item.claimed_by_name}`}
+                          </span>
+                        </div>
                         {isFamilyMember && (
-                          <Button variant="ghost" size="icon" onClick={() => handleDeleteItem(item.id)} className="text-red-500 hover:text-red-700 h-8 w-8">
-                            <Trash2 className="w-4 h-4" />
+                          <Button variant="outline" size="sm" onClick={() => handleUnclaim(item)} className="w-full">
+                            {t('release') || 'Release'}
                           </Button>
                         )}
                       </div>
-
-                      {typeof item.price === 'number' && (
-                        <p className={`text-2xl font-bold mb-3 ${item.status === 'claimed' ? 'text-gray-400' : 'text-green-600'}`}>
-                          €{item.price.toFixed(2)}
-                        </p>
-                      )}
-
-                      {item.url && (
-                        <a href={item.url} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-2 text-sm mb-4 hover:underline ${item.status === 'claimed' ? 'text-gray-400' : 'text-blue-600'}`}>
-                          <LinkIcon className="w-4 h-4" />
-                          Bekijk product
-                        </a>
-                      )}
-
-                      {item.status === 'claimed' ? (
-                        <div className="space-y-2">
-                          <div className="flex items-center gap-2 text-green-600 bg-green-50 px-3 py-2 rounded-lg">
-                            <Check className="w-4 h-4" />
-                            <span className="text-sm font-medium">Geclaimd door {item.claimed_by_name}</span>
-                          </div>
-                          {isFamilyMember && (
-                            <Button variant="outline" size="sm" onClick={() => handleUnclaim(item)} className="w-full">
-                              Vrijgeven
-                            </Button>
-                          )}
-                        </div>
-                      ) : (
-                        <Button onClick={() => handleClaim(item)} className="w-full bg-purple-600 hover:bg-purple-700">
-                          <Gift className="w-4 h-4 mr-2" />
-                          Ik ga dit kopen!
-                        </Button>
-                      )}
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </div>
-
-          {items.length === 0 && (
-            <div className="text-center py-12">
-              <Gift className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-gray-600 mb-2">Nog geen items op de verlanglijst</h3>
-              <p className="text-gray-500">
-                {isFamilyMember ? 'Voeg je eerste item toe om te beginnen!' : 'Deze verlanglijst is nog leeg.'}
-              </p>
-            </div>
-          )}
+                    ) : (
+                      <Button variant="outline" onClick={() => handleClaim(item)} className="w-full">
+                        <Gift className="w-4 h-4 mr-2" />
+                        {t('claimItem') || 'Claim item'}
+                      </Button>
+                    )}
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </AnimatePresence>
         </div>
+
+        {items.length === 0 && (
+          <Card>
+            <CardContent className="pt-12 pb-12 text-center">
+              <Gift className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+              <h3 className="text-xl font-semibold mb-2">{t('noItemsYet') || 'No items yet'}</h3>
+              <p className="text-muted-foreground">
+                {isFamilyMember ? t('addFirstItem') || 'Add your first item!' : t('wishlistEmpty') || 'This wishlist is empty'}
+              </p>
+            </CardContent>
+          </Card>
+        )}
       </div>
     );
   }
-
-// Remove stray return outside component
 };
 
 export default Wishlist;
