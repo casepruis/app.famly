@@ -308,8 +308,8 @@ const Wishlist = () => {
           <AnimatePresence>
             {items.map((item, index) => (
               <motion.div key={item.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ delay: index * 0.05 }}>
-                <Card className={`h-full ${item.status === 'claimed' ? 'opacity-60' : ''}`}>
-                  <CardContent className="pt-6">
+                <Card className={`h-full flex flex-col ${item.status === 'claimed' ? 'opacity-60' : ''}`}>
+                  <CardContent className="pt-6 flex flex-col flex-1">
                     <div className="flex justify-between items-start mb-3">
                       <h3 className={`font-semibold text-lg ${item.status === 'claimed' ? 'line-through text-muted-foreground' : ''}`}>
                         {item.name}
@@ -321,11 +321,13 @@ const Wishlist = () => {
                       )}
                     </div>
 
-                    {typeof item.price === 'number' && (
-                      <p className={`text-xl font-bold mb-3 ${item.status === 'claimed' ? 'text-muted-foreground' : 'text-green-600'}`}>
-                        €{item.price.toFixed(2)}
-                      </p>
-                    )}
+                    <div className="min-h-[2rem] mb-3">
+                      {typeof item.price === 'number' && (
+                        <p className={`text-xl font-bold ${item.status === 'claimed' ? 'text-muted-foreground' : 'text-green-600'}`}>
+                          €{item.price.toFixed(2)}
+                        </p>
+                      )}
+                    </div>
 
                     {item.url && (
                       <a href={item.url} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-2 text-sm mb-4 hover:underline ${item.status === 'claimed' ? 'text-muted-foreground' : 'text-primary'}`}>
@@ -334,26 +336,28 @@ const Wishlist = () => {
                       </a>
                     )}
 
-                    {item.status === 'claimed' ? (
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-2 text-green-600 bg-green-50 dark:bg-green-950 px-3 py-2 rounded-lg">
-                          <Check className="w-4 h-4" />
-                          <span className="text-sm font-medium">
-                            {t('claimedBy', { name: item.claimed_by_name }) || `Claimed by ${item.claimed_by_name}`}
-                          </span>
+                    <div className="mt-auto">
+                      {item.status === 'claimed' ? (
+                        <div className="space-y-2">
+                          <div className="flex items-center gap-2 text-green-600 bg-green-50 dark:bg-green-950 px-3 py-2 rounded-lg">
+                            <Check className="w-4 h-4" />
+                            <span className="text-sm font-medium">
+                              {t('claimedBy', { name: item.claimed_by_name }) || `Claimed by ${item.claimed_by_name}`}
+                            </span>
+                          </div>
+                          {isFamilyMember && (
+                            <Button variant="outline" size="sm" onClick={() => handleUnclaim(item)} className="w-full">
+                              {t('release') || 'Release'}
+                            </Button>
+                          )}
                         </div>
-                        {isFamilyMember && (
-                          <Button variant="outline" size="sm" onClick={() => handleUnclaim(item)} className="w-full">
-                            {t('release') || 'Release'}
-                          </Button>
-                        )}
-                      </div>
-                    ) : (
-                      <Button variant="outline" onClick={() => handleClaim(item)} className="w-full">
-                        <Gift className="w-4 h-4 mr-2" />
-                        {t('claimItem') || 'Claim item'}
-                      </Button>
-                    )}
+                      ) : (
+                        <Button variant="outline" onClick={() => handleClaim(item)} className="w-full">
+                          <Gift className="w-4 h-4 mr-2" />
+                          {t('claimItem') || 'Claim item'}
+                        </Button>
+                      )}
+                    </div>
                   </CardContent>
                 </Card>
               </motion.div>

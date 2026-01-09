@@ -137,8 +137,10 @@ function LayoutContent({ children, currentPageName }) {
   const [conversations, setConversations] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isChatExpanded, setIsChatExpanded] = useState(true);
+  const [isWishlistExpanded, setIsWishlistExpanded] = useState(true);
   const [isSidebarVisible, setIsSidebarVisible] = useState(true);
   const [notificationCounts, setNotificationCounts] = useState({});
+  const [familyMembers, setFamilyMembers] = useState([]);
   const lastMessageIdsRef = useRef({});
 
   // WS infra
@@ -352,6 +354,10 @@ function LayoutContent({ children, currentPageName }) {
 
         const meAsMember = await FamilyMember.me();
         setCurrentFamilyMember(meAsMember || null);
+
+        const membersData = await FamilyMember.filter({ family_id: authUser.family_id }).catch(() => []);
+        console.log("👥 Loaded family members:", membersData);
+        setFamilyMembers(membersData);
 
         if (convosData.length > 0) {
           const latestMessages = await Promise.all(
@@ -630,6 +636,36 @@ function LayoutContent({ children, currentPageName }) {
                                 {notificationCounts[convo.id] > 0 && (
                                     <Badge className="h-5 px-2 bg-blue-500 text-white flex items-center justify-center">{notificationCounts[convo.id]}</Badge>
                                 )}
+                              </Link>
+                            </SidebarMenuButton>
+                          </SidebarMenuItem>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {familyMembers.length > 0 && (
+                  <>
+                    <hr className="my-3"/>
+                    <SidebarMenuItem className="px-2 py-1">
+                      <button 
+                        onClick={() => setIsWishlistExpanded(!isWishlistExpanded)} 
+                        className="flex items-center gap-3 text-gray-600 hover:text-gray-900 w-full p-2 text-sm font-medium"
+                      >
+                        <Gift className="w-4 h-4" />
+                        <span>{t('wishlists') || 'Wishlists'}</span>
+                        {isWishlistExpanded ? <ChevronDown className="w-4 h-4 ml-auto" /> : <ChevronRight className="w-4 h-4 ml-auto" />}
+                      </button>
+                    </SidebarMenuItem>
+                    {isWishlistExpanded && (
+                      <div className="ml-2 pr-2">
+                        {familyMembers.filter(m => m.role !== 'ai_assistant').map((member) => (
+                          <SidebarMenuItem key={member.id}>
+                            <SidebarMenuButton asChild className={`w-full transition-all duration-200 rounded-lg p-2 mb-1 ${location.search.includes(`memberid=${member.id}`) ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`}>
+                              <Link to={createPageUrl('Wishlist') + `?memberid=${member.id}`} className="flex items-center gap-3 w-full">
+                                <div className="w-2 h-2 rounded-full" style={{ backgroundColor: member.color || '#9ca3af' }} />
+                                <span className="text-sm truncate flex-1">{member.name}</span>
                               </Link>
                             </SidebarMenuButton>
                           </SidebarMenuItem>
