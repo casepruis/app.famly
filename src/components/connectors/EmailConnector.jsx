@@ -6,12 +6,12 @@ import { useToast } from "@/components/ui/use-toast";
 import { Mail, Calendar, CheckSquare, Loader2, AlertCircle, ExternalLink, Trash2 } from "lucide-react";
 import { GmailConnector } from '@/api/gmailConnectorClient';
 import { motion, AnimatePresence } from "framer-motion";
-import { useTranslation } from 'react-i18next';
+import { useLanguage } from "@/components/common/LanguageProvider";
 import { useFamilyData } from '@/contexts/FamilyDataContext';
 import entities from '@/api/entities';
 
 export default function EmailConnector({ familyMemberId, memberName }) {
-  const { t } = useTranslation();
+  const { t } = useLanguage();
   const { family, refreshEvents, refreshTasks } = useFamilyData();
   const [status, setStatus] = useState({ connected: false, loading: true });
   const [scanning, setScanning] = useState(false);
