@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { StandardCard } from "@/components/templates";
 import { Sparkles, Loader2 } from "lucide-react";
 import { useLanguage } from "@/components/common/LanguageProvider";
 import { InvokeLLM, getLLMEstimatedCost } from "@/api/integrations";
@@ -156,24 +156,24 @@ IMPORTANT: Respond ONLY in ${currentLanguage}. Use proper grammar and natural ph
   }, [user, familyMembers, familyContext, currentLanguage, retryCount]); // include dependencies
 
   return (
-    <Card className="h-full border-famly-accent bg-white">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base font-semibold text-famly-text-primary">
+    <StandardCard
+      className="h-full"
+      title={
+        <div className="flex items-center gap-2">
           <Sparkles className="w-5 h-5 text-purple-500" />
           {t('aiInsights') || 'AI Insights'}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="min-h-[50px] flex items-start">
-          <div className="text-sm text-famly-text-secondary leading-relaxed">
-            {isLoading ? (
-              <span className="flex items-center gap-2 text-gray-400"><Loader2 className="w-4 h-4 animate-spin" /> {t('loading') || 'Loading...'}</span>
-            ) : (
-              insight
-            )}
-          </div>
         </div>
-      </CardContent>
-    </Card>
+      }
+    >
+      <div className="min-h-[50px] flex items-start">
+        <div className="text-sm text-famly-text-secondary leading-relaxed">
+          {isLoading ? (
+            <span className="flex items-center gap-2 text-gray-400"><Loader2 className="w-4 h-4 animate-spin" /> {t('loading') || 'Loading...'}</span>
+          ) : (
+            insight
+          )}
+        </div>
+      </div>
+    </StandardCard>
   );
 }

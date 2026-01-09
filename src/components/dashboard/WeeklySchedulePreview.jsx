@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { StandardCard } from "@/components/templates";
 import { Button } from "@/components/ui/button";
 import { Calendar, ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { format, startOfWeek, addDays, addWeeks, subWeeks, parseISO, isToday } from "date-fns";
@@ -84,13 +84,21 @@ export default function WeeklySchedulePreview({ events, familyMembers, onDayClic
     }, [events, weekDays]);
 
     return (
-        <Card className="h-full border-famly-accent bg-white flex flex-col">
-            <CardHeader className="pb-3 flex-shrink-0">
-                <div className="flex items-center justify-between">
-                    <CardTitle className="flex items-center gap-2 text-base font-semibold text-famly-text-primary">
+        <StandardCard 
+            className="h-full flex flex-col"
+            title={
+                <div className="flex items-center justify-between w-full">
+                    <div className="flex items-center gap-2">
                         <Calendar className="w-5 h-5 text-blue-500" />
-                        {t('weeklySchedule') || 'Weekly Schedule'}
-                    </CardTitle>
+                        <div>
+                            <div className="text-base font-semibold text-famly-text-primary">
+                                {t('weeklySchedule') || 'Weekly Schedule'}
+                            </div>
+                            <div className="text-sm text-gray-600 mt-0.5">
+                                {format(currentWeek, 'MMMM yyyy', { locale })}
+                            </div>
+                        </div>
+                    </div>
                     <div className="flex items-center gap-1">
                         <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => navigateWeek('prev')}>
                             <ChevronLeft className="w-3 h-3" />
@@ -100,11 +108,9 @@ export default function WeeklySchedulePreview({ events, familyMembers, onDayClic
                         </Button>
                     </div>
                 </div>
-                <div className="text-sm text-gray-600">
-                    {format(currentWeek, 'MMMM yyyy', { locale })}
-                </div>
-            </CardHeader>
-            <CardContent className="pt-0 flex-1 overflow-hidden">
+            }
+        >
+            <div className="flex-1 overflow-hidden">
                 {calendarView === 'weekly' ? (
                     // Weekly view with proper grid layout
                     <div className="h-full flex flex-col">
@@ -162,8 +168,8 @@ export default function WeeklySchedulePreview({ events, familyMembers, onDayClic
                         />
                     </div>
                 )}
-            </CardContent>
-            <CardFooter className="p-3 border-t flex-shrink-0">
+            </div>
+            <div className="mt-4 pt-4 border-t flex-shrink-0">
                 <Button 
                     variant="ghost" 
                     size="sm" 
@@ -173,7 +179,5 @@ export default function WeeklySchedulePreview({ events, familyMembers, onDayClic
                     {t('viewFullSchedule') || 'View full schedule'} 
                     <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
-            </CardFooter>
-        </Card>
-    );
-}
+            </div>
+        </StandardCard>
