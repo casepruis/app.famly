@@ -151,8 +151,15 @@ export default function EmailConnector({ familyMemberId, memberName }) {
         // Add as calendar event
         const startTime = item.start_time || new Date().toISOString();
         const startDate = new Date(startTime);
-        const endDate = new Date(startDate.getTime() + 60 * 60 * 1000); // +1 hour
-        const endTime = item.end_time || endDate.toISOString();
+        
+        // Calculate end_time: use provided end_time if different from start_time, else add 1 hour
+        let endTime;
+        if (item.end_time && item.end_time !== item.start_time) {
+          endTime = item.end_time;
+        } else {
+          const endDate = new Date(startDate.getTime() + 60 * 60 * 1000); // +1 hour
+          endTime = endDate.toISOString();
+        }
         
         console.log('🔍 [EVENT] start_time:', startTime, 'end_time:', endTime);
         
