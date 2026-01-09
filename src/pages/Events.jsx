@@ -56,6 +56,7 @@ import { MemberFilterPills } from "../components/common/MemberFilterPills";
 import { format, parseISO } from "date-fns";
 import { getDateFromISO, getTimeFromISO } from "@/utils/timezone";
 import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Calendar, Tag, Users, Home } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -204,6 +205,7 @@ function Events() {
   const { user, family, members: familyMembers, events, isLoading: isFamilyLoading, error, reload } = useFamilyData();
   const [filters, setFilters] = useState({ category: 'all', search: '', selectedMembers: [] });
   const [isLoading, setIsLoading] = useState(false);
+  const [isMemberFilterOpen, setIsMemberFilterOpen] = useState(false);
   const { t } = useLanguage();
   const { toast } = useToast();
   const [editEvent, setEditEvent] = useState(null);
@@ -413,40 +415,50 @@ function Events() {
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900 mb-4">{t('events')}</h1>
         <div className="space-y-4">
-          <Card>
-              <CardContent className="p-4 flex flex-wrap gap-4">
-                  <Input 
-                      placeholder={t('search')}
-                      value={filters.search}
-                      onChange={(e) => handleFilterChange('search', e.target.value)}
-                      className="max-w-xs"
-                  />
-                  <Select value={filters.category} onValueChange={(value) => handleFilterChange('category', value)}>
-                      <SelectTrigger className="w-[180px]">
-                          <SelectValue placeholder={t('filterByCategory')} />
-                      </SelectTrigger>
-                      <SelectContent>
-                          {eventCategories.map(cat => (
-                             <SelectItem key={cat} value={cat}>{cat === 'all' ? t('allCategories') || 'All Categories' : t(cat) || cat}</SelectItem>
-                          ))}
-                      </SelectContent>
-                  </Select>
-              </CardContent>
-          </Card>
+          <div className="flex flex-wrap items-center gap-2">
+            <Input 
+                placeholder={t('search')}
+                value={filters.search}
+                onChange={(e) => handleFilterChange('search', e.target.value)}
+                className="w-[180px] h-8 text-xs"
+            />
+            <Select value={filters.category} onValueChange={(value) => handleFilterChange('category', value)}>
+                <SelectTrigger className="w-[180px] h-8 text-xs border-gray-300 bg-white">
+                    <SelectValue placeholder={t('filterByCategory')} />
+                </SelectTrigger>
+                <SelectContent>
+                    {eventCategories.map(cat => (
+                       <SelectItem key={cat} value={cat}>{cat === 'all' ? t('allCategories') || 'All Categories' : t(cat) || cat}</SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+            
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsMemberFilterOpen(!isMemberFilterOpen)}
+              className="h-8 px-3"
+              title={isMemberFilterOpen ? (t('hideMembersFilter') || 'Hide Members Filter') : (t('showMembersFilter') || 'Show Members Filter')}
+            >
+              <Users className="w-4 h-4" />
+            </Button>
+          </div>
           
-          <MemberFilterPills
-            familyMembers={familyMembers || []}
-            selectedMembers={filters.selectedMembers}
-            onMemberToggle={(memberId) => {
-              const newMembers = filters.selectedMembers.includes(memberId)
-                ? filters.selectedMembers.filter(id => id !== memberId)
-                : [...filters.selectedMembers, memberId];
-              handleFilterChange('selectedMembers', newMembers);
-            }}
-            onClearAll={() => handleFilterChange('selectedMembers', [])}
-            title={t('filterByMember') || 'Filter by Member'}
-            multiSelect={true}
-          />
+          {isMemberFilterOpen && (
+            <MemberFilterPills
+              familyMembers={familyMembers || []}
+              selectedMembers={filters.selectedMembers}
+              onMemberToggle={(memberId) => {
+                const newMembers = filters.selectedMembers.includes(memberId)
+                  ? filters.selectedMembers.filter(id => id !== memberId)
+                  : [...filters.selectedMembers, memberId];
+                handleFilterChange('selectedMembers', newMembers);
+              }}
+              onClearAll={() => handleFilterChange('selectedMembers', [])}
+              title={t('filterByMember') || 'Filter by Member'}
+              multiSelect={true}
+            />
+          )}
         </div>
       </div>
 

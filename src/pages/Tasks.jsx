@@ -59,7 +59,8 @@ import { Task } from "@/api/entities";
 import { useLanguage } from "@/components/common/LanguageProvider";
 import { useToast } from "@/components/ui/use-toast";
 import Joyride from "../components/common/Joyride";
-import { CheckCircle2 } from "lucide-react"; // Added import
+import { CheckCircle2, Users } from "lucide-react";
+import { Button } from "@/components/ui/button";
 // --- at top of Tasks.jsx imports ---
 import { InvokeLLM } from "@/api/integrations"; // ✅ NEW
 
@@ -82,6 +83,7 @@ function Tasks() {
     status: searchParams.get('status') || 'all',
     assignedMembers: []
   });
+  const [isMemberFilterOpen, setIsMemberFilterOpen] = useState(false);
 
     // --- add this helper inside the component (above handleSaveTask) or outside the component file ---
   const inferDueDateWithLLM = async (title, lang) => {
@@ -354,26 +356,42 @@ function Tasks() {
 
       <Joyride steps={tasksTourSteps} run={runTour} onComplete={handleTourComplete} />
 
-      <div className="task-filters-container mb-6 space-y-4">
-        <TaskFilters
-          filters={filters}
-          onFilterChange={handleFilterChange}
-          familyMembers={familyMembers}
-        />
+      <div className="task-filters-container mb-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <TaskFilters
+            filters={filters}
+            onFilterChange={handleFilterChange}
+            familyMembers={familyMembers}
+          />
+          
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setIsMemberFilterOpen(!isMemberFilterOpen)}
+            className="h-8 px-3"
+            title={isMemberFilterOpen ? (t('hideMembersFilter') || 'Hide Members Filter') : (t('showMembersFilter') || 'Show Members Filter')}
+          >
+            <Users className="w-4 h-4" />
+          </Button>
+        </div>
         
-        <MemberFilterPills
-          familyMembers={familyMembers || []}
-          selectedMembers={filters.assignedMembers}
-          onMemberToggle={(memberId) => {
-            const newMembers = filters.assignedMembers.includes(memberId)
-              ? filters.assignedMembers.filter(id => id !== memberId)
-              : [...filters.assignedMembers, memberId];
-            handleFilterChange({ ...filters, assignedMembers: newMembers });
-          }}
-          onClearAll={() => handleFilterChange({ ...filters, assignedMembers: [] })}
-          title={t('filterByMember') || 'Filter by Member'}
-          multiSelect={true}
-        />
+        {isMemberFilterOpen && (
+          <div className="mt-4">
+            <MemberFilterPills
+              familyMembers={familyMembers || []}
+              selectedMembers={filters.assignedMembers}
+              onMemberToggle={(memberId) => {
+                const newMembers = filters.assignedMembers.includes(memberId)
+                  ? filters.assignedMembers.filter(id => id !== memberId)
+                  : [...filters.assignedMembers, memberId];
+                handleFilterChange({ ...filters, assignedMembers: newMembers });
+              }}
+              onClearAll={() => handleFilterChange({ ...filters, assignedMembers: [] })}
+              title={t('filterByMember') || 'Filter by Member'}
+              multiSelect={true}
+            />
+          </div>
+        )}
       </div>
 
       <div className="tasks-list-container space-y-4">
