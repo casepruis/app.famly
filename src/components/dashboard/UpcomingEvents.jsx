@@ -1,8 +1,7 @@
 
 import React, { useState } from 'react';
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar, ArrowRight, Briefcase, GraduationCap, Heart, Stethoscope, Coffee, Home, Info, Cake } from "lucide-react";
+import { Calendar, ArrowRight, Briefcase, GraduationCap, Heart, Stethoscope, Coffee, Home, Info, Cake, Plus } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -12,6 +11,7 @@ import { createEventService } from "@/services/eventCreationService";
 import { ScheduleEvent } from "@/api/entities";
 import { useToast } from "@/components/ui/use-toast";
 import { useLanguage } from "@/components/common/LanguageProvider";
+import { StandardCard, EmptyState } from "@/components/templates";
 
 const getEventAppearance = (event) => {
   if (event.event_type === 'birthday') {
@@ -164,26 +164,27 @@ export default function UpcomingEvents({ events, familyMembers }) {
   const handleDialogDelete = () => setShowDialog(false);
 
   return (
-    <Card id="upcoming-events-card" className="h-full">
-      <CardContent className="p-4">
-        <div className="flex items-center justify-between">
-    <div className="flex items-center gap-2">
-      <Calendar className="w-4 h-4 text-gray-400" />
-      <span className="text-sm font-medium text-gray-600">{t('upcomingEvents')}</span>
-    </div>
-
-    <Button
-      variant="outline"
-      size="icon"
-      className="h-6 w-6 p-0 border-blue-200 text-blue-600 hover:bg-blue-50"
-      onClick={handleAddEvent}
-    >
-      +
-    </Button>
-  </div>
-
-  
-  <div className="space-y-3">
+    <>
+      <StandardCard
+        title={
+          <div className="flex items-center gap-2">
+            <Calendar className="w-4 h-4 text-gray-400" />
+            <span className="text-sm font-medium text-gray-600">{t('upcomingEvents')}</span>
+          </div>
+        }
+        action={
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-8 w-8 border-blue-200 text-blue-600 hover:bg-blue-50"
+            onClick={handleAddEvent}
+          >
+            <Plus className="h-4 w-4" />
+          </Button>
+        }
+        className="h-full"
+      >
+        <div className="space-y-3">
           {events.length > 0 ? (
             events.map(event => {
               const { Icon, color } = getEventAppearance(event);
@@ -226,16 +227,29 @@ export default function UpcomingEvents({ events, familyMembers }) {
               );
             })
           ) : (
-            <p className="text-sm text-center text-gray-500 py-4">{t('noUpcomingEvents')}</p>
+            <EmptyState
+              icon={Calendar}
+              title={t('noUpcomingEvents')}
+              description={t('noUpcomingEventsDescription') || 'Schedule your first event'}
+              action={handleAddEvent}
+              actionLabel={t('addEvent') || 'Add Event'}
+            />
           )}
         </div>
-        <div className="flex gap-2 mt-4">
-          <Button variant="ghost" size="sm" className="w-full text-blue-600 hover:text-blue-700" onClick={() => navigate(createPageUrl('Schedule'))}>
-            {t('viewFullSchedule')} <ArrowRight className="w-4 h-4 ml-2" />
-          </Button>
-          
-        </div>
-      </CardContent>
+        
+        {events.length > 0 && (
+          <div className="flex gap-2 mt-4 pt-4 border-t">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="w-full text-blue-600 hover:text-blue-700" 
+              onClick={() => navigate(createPageUrl('Schedule'))}
+            >
+              {t('viewFullSchedule')} <ArrowRight className="w-4 h-4 ml-2" />
+            </Button>
+          </div>
+        )}
+      </StandardCard>
       
       {/* Event Creation Dialog */}
       {showDialog && (
@@ -258,6 +272,6 @@ export default function UpcomingEvents({ events, familyMembers }) {
           reviewData={reviewData}
         />
       )}
-    </Card>
+    </>
   );
 }
