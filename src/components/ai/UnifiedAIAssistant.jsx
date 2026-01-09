@@ -895,7 +895,7 @@ export default function UnifiedAIAssistant({ conversationContext, allFamilyMembe
               <p className="text-sm text-gray-500 mb-4">{t('aiAssistantTagline') || 'How can I simplify your family life?'}</p>
               
               {/* Simple Quick Action Buttons */}
-              <div className="flex flex-wrap gap-2 justify-center mb-4">
+              <div className="flex flex-wrap gap-2 justify-center mb-3">
                 <Button
                   variant="outline"
                   size="sm"
@@ -917,15 +917,6 @@ export default function UnifiedAIAssistant({ conversationContext, allFamilyMembe
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => handleSend(t('addToWishlistPrompt') || "Add a new game to my wishlist")}
-                  disabled={isProcessing || !!pendingAction}
-                  className="text-xs bg-white hover:bg-blue-50 border-blue-200 text-blue-700"
-                >
-                  🎯 {t('addToWishlist') || 'Add to wishlist'}
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
                   onClick={() => handleSend(t('showSchedulePrompt') || "Show my family's schedule")}
                   disabled={isProcessing || !!pendingAction}
                   className="text-xs bg-white hover:bg-blue-50 border-blue-200 text-blue-700"
@@ -934,7 +925,7 @@ export default function UnifiedAIAssistant({ conversationContext, allFamilyMembe
                 </Button>
               </div>
               
-              <div className="text-sm space-y-1 text-gray-400">
+              <div className="text-sm text-gray-500">
                 <p>{t('aiHelpText') || 'Click a button above or type your request'}</p>
               </div>
             </motion.div>
@@ -945,19 +936,19 @@ export default function UnifiedAIAssistant({ conversationContext, allFamilyMembe
                 layout
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className={`flex items-end gap-2 ${msg.role === 'user' ? 'justify-end' : 'items-start'}`}
+                className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'items-start'}`}
               >
                   {msg.role === 'assistant' && (
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center shrink-0">
                       <Bot className="w-5 h-5 text-white" />
                     </div>
                   )}
-                  <div className="flex flex-col" style={{ alignItems: msg.role === 'user' ? 'flex-end' : 'flex-start' }}>
+                  <div className="flex flex-col max-w-[85%] sm:max-w-2xl">
                     <div
                       className={`rounded-2xl break-words ${
                         msg.role === 'user'
-                          ? 'bg-blue-500 text-white rounded-br-lg max-w-md'
-                      : 'bg-white text-gray-800 border rounded-bl-lg max-w-2xl'
+                          ? 'bg-blue-600 text-white rounded-br-sm px-4 py-2.5'
+                      : 'bg-gray-50 text-gray-900 border border-gray-200 rounded-bl-sm'
                   }`}
                 >
                   {/* Chat message content */}
@@ -1103,55 +1094,34 @@ export default function UnifiedAIAssistant({ conversationContext, allFamilyMembe
               <Bot className="w-5 h-5 text-amber-600" />
             </div>
             <div className="flex-1">
-              <p className="text-sm text-amber-800 mb-3">
+              <p className="text-sm text-amber-900 mb-3 font-medium">
                 {currentLanguage === 'nl' 
-                  ? `Ik heb gedetecteerd dat je in het ${languageMismatch.detectedLangName} schrijft, maar je voorkeurstaal is ingesteld op ${languageMismatch.preferredLangName}. Hoe wil je doorgaan?`
-                  : `I detected you're writing in ${languageMismatch.detectedLangName}, but your preferred language is set to ${languageMismatch.preferredLangName}. How would you like to proceed?`
+                  ? `Je schrijft in het ${languageMismatch.detectedLangName}`
+                  : `You're writing in ${languageMismatch.detectedLangName}`
                 }
               </p>
-              <div className="flex flex-col gap-2">
-                <div className="flex gap-2">
-                  <Button
-                    size="sm"
-                    onClick={() => handleLanguageChoice('detected')}
-                    className="bg-amber-600 hover:bg-amber-700 text-white"
-                  >
-                    {currentLanguage === 'nl' 
-                      ? `Antwoord in het ${languageMismatch.detectedLangName} (eenmalig)`
-                      : `Respond in ${languageMismatch.detectedLangName} (this time)`
-                    }
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => handleLanguageChoice('preferred')}
-                  >
-                    {currentLanguage === 'nl' 
-                      ? `Gebruik ${languageMismatch.preferredLangName}`
-                      : `Use ${languageMismatch.preferredLangName}`
-                    }
-                  </Button>
-                </div>
-                <div className="flex gap-2">
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => handleLanguageChoice('change')}
-                    className="bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200"
-                  >
-                    {currentLanguage === 'nl' 
-                      ? `Wijzig voorkeur naar ${languageMismatch.detectedLangName}`
-                      : `Change preference to ${languageMismatch.detectedLangName}`
-                    }
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => setLanguageMismatch(null)}
-                  >
-                    {t('cancel') || 'Cancel'}
-                  </Button>
-                </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  onClick={() => handleLanguageChoice('change')}
+                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                >
+                  {currentLanguage === 'nl' 
+                    ? `Wissel naar ${languageMismatch.detectedLangName}`
+                    : `Switch to ${languageMismatch.detectedLangName}`
+                  }
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => handleLanguageChoice('preferred')}
+                  className="border-gray-300"
+                >
+                  {currentLanguage === 'nl' 
+                    ? `Blijf bij ${languageMismatch.preferredLangName}`
+                    : `Keep ${languageMismatch.preferredLangName}`
+                  }
+                </Button>
               </div>
             </div>
           </div>
@@ -1163,36 +1133,29 @@ export default function UnifiedAIAssistant({ conversationContext, allFamilyMembe
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mx-4 mb-2 p-3 bg-gradient-to-r from-purple-50 to-indigo-50 border border-purple-200 rounded-lg"
+          className="mx-4 mb-2 p-3 bg-blue-50 border border-blue-200 rounded-lg"
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               {isListening ? (
                 <>
-                  <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse" />
-                  <span className="text-sm text-purple-700 font-medium">
+                  <div className="w-2.5 h-2.5 bg-red-500 rounded-full animate-pulse" />
+                  <span className="text-sm text-gray-700 font-medium">
                     {currentLanguage === 'nl' ? 'Luisteren...' : 'Listening...'}
                   </span>
                 </>
-              ) : isPlaying ? (
+              ) : (isPlaying || voiceProcessing) ? (
                 <>
-                  <Volume2 className="w-4 h-4 text-purple-600 animate-pulse" />
-                  <span className="text-sm text-purple-700">
-                    {currentLanguage === 'nl' ? 'Spreken...' : 'Speaking...'}
-                  </span>
-                </>
-              ) : voiceProcessing ? (
-                <>
-                  <Loader2 className="w-4 h-4 text-purple-600 animate-spin" />
-                  <span className="text-sm text-purple-700">
-                    {currentLanguage === 'nl' ? 'Verwerken...' : 'Processing...'}
+                  <Loader2 className="w-4 h-4 text-blue-600 animate-spin" />
+                  <span className="text-sm text-gray-700">
+                    {currentLanguage === 'nl' ? 'Bezig...' : 'Processing...'}
                   </span>
                 </>
               ) : (
                 <>
-                  <div className="w-3 h-3 bg-green-500 rounded-full" />
-                  <span className="text-sm text-purple-700">
-                    {currentLanguage === 'nl' ? 'Spraakassistent klaar' : 'Voice assistant ready'}
+                  <div className="w-2.5 h-2.5 bg-green-500 rounded-full" />
+                  <span className="text-sm text-gray-700">
+                    {currentLanguage === 'nl' ? 'Klaar' : 'Ready'}
                   </span>
                 </>
               )}
@@ -1202,25 +1165,25 @@ export default function UnifiedAIAssistant({ conversationContext, allFamilyMembe
                 variant="ghost"
                 size="sm"
                 onClick={cancelVoiceResponse}
-                className="text-orange-600 hover:text-orange-800"
+                className="text-gray-600 hover:text-gray-800"
               >
                 <StopCircle className="w-4 h-4 mr-1" />
-                {currentLanguage === 'nl' ? 'Onderbreek' : 'Interrupt'}
+                {currentLanguage === 'nl' ? 'Stop' : 'Stop'}
               </Button>
             ) : (
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => { disconnectVoice(); setVoiceEnabled(false); }}
-                className="text-purple-600 hover:text-purple-800"
+                className="text-gray-600 hover:text-gray-800"
               >
-                <VolumeX className="w-4 h-4 mr-1" />
+                <X className="w-4 h-4 mr-1" />
                 {currentLanguage === 'nl' ? 'Sluit' : 'Close'}
               </Button>
             )}
           </div>
           {voiceTranscript && (
-            <p className="text-xs text-purple-600 mt-1 italic">"{voiceTranscript}"</p>
+            <p className="text-xs text-gray-600 mt-2 italic">"{voiceTranscript}"</p>
           )}
         </motion.div>
       )}
@@ -1246,10 +1209,10 @@ export default function UnifiedAIAssistant({ conversationContext, allFamilyMembe
               size="icon" 
               className={`transition-colors ${
                 isListening 
-                  ? 'text-red-500 hover:text-red-600 animate-pulse' 
+                  ? 'text-red-600 hover:text-red-700 bg-red-50' 
                   : voiceEnabled 
-                    ? 'text-purple-500 hover:text-purple-600' 
-                    : 'text-gray-500 hover:text-blue-500'
+                    ? 'text-blue-600 hover:text-blue-700 bg-blue-50' 
+                    : 'text-gray-400 hover:text-blue-600 hover:bg-blue-50'
               }`}
               onClick={handleMicClick}
               disabled={isProcessing || !!pendingAction}
