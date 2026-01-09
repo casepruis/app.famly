@@ -6,18 +6,17 @@ import { useLanguage } from "@/components/common/LanguageProvider";
 
 export default function TaskFilters({ 
   filters, 
-  onFilterChange, 
-  familyMembers
+  onFilterChange
 }) {
   const { t } = useLanguage();
   const clearFilters = () => {
     onFilterChange({
-      status: 'all',
-      assignee: 'all'
+      ...filters,
+      status: 'all'
     });
   };
 
-  const hasActiveFilters = filters.status !== 'all' || filters.assignee !== 'all';
+  const hasActiveFilters = filters.status !== 'all';
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -30,26 +29,6 @@ export default function TaskFilters({
             <SelectItem value="in_progress">{t('in_progress')}</SelectItem>
             <SelectItem value="completed">{t('completed')}</SelectItem>
             <SelectItem value="all">{t('allStatuses') || 'All Statuses'}</SelectItem>
-          </SelectContent>
-        </Select>
-
-        <Select value={filters.assignee} onValueChange={(value) => onFilterChange({...filters, assignee: value})}>
-          <SelectTrigger className="w-32 h-8 text-xs border-gray-300 bg-white">
-            <SelectValue placeholder={t('assignee')} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{t('allMembers') || 'All Members'}</SelectItem>
-            {familyMembers?.map(member => (
-              <SelectItem key={member.id} value={member.id}>
-                <div className="flex items-center gap-2">
-                  <div 
-                    className="w-3 h-3 rounded-full"
-                    style={{ backgroundColor: member.color }}
-                  />
-                  {member.name}
-                </div>
-              </SelectItem>
-            ))}
           </SelectContent>
         </Select>
 

@@ -54,6 +54,7 @@ import { useSearchParams } from "react-router-dom";
 import TaskCard from "../components/tasks/TaskCard";
 import TaskForm from "../components/tasks/TaskForm";
 import TaskFilters from "../components/tasks/TaskFilters";
+import { MemberFilterPills } from "../components/common/MemberFilterPills";
 import { Task } from "@/api/entities";
 import { useLanguage } from "@/components/common/LanguageProvider";
 import { useToast } from "@/components/ui/use-toast";
@@ -79,7 +80,7 @@ function Tasks() {
 
   const [filters, setFilters] = useState({
     status: searchParams.get('status') || 'all',
-    assignee: searchParams.get('assignee') || 'all'
+    assignedMembers: []
   });
 
     // --- add this helper inside the component (above handleSaveTask) or outside the component file ---
@@ -194,9 +195,10 @@ function Tasks() {
     setFilters(newFilters);
     const newSearchParams = new URLSearchParams();
     Object.entries(newFilters).forEach(([key, value]) => {
+      // Skip array params like assignedMembers
+      if (key === 'assignedMembers') return;
+      
       if (key === 'status' && value !== 'all') {
-        newSearchParams.set(key, value);
-      } else if (key === 'assignee' && value !== 'all') {
         newSearchParams.set(key, value);
       }
     });
@@ -326,7 +328,12 @@ function Tasks() {
   const filteredTasks = useMemo(() => {
     return tasks.filter(task => {
       const statusMatch = filters.status === 'all' || task.status === filters.status;
-      const assigneeMatch = filters.assignee === 'all' || (Array.isArray(task.assigned_to) && task.assigned_to.includes(filters.assignee));
+      
+      // If no members selected, show all tasks
+      const assigneeMatch = filters.assignedMembers.length === 0 || 
+        (Array.isArray(task.assigned_to) && 
+         task.assigned_to.some(id => filters.assignedMembers.includes(id)));
+      
       return statusMatch && assigneeMatch;
     });
   }, [tasks, filters]);
@@ -347,11 +354,25 @@ function Tasks() {
 
       <Joyride steps={tasksTourSteps} run={runTour} onComplete={handleTourComplete} />
 
-      <div className="task-filters-container mb-6">
+      <div className="task-filters-container mb-6 space-y-4">
         <TaskFilters
           filters={filters}
           onFilterChange={handleFilterChange}
           familyMembers={familyMembers}
+        />
+        
+        <MemberFilterPills
+          familyMembers={familyMembers || []}
+          selectedMembers={filters.assignedMembers}
+          onMemberToggle={(memberId) => {
+            const newMembers = filters.assignedMembers.includes(memberId)
+              ? filters.assignedMembers.filter(id => id !== memberId)
+              : [...filters.assignedMembers, memberId];
+            handleFilterChange({ ...filters, assignedMembers: newMembers });
+          }}
+          onClearAll={() => handleFilterChange({ ...filters, assignedMembers: [] })}
+          title={t('filterByMember') || 'Filter by Member'}
+          multiSelect={true}
         />
       </div>
 

@@ -80,35 +80,7 @@ const scheduleTourSteps = [
   { target: '#sidebar-dashboard', title: 'Navigate Anywhere', content: 'Use the main sidebar to easily jump to other parts of the app, like your tasks or family settings.' },
 ];
 
-const MemberFilter = ({ familyMembers, selectedMembers, onMemberFilter }) => {
-  const { t } = useLanguage();
-  const realFamilyMembers = familyMembers.filter(m => m.role !== "ai_assistant");
-
-  return (
-    <div id="schedule-filters" className="bg-gray-50/70 rounded-lg border border-gray-200/60 p-4">
-      <div className="flex items-center gap-2 mb-3">
-        <div className="w-4 h-4 text-gray-400"><Users className="w-4 h-4" /></div>
-        <span className="text-sm font-medium text-gray-600">{t("filterByMember")}</span>
-      </div>
-      <div className="flex flex-wrap gap-3">
-        {realFamilyMembers.map(member => (
-          <div key={member.id} className="flex items-center gap-2 cursor-pointer hover:bg-white/50 rounded-md p-2 transition-colors" onClick={() => onMemberFilter(member.id)}>
-            <div
-              className={`w-4 h-4 rounded flex items-center justify-center border-2 transition-all ${selectedMembers.includes(member.id) ? "border-2" : "border-gray-300"}`}
-              style={{
-                backgroundColor: selectedMembers.includes(member.id) ? member.color : "transparent",
-                borderColor: selectedMembers.includes(member.id) ? member.color : "#d1d5db",
-              }}
-            >
-              {selectedMembers.includes(member.id) && <Check className="w-3 h-3 text-white" />}
-            </div>
-            <span className="text-sm font-medium text-gray-700">{member.name}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
+import { MemberFilterPills } from "../components/common/MemberFilterPills";
 
 const generateRecurringEvents = (baseEvent) => {
   if (!baseEvent.is_recurring) return [{ ...baseEvent, recurrence_id: null }];
@@ -799,7 +771,17 @@ export default function Schedule() {
       <div className="flex flex-col lg:flex-row gap-6 flex-1 min-h-0">
         {isMembersSidebarOpen && (
           <div className="w-full lg:w-72 flex-shrink-0">
-            <MemberFilter familyMembers={familyMembers} selectedMembers={selectedMembers} onMemberFilter={handleMemberFilter} />
+            <MemberFilterPills
+              familyMembers={familyMembers}
+              selectedMembers={selectedMembers}
+              onMemberToggle={handleMemberFilter}
+              onClearAll={() => {
+                // Deselect all members
+                selectedMembers.forEach(id => handleMemberFilter(id));
+              }}
+              title={t("filterByMember") || "Filter by Member"}
+              multiSelect={true}
+            />
           </div>
         )}
 

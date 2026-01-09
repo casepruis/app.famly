@@ -52,6 +52,7 @@ import { useFamilyData } from "@/hooks/FamilyDataContext";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/components/common/LanguageProvider";
 import { useToast } from "@/components/ui/use-toast";
+import { MemberFilterPills } from "../components/common/MemberFilterPills";
 import { format, parseISO } from "date-fns";
 import { getDateFromISO, getTimeFromISO } from "@/utils/timezone";
 import { Card, CardContent } from "@/components/ui/card";
@@ -201,7 +202,7 @@ const EventListItem = ({ event, familyMembers, onEdit, onDelete }) => {
 
 function Events() {
   const { user, family, members: familyMembers, events, isLoading: isFamilyLoading, error, reload } = useFamilyData();
-  const [filters, setFilters] = useState({ category: 'all', search: '' });
+  const [filters, setFilters] = useState({ category: 'all', search: '', selectedMembers: [] });
   const [isLoading, setIsLoading] = useState(false);
   const { t } = useLanguage();
   const { toast } = useToast();
@@ -373,9 +374,17 @@ function Events() {
         // Only show events that end in the future (or have no end_time and start in the future)
         const end = event.end_time ? new Date(event.end_time) : new Date(event.start_time);
         if (end < now) return false;
+        
         const categoryMatch = filters.category === 'all' || event.category === filters.category;
         const searchMatch = !filters.search || event.title.toLowerCase().includes(filters.search.toLowerCase()) || (event.description && event.description.toLowerCase().includes(filters.search.toLowerCase()));
-        return categoryMatch && searchMatch;
+        
+        // Member filter: if no members selected, show all; otherwise check if event has any selected member
+        const memberMatch = filters.selectedMembers.length === 0 ||
+          (Array.isArray(event.family_member_ids) && 
+           event.family_member_ids.some(id => filters.selectedMembers.includes(id))) ||
+          (!event.family_member_ids || event.family_member_ids.length === 0); // Show "all family" events too
+        
+        return categoryMatch && searchMatch && memberMatch;
       })
       .sort((a, b) => {
         // Sort by start_time - upcoming events first
@@ -403,26 +412,42 @@ function Events() {
       />
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900 mb-4">{t('events')}</h1>
-        <Card>
-            <CardContent className="p-4 flex flex-wrap gap-4">
-                <Input 
-                    placeholder={t('search')}
-                    value={filters.search}
-                    onChange={(e) => handleFilterChange('search', e.target.value)}
-                    className="max-w-xs"
-                />
-                <Select value={filters.category} onValueChange={(value) => handleFilterChange('category', value)}>
-                    <SelectTrigger className="w-[180px]">
-                        <SelectValue placeholder={t('filterByCategory')} />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {eventCategories.map(cat => (
-                           <SelectItem key={cat} value={cat}>{cat === 'all' ? t('allStatuses') : t(cat) || cat}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-            </CardContent>
-        </Card>
+        <div className="space-y-4">
+          <Card>
+              <CardContent className="p-4 flex flex-wrap gap-4">
+                  <Input 
+                      placeholder={t('search')}
+                      value={filters.search}
+                      onChange={(e) => handleFilterChange('search', e.target.value)}
+                      className="max-w-xs"
+                  />
+                  <Select value={filters.category} onValueChange={(value) => handleFilterChange('category', value)}>
+                      <SelectTrigger className="w-[180px]">
+                          <SelectValue placeholder={t('filterByCategory')} />
+                      </SelectTrigger>
+                      <SelectContent>
+                          {eventCategories.map(cat => (
+                             <SelectItem key={cat} value={cat}>{cat === 'all' ? t('allCategories') || 'All Categories' : t(cat) || cat}</SelectItem>
+                          ))}
+                      </SelectContent>
+                  </Select>
+              </CardContent>
+          </Card>
+          
+          <MemberFilterPills
+            familyMembers={familyMembers || []}
+            selectedMembers={filters.selectedMembers}
+            onMemberToggle={(memberId) => {
+              const newMembers = filters.selectedMembers.includes(memberId)
+                ? filters.selectedMembers.filter(id => id !== memberId)
+                : [...filters.selectedMembers, memberId];
+              handleFilterChange('selectedMembers', newMembers);
+            }}
+            onClearAll={() => handleFilterChange('selectedMembers', [])}
+            title={t('filterByMember') || 'Filter by Member'}
+            multiSelect={true}
+          />
+        </div>
       </div>
 
       <div>
