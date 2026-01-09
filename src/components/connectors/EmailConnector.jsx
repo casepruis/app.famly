@@ -177,7 +177,8 @@ export default function EmailConnector({ familyMemberId, memberName }) {
           start_time: startTime,
           end_time: endTime,
           location: item.location || null,
-          event_type: item.category || 'other',
+          category: item.category || 'other',
+          event_type: 'standard',
           family_member_ids: [familyMemberId]
         };
         
