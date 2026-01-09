@@ -135,11 +135,8 @@ const PlanningAgentInsights = ({ familyId, analysisType = 'full', analysisWindow
           family_id: familyId,
           title: action.title,
           description: action.description,
-          due_date: action.deadline,
-          status: 'pending',
-          priority: action.priority,
-          category: 'planning',
-          created_by: familyData?.user?.id || 'agent',
+          due_date: action.deadline ? new Date(action.deadline).toISOString() : null,
+          status: 'todo',
           assigned_to: [],
         });
         
