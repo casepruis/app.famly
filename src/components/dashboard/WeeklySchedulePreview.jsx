@@ -49,18 +49,43 @@ export default function WeeklySchedulePreview({ events, familyMembers, onDayClic
     useEffect(() => {
         const loadUserPreference = async () => {
             try {
-                const user = await User.me();
-                if (user) {
-                    // Use dashboard favorite view if set, otherwise fall back to general preference
-                    if (user.dashboard_favorite_view) {
-                        setCalendarView(user.dashboard_favorite_view);
-                        setUseDashboardFavorite(true);
-                    } else if (user.preferred_calendar_view) {
-                        setCalendarView(user.preferred_calendar_view);
+                // Fetch user preferences from /users/me
+                const response = await fetch('/api/users/me', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('famlyai_token')}`,
+                        'Content-Type': 'application/json'
                     }
+                });
+                
+                console.log("🔍 [WeeklySchedulePreview] Response status:", response.status);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error("❌ [WeeklySchedulePreview] Failed to fetch:", response.status, errorText);
+                    throw new Error(`Failed to fetch user preferences: ${response.status}`);
+                }
+                
+                const user = await response.json();
+                
+                console.log("🔍 [WeeklySchedulePreview] Loaded user preferences:", {
+                    dashboard_favorite_view: user?.dashboard_favorite_view,
+                    preferred_calendar_view: user?.preferred_calendar_view,
+                    full_user: user
+                });
+                
+                // Use dashboard favorite view if set, otherwise fall back to general preference
+                if (user.dashboard_favorite_view) {
+                    console.log("✅ Setting view from dashboard_favorite_view:", user.dashboard_favorite_view);
+                    setCalendarView(user.dashboard_favorite_view);
+                    setUseDashboardFavorite(true);
+                } else if (user.preferred_calendar_view) {
+                    console.log("✅ Setting view from preferred_calendar_view:", user.preferred_calendar_view);
+                    setCalendarView(user.preferred_calendar_view);
+                } else {
+                    console.log("ℹ️ No user preferences found, using default");
                 }
             } catch (error) {
-                console.warn("Could not load user preference for schedule preview:", error);
+                console.error("❌ [WeeklySchedulePreview] Error loading preferences:", error);
             }
         };
         loadUserPreference();
@@ -181,3 +206,5 @@ export default function WeeklySchedulePreview({ events, familyMembers, onDayClic
                 </Button>
             </div>
         </StandardCard>
+    );
+}

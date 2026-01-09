@@ -218,18 +218,26 @@ export const User = {
     }),
 
   // preferences (adjust path if your backend differs)
-  updateMyUserData: (patch) =>
-    fetchWithAuth("/users/me", {
+  updateMyUserData: async (patch) => {
+    const result = await fetchWithAuth("/users/me", {
       method: "PUT",
       body: JSON.stringify(patch),
-    }),
+    });
+    // Invalidate user cache so next User.me() fetches fresh data
+    localStorage.removeItem("famlyai_user_cached_at");
+    return result;
+  },
 
   // Update user timezone
-  updateTimezone: (timezone) =>
-    fetchWithAuth("/users/me", {
+  updateTimezone: async (timezone) => {
+    const result = await fetchWithAuth("/users/me", {
       method: "PUT",
       body: JSON.stringify({ timezone }),
-    }),
+    });
+    // Invalidate user cache so next User.me() fetches fresh data
+    localStorage.removeItem("famlyai_user_cached_at");
+    return result;
+  },
 };
 
 // ---------- Tasks ----------

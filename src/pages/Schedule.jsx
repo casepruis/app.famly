@@ -220,8 +220,31 @@ export default function Schedule() {
       navigate(createPageUrl("Index"));
       return;
     }
-    if (user?.preferred_calendar_view) setCalendarView(user.preferred_calendar_view);
-    if (user?.dashboard_favorite_view) setDashboardFavorite(user.dashboard_favorite_view);
+
+    // Load user preferences from /users/me
+    const loadPreferences = async () => {
+      try {
+        const response = await fetch('/api/users/me', {
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('famlyai_token')}`,
+            'Content-Type': 'application/json'
+          }
+        });
+        if (response.ok) {
+          const userData = await response.json();
+          console.log("🔍 [Schedule] Loaded user preferences:", userData);
+          if (userData.preferred_calendar_view) {
+            setCalendarView(userData.preferred_calendar_view);
+          }
+          if (userData.dashboard_favorite_view) {
+            setDashboardFavorite(userData.dashboard_favorite_view);
+          }
+        }
+      } catch (error) {
+        console.warn("[Schedule] Could not load user preferences:", error);
+      }
+    };
+    loadPreferences();
 
     const handleAction = (event) => {
       const action = event.detail.action;
@@ -731,11 +754,19 @@ export default function Schedule() {
           <h1 className="text-xl font-bold">{t("schedule")}</h1>
           <div className="flex items-center gap-4">
             <div className="inline-flex items-center rounded-lg bg-gray-100 p-1">
-              <Button variant={calendarView === "weekly" ? "secondary" : "ghost"} size="sm" onClick={() => handleViewChange("weekly")}>
+              <Button 
+                variant={calendarView === "weekly" ? "default" : "ghost"} 
+                size="sm" 
+                onClick={() => handleViewChange("weekly")}
+              >
                 <CalendarDays className="h-4 w-4 mr-1" />
                 {t("weekly")}
               </Button>
-              <Button variant={calendarView === "resource" ? "secondary" : "ghost"} size="sm" onClick={() => handleViewChange("resource")}>
+              <Button 
+                variant={calendarView === "resource" ? "default" : "ghost"} 
+                size="sm" 
+                onClick={() => handleViewChange("resource")}
+              >
                 <LayoutGrid className="h-4 w-4 mr-1" />
                 {t("byMember")}
               </Button>
@@ -795,7 +826,7 @@ export default function Schedule() {
               </Button>
               <div className="inline-flex items-center rounded-lg bg-gray-100 p-1">
                 <Button
-                  variant={calendarView === "weekly" ? "secondary" : "ghost"}
+                  variant={calendarView === "weekly" ? "default" : "ghost"}
                   size="sm"
                   onClick={() => handleViewChange("weekly")}
                   className="px-2 py-1 text-xs h-7"
@@ -804,7 +835,7 @@ export default function Schedule() {
                   {t("weekly")}
                 </Button>
                 <Button
-                  variant={calendarView === "resource" ? "secondary" : "ghost"}
+                  variant={calendarView === "resource" ? "default" : "ghost"}
                   size="sm"
                   onClick={() => handleViewChange("resource")}
                   className="px-2 py-1 text-xs h-7"
