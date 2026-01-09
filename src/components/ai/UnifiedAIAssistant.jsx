@@ -881,18 +881,20 @@ export default function UnifiedAIAssistant({ conversationContext, allFamilyMembe
   /** ----------------- Render ----------------- */
 
   return (
-    <div className="flex-1 flex flex-col bg-gray-50 min-h-0">
+    <div className="flex-1 flex flex-col bg-gradient-to-b from-blue-50 via-white to-gray-50 min-h-0">
       <div className="flex-1 overflow-y-auto space-y-4 p-4">
         <AnimatePresence>
           {conversation.length === 0 ? (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="text-center text-gray-500 py-8"
+              className="text-center py-12 px-4 max-w-2xl mx-auto"
             >
-              <MessageCircle className="w-12 h-12 mx-auto text-gray-300 mb-2" />
-              <p className="mb-1 font-medium">{t('aiAssistantTitle') || 'Your personal assistant'}</p>
-              <p className="text-sm text-gray-500 mb-4">{t('aiAssistantTagline') || 'How can I simplify your family life?'}</p>
+              <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-200">
+                <MessageCircle className="w-10 h-10 text-white" />
+              </div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">{t('aiAssistantTitle') || 'Your Family Assistant'}</h2>
+              <p className="text-base text-gray-600 mb-6">{t('aiAssistantTagline') || 'How can I help you today?'}</p>
               
               {/* Simple Quick Action Buttons */}
               <div className="flex flex-wrap gap-2 justify-center mb-3">
@@ -939,7 +941,7 @@ export default function UnifiedAIAssistant({ conversationContext, allFamilyMembe
                 className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'items-start'}`}
               >
                   {msg.role === 'assistant' && (
-                    <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shrink-0 shadow-md">
                       <Bot className="w-5 h-5 text-white" />
                     </div>
                   )}
@@ -947,8 +949,8 @@ export default function UnifiedAIAssistant({ conversationContext, allFamilyMembe
                     <div
                       className={`rounded-2xl break-words ${
                         msg.role === 'user'
-                          ? 'bg-blue-600 text-white rounded-br-sm px-4 py-2.5'
-                      : 'bg-gray-50 text-gray-900 border border-gray-200 rounded-bl-sm'
+                          ? 'bg-gradient-to-br from-blue-600 to-blue-700 text-white rounded-br-sm px-4 py-3 shadow-md'
+                      : 'bg-white text-gray-900 border border-gray-100 rounded-bl-sm shadow-sm hover:shadow-md transition-shadow'
                   }`}
                 >
                   {/* Chat message content */}
@@ -983,18 +985,25 @@ export default function UnifiedAIAssistant({ conversationContext, allFamilyMembe
                                 action_data: task,
                                 priority: task.priority || "medium"
                               })),
-                              ...events.map(event => ({
-                                id: event.id || `event-${Date.now()}`,
-                                title: event.title,
-                                description: event.description || `Event: ${event.title}`,
-                                action_type: "create_event", 
-                                action_data: {
-                                  ...event,
-                                  family_member_ids: event.assigned_to || event.family_member_ids || [],
-                                  assigned_to: event.assigned_to || event.family_member_ids || []
-                                },
-                                priority: "medium"
-                              })),
+                              ...events.map(event => {
+                                console.log('🔍 Event before mapping:', event);
+                                console.log('🔍 assigned_to:', event.assigned_to);
+                                console.log('🔍 family_member_ids:', event.family_member_ids);
+                                const memberIds = event.assigned_to || event.family_member_ids || [];
+                                console.log('🔍 Final memberIds:', memberIds);
+                                return {
+                                  id: event.id || `event-${Date.now()}`,
+                                  title: event.title,
+                                  description: event.description || `Event: ${event.title}`,
+                                  action_type: "create_event", 
+                                  action_data: {
+                                    ...event,
+                                    family_member_ids: memberIds,
+                                    assigned_to: memberIds
+                                  },
+                                  priority: "medium"
+                                };
+                              }),
                               ...items.map(item => ({
                                 id: item.id || `item-${Date.now()}`,
                                 title: item.name || item.title,
@@ -1061,13 +1070,16 @@ export default function UnifiedAIAssistant({ conversationContext, allFamilyMembe
             layout
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex items-end gap-2"
+            className="flex items-end gap-3"
           >
-            <div className="w-8 h-8 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shrink-0 shadow-md">
               <Bot className="w-5 h-5 text-white" />
             </div>
-            <div className="max-w-md p-3 rounded-2xl bg-white border rounded-bl-lg">
-              <Loader2 className="w-5 h-5 animate-spin text-gray-500" />
+            <div className="max-w-md px-4 py-3 rounded-2xl bg-white border border-gray-100 rounded-bl-sm shadow-sm">
+              <div className="flex items-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
+                <span className="text-sm text-gray-600">Thinking...</span>
+              </div>
             </div>
           </motion.div>
         )}
@@ -1193,8 +1205,8 @@ export default function UnifiedAIAssistant({ conversationContext, allFamilyMembe
       )}
 
       {/* Composer */}
-      <div className="border-t border-gray-200 bg-white p-4 flex-shrink-0">
-        <div className="relative flex items-center gap-2 bg-gray-50 rounded-xl border border-gray-200 p-2 shadow-sm focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 transition-all">
+      <div className="border-t border-gray-200 bg-gradient-to-b from-white to-gray-50 p-4 flex-shrink-0 shadow-lg">
+        <div className="relative flex items-center gap-2 bg-white rounded-2xl border-2 border-gray-200 p-3 shadow-md focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 transition-all max-w-4xl mx-auto">
           <Textarea
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
