@@ -363,7 +363,7 @@ const translations = {
       connectButton: 'Connect Gmail',
       readOnly: 'Read-only access to scan emails',
       lastScanned: 'Last scanned: {{time}}',
-      scanButton: 'Scan Recent Emails',
+      scanButton: 'Scan recent emails',
       scanning: 'Scanning...',
       connecting: 'Connecting to Gmail...',
       fetching: 'Fetching emails...',
@@ -372,26 +372,62 @@ const translations = {
       items: 'items',
       foundInEmails: 'Found in emails',
       fromEmail: 'From: {{email}}',
-      addToCalendar: 'Add to Calendar',
-      addToTasks: 'Add to Tasks',
-      connectedTitle: 'Gmail Connected',
+      addToCalendar: 'Add to calendar',
+      addToTasks: 'Add to tasks',
+      connectedTitle: 'Gmail connected',
       connectedSuccess: 'Successfully connected to {{email}}',
-      connectionFailed: 'Connection Failed',
+      connectionFailed: 'Connection failed',
       connectionError: 'Failed to connect Gmail account',
-      scanComplete: 'Scan Complete',
+      scanComplete: 'Scan complete',
       foundItems: 'Found {{count}} potential items',
-      scanFailed: 'Scan Failed',
+      scanFailed: 'Scan failed',
       scanError: 'Failed to scan emails',
       disconnectConfirm: 'Are you sure you want to disconnect Gmail?',
-      disconnected: 'Gmail Disconnected',
+      disconnected: 'Gmail disconnected',
       disconnectedSuccess: 'Successfully disconnected Gmail',
       disconnectError: 'Failed to disconnect Gmail',
-      addedToCalendar: 'Added to Calendar',
+      addedToCalendar: 'Added to calendar',
       eventAdded: 'Event has been added to your calendar',
-      addedToTasks: 'Added to Tasks',
+      addedToTasks: 'Added to tasks',
       taskAdded: 'Task has been added to your list',
       addError: 'Failed to add item',
     },
+    
+    // Categories
+    categories: {
+      school: 'school',
+      work: 'work',
+      sports: 'sports',
+      medical: 'medical',
+      social: 'social',
+      family: 'family',
+      other: 'other',
+      holiday: 'holiday',
+      studyday: 'study day',
+      outing: 'outing',
+      shopping: 'shopping',
+      errands: 'errands',
+      chores: 'chores',
+      homework: 'homework',
+      personal: 'personal',
+    },
+    
+    // Common UI elements
+    common: {
+      hide: {
+        items: 'Hide items'
+      },
+      show: {
+        items: 'Show items'
+      }
+    },
+    
+    // Additional missing keys
+    additionalActions: 'Additional actions',
+    calendarSharing: 'Calendar sharing',
+    deviceName: 'Device name',
+    enterDeviceName: 'Enter device name',
+    NoCalendarLinks: 'No calendar links',
     
   },
   nl: {
@@ -745,7 +781,7 @@ const translations = {
     
     // Gmail Connector
     gmailConnector: {
-      title: 'Gmail Connector',
+      title: 'Gmail connector',
       subtitle: 'Automatisch e-mails scannen op evenementen en taken',
       connected: 'Verbonden',
       loading: 'Gmail-status laden...',
@@ -757,7 +793,7 @@ const translations = {
       connectButton: 'Verbind Gmail',
       readOnly: 'Alleen-lezen toegang om e-mails te scannen',
       lastScanned: 'Laatst gescand: {{time}}',
-      scanButton: 'Scan Recente E-mails',
+      scanButton: 'Scan recente e-mails',
       scanning: 'Scannen...',
       connecting: 'Verbinden met Gmail...',
       fetching: 'E-mails ophalen...',
@@ -766,26 +802,62 @@ const translations = {
       items: 'items',
       foundInEmails: 'Gevonden in e-mails',
       fromEmail: 'Van: {{email}}',
-      addToCalendar: 'Toevoegen aan Agenda',
-      addToTasks: 'Toevoegen aan Taken',
-      connectedTitle: 'Gmail Verbonden',
+      addToCalendar: 'Toevoegen aan agenda',
+      addToTasks: 'Toevoegen aan taken',
+      connectedTitle: 'Gmail verbonden',
       connectedSuccess: 'Succesvol verbonden met {{email}}',
-      connectionFailed: 'Verbinding Mislukt',
+      connectionFailed: 'Verbinding mislukt',
       connectionError: 'Kan Gmail-account niet verbinden',
-      scanComplete: 'Scan Voltooid',
+      scanComplete: 'Scan voltooid',
       foundItems: '{{count}} potentiële items gevonden',
-      scanFailed: 'Scan Mislukt',
+      scanFailed: 'Scan mislukt',
       scanError: 'Kan e-mails niet scannen',
       disconnectConfirm: 'Weet je zeker dat je Gmail wilt ontkoppelen?',
-      disconnected: 'Gmail Ontkoppeld',
+      disconnected: 'Gmail ontkoppeld',
       disconnectedSuccess: 'Gmail succesvol ontkoppeld',
       disconnectError: 'Kan Gmail niet ontkoppelen',
-      addedToCalendar: 'Toegevoegd aan Agenda',
+      addedToCalendar: 'Toegevoegd aan agenda',
       eventAdded: 'Evenement is toegevoegd aan je agenda',
-      addedToTasks: 'Toegevoegd aan Taken',
+      addedToTasks: 'Toegevoegd aan taken',
       taskAdded: 'Taak is toegevoegd aan je lijst',
       addError: 'Kan item niet toevoegen',
     },
+    
+    // Categories
+    categories: {
+      school: 'school',
+      work: 'werk',
+      sports: 'sport',
+      medical: 'medisch',
+      social: 'sociaal',
+      family: 'gezin',
+      other: 'overig',
+      holiday: 'vakantie',
+      studyday: 'studiedag',
+      outing: 'uitje',
+      shopping: 'boodschappen',
+      errands: 'klusjes',
+      chores: 'huishouden',
+      homework: 'huiswerk',
+      personal: 'persoonlijk',
+    },
+    
+    // Common UI elements
+    common: {
+      hide: {
+        items: 'Verberg items'
+      },
+      show: {
+        items: 'Toon items'
+      }
+    },
+    
+    // Additional missing keys
+    additionalActions: 'Extra acties',
+    calendarSharing: 'Agenda delen',
+    deviceName: 'Apparaatnaam',
+    enterDeviceName: 'Voer apparaatnaam in',
+    NoCalendarLinks: 'Geen agenda-koppelingen',
     
   },
   es: {

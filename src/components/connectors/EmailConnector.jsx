@@ -149,15 +149,16 @@ export default function EmailConnector({ familyMemberId, memberName }) {
     try {
       if (item.type === 'event' || item.type === 'reservation') {
         // Add as calendar event
+        const startTime = item.start_time || new Date().toISOString();
         const eventData = {
           family_id: family.id,
           title: item.title,
           description: item.description || `From email: ${item.source_subject}`,
-          start_time: item.start_time || new Date().toISOString(),
-          end_time: item.end_time || null,
+          start_time: startTime,
+          end_time: item.end_time || new Date(new Date(startTime).getTime() + 60 * 60 * 1000).toISOString(), // +1 hour if no end_time
           location: item.location || null,
           event_type: item.category || 'other',
-          assigned_to: [familyMemberId]
+          family_member_ids: [familyMemberId]
         };
         
         await ScheduleEvent.create(eventData);
@@ -171,14 +172,22 @@ export default function EmailConnector({ familyMemberId, memberName }) {
         
       } else if (item.type === 'task') {
         // Add as task
+        // Map category to valid task category enum
+        const categoryMap = {
+          'shopping': 'shopping',
+          'errands': 'errands',
+          'work': 'personal',
+          'family': 'family',
+          'other': 'chores'
+        };
         const taskData = {
           family_id: family.id,
           title: item.title,
           description: item.description || `From email: ${item.source_subject}`,
           due_date: item.start_time || null,
-          assigned_to: familyMemberId,
-          category: item.category || 'other',
-          status: 'pending'
+          assigned_to: [familyMemberId],
+          category: categoryMap[item.category] || 'chores',
+          status: 'todo'
         };
         
         await Task.create(taskData);
@@ -311,7 +320,7 @@ export default function EmailConnector({ familyMemberId, memberName }) {
                       </p>
                       {status.last_scan && (
                         <p className="text-green-700">
-                          {t('gmailConnector.lastScanned', { date: new Date(status.last_scan).toLocaleDateString() })}
+                          {t('gmailConnector.lastScanned', { time: new Date(status.last_scan).toLocaleString() })}
                         </p>
                       )}
                     </div>
