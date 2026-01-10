@@ -21,6 +21,7 @@ import AIInsights from "../components/dashboard/AIInsights";
 import UpcomingEvents from "../components/dashboard/UpcomingEventsNew";
 import UpcomingTasks from "../components/dashboard/UpcomingTasksNew";
 import WeeklySchedulePreview from "../components/dashboard/WeeklySchedulePreview";
+import ActionableEmails from "../components/dashboard/ActionableEmails";
 import EventDialog from "@/components/schedule/EventDialog";
 import AIReviewDialog from "@/components/schedule/AIReviewDialog";
 import TaskForm from "@/components/tasks/TaskForm";
@@ -305,6 +306,19 @@ export default function Dashboard() {
             onTaskClick={openEditTaskDialog}
             onToggleComplete={toggleTaskComplete}
           />
+        </motion.div>
+      </div>
+
+      {/* Second row: Actionable Emails */}
+      <div className="grid lg:grid-cols-3 gap-6">
+        <motion.div 
+          id="actionable-emails-card" 
+          className="lg:col-span-1" 
+          initial={{ opacity: 0, y: 20 }} 
+          animate={{ opacity: 1, y: 0 }} 
+          transition={{ duration: 0.5, delay: 0.4 }}
+        >
+          <ActionableEmails />
         </motion.div>
       </div>
 

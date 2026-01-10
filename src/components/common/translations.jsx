@@ -28,6 +28,16 @@ const translations = {
     tooManyRequests: 'Too many requests were made. Please wait a moment before trying again.',
     refreshPage: 'Refresh Page',
     goToHome: 'Go to Home',
+    from: 'From',
+    
+    // Dashboard widgets
+    dashboardWidgets: {
+      actionableEmails: 'Actionable Emails',
+      viewAll: 'View All',
+      noActionableEmails: 'All caught up!',
+      autoScanActive: 'Auto-scan is active',
+      viewMore: '+{{count}} more',
+    },
     
     // Task filters
     allStatuses: 'All Statuses',
@@ -79,6 +89,7 @@ const translations = {
     today: 'Today',
     todaysEvents: 'Events of the day',
     filterByCategory: 'Filter by category',
+    allCategories: 'All Categories',
     filterByDate: 'Filter by date',
     holiday: 'Holiday',
     studyday: 'Study Day',
@@ -403,7 +414,15 @@ const translations = {
       selectMemberDescription: 'Please select a family member to scan their emails',
       selectMemberPlaceholder: 'Select a family member',
       scanEmails: 'Scan emails',
-      notConnected: '{name} has not connected Gmail yet. Configure in their member page.',
+      scanNow: 'Scan now',
+      autoScanInfo: 'New emails are automatically scanned when you open the app',
+      notConnected: 'Not connected',
+      connectGmail: 'Connect Gmail',
+      connectFirst: 'Connect Gmail to get started',
+      connectGmailFirst: 'Visit your member settings page to connect your Gmail account and start scanning emails.',
+      readyToScan: 'Ready to scan your emails',
+      clickScanButton: 'Click the "Scan emails" button above to search for events, tasks, and reservations in your recent emails.',
+      goToSettings: 'Go to settings',
       noItemsTitle: 'No items to display',
       noItemsConnected: 'Click "Scan emails" to search for events and tasks in recent emails.',
       noItemsNotConnected: 'Connect Gmail in a family member\'s settings page to get started.',
@@ -472,6 +491,16 @@ const translations = {
     tooManyRequests: 'Er zijn te veel verzoeken gedaan. Wacht een moment voordat je het opnieuw probeert.',
     refreshPage: 'Pagina vernieuwen',
     goToHome: 'Ga naar Start',
+    from: 'Van',
+    
+    // Dashboard widgets
+    dashboardWidgets: {
+      actionableEmails: 'Te verwerken e-mails',
+      viewAll: 'Alles bekijken',
+      noActionableEmails: 'Alles verwerkt!',
+      autoScanActive: 'Auto-scan is actief',
+      viewMore: '+{{count}} meer',
+    },
 
     // Task filters
     allStatuses: 'Alle statussen',
@@ -524,6 +553,7 @@ const translations = {
     today: 'Vandaag',
     todaysEvents: 'Evenementen van vandaag',
     filterByCategory: 'Filter op categorie',
+    allCategories: 'Alle categorieën',
     filterByDate: 'Filter op datum',
     holiday: 'Vakantie',
     studyday: 'Studiedag',
@@ -846,7 +876,15 @@ const translations = {
       selectMemberDescription: 'Selecteer een gezinslid om hun e-mails te scannen',
       selectMemberPlaceholder: 'Selecteer een gezinslid',
       scanEmails: 'Scan e-mails',
-      notConnected: '{name} heeft Gmail nog niet verbonden. Configureer in hun ledenpagina.',
+      scanNow: 'Nu scannen',
+      autoScanInfo: 'Nieuwe e-mails worden automatisch gescand wanneer je de app opent',
+      notConnected: 'Niet verbonden',
+      connectGmail: 'Verbind Gmail',
+      connectFirst: 'Verbind Gmail om te beginnen',
+      connectGmailFirst: 'Ga naar je lid instellingen om je Gmail-account te verbinden en e-mails te scannen.',
+      readyToScan: 'Klaar om je e-mails te scannen',
+      clickScanButton: 'Klik op de "Scan e-mails" knop hierboven om te zoeken naar evenementen, taken en reserveringen in je recente e-mails.',
+      goToSettings: 'Ga naar instellingen',
       noItemsTitle: 'Geen items om weer te geven',
       noItemsConnected: 'Klik op "Scan e-mails" om te zoeken naar evenementen en taken in recente e-mails.',
       noItemsNotConnected: 'Verbind Gmail op de instellingenpagina van een gezinslid om te beginnen.',
@@ -919,6 +957,17 @@ const translations = {
     aiNamePlaceholder: 'ej. Alex, Jamie, Asistente',
     editName: 'Editar Nombre',
     email: 'Correo',
+    from: 'De',
+    allCategories: 'Todas las Categorías',
+    
+    // Dashboard widgets
+    dashboardWidgets: {
+      actionableEmails: 'Correos Procesables',
+      viewAll: 'Ver Todos',
+      noActionableEmails: '¡Todo al día!',
+      autoScanActive: 'Escaneo automático activo',
+      viewMore: '+{{count}} más',
+    },
     
     // Gmail Connector
     gmailConnector: {
@@ -973,6 +1022,8 @@ const translations = {
       selectMemberDescription: 'Selecciona un miembro de familia para escanear sus correos',
       selectMemberPlaceholder: 'Seleccionar un miembro de familia',
       scanEmails: 'Escanear correos',
+      scanNow: 'Escanear ahora',
+      autoScanInfo: 'Los nuevos correos se escanean automáticamente al abrir la app',
       notConnected: '{name} no ha conectado Gmail aún. Configura en su página de miembro.',
       noItemsTitle: 'Sin elementos para mostrar',
       noItemsConnected: 'Haz clic en "Escanear correos" para buscar eventos y tareas en correos recientes.',
@@ -1016,6 +1067,17 @@ const translations = {
     aiNamePlaceholder: 'ex. Alex, Jamie, Assistant',
     editName: 'Modifier le Nom',
     email: 'E-mail',
+    from: 'De',
+    allCategories: 'Toutes les Catégories',
+    
+    // Dashboard widgets
+    dashboardWidgets: {
+      actionableEmails: 'E-mails Actionnables',
+      viewAll: 'Voir Tout',
+      noActionableEmails: 'Tout est à jour!',
+      autoScanActive: 'Scan automatique actif',
+      viewMore: '+{{count}} de plus',
+    },
     
     // Gmail Connector
     gmailConnector: {
@@ -1070,7 +1132,15 @@ const translations = {
       selectMemberDescription: 'Sélectionnez un membre de la famille pour scanner ses e-mails',
       selectMemberPlaceholder: 'Sélectionner un membre de la famille',
       scanEmails: 'Scanner les e-mails',
-      notConnected: '{name} n\'a pas encore connecté Gmail. Configurez dans sa page de membre.',
+      scanNow: 'Scanner maintenant',
+      autoScanInfo: 'Les nouveaux e-mails sont automatiquement scannés lorsque vous ouvrez l\'application',
+      notConnected: 'Non connecté',
+      connectGmail: 'Connecter Gmail',
+      connectFirst: 'Connecter Gmail pour commencer',
+      connectGmailFirst: 'Visitez votre page de paramètres pour connecter votre compte Gmail et commencer à scanner les e-mails.',
+      readyToScan: 'Prêt à scanner vos e-mails',
+      clickScanButton: 'Cliquez sur le bouton "Scanner les e-mails" ci-dessus pour rechercher des événements, des tâches et des réservations dans vos e-mails récents.',
+      goToSettings: 'Aller aux paramètres',
       noItemsTitle: 'Aucun élément à afficher',
       noItemsConnected: 'Cliquez sur "Scanner les e-mails" pour rechercher des événements et tâches dans les e-mails récents.',
       noItemsNotConnected: 'Connectez Gmail dans la page de paramètres d\'un membre de la famille pour commencer.',
@@ -1113,6 +1183,18 @@ const translations = {
     aiNamePlaceholder: 'z.B. Alex, Jamie, Assistent',
     editName: 'Name bearbeiten',
     email: 'E-Mail',
+    from: 'Von',
+    allCategories: 'Alle Kategorien',
+    
+    // Dashboard widgets
+    dashboardWidgets: {
+      actionableEmails: 'Handlungsfähige E-Mails',
+      viewAll: 'Alle Anzeigen',
+      noActionableEmails: 'Alles erledigt!',
+      autoScanActive: 'Auto-Scan aktiv',
+      viewMore: '+{{count}} weitere',
+    },
+    
     // Schedule sidebar translations
     todaysEvents: "Heutige Termine",
     noEventsToday: 'Keine Termine für heute.',
@@ -1170,7 +1252,15 @@ const translations = {
       selectMemberDescription: 'Wählen Sie ein Familienmitglied aus, um seine E-Mails zu scannen',
       selectMemberPlaceholder: 'Ein Familienmitglied auswählen',
       scanEmails: 'E-Mails scannen',
-      notConnected: '{name} hat Gmail noch nicht verbunden. Konfigurieren Sie in ihrer Mitgliederseite.',
+      scanNow: 'Jetzt scannen',
+      autoScanInfo: 'Neue E-Mails werden automatisch gescannt, wenn Sie die App öffnen',
+      notConnected: 'Nicht verbunden',
+      connectGmail: 'Gmail verbinden',
+      connectFirst: 'Gmail verbinden um zu beginnen',
+      connectGmailFirst: 'Besuchen Sie Ihre Mitgliedereinstellungsseite, um Ihr Gmail-Konto zu verbinden und E-Mails zu scannen.',
+      readyToScan: 'Bereit zum Scannen Ihrer E-Mails',
+      clickScanButton: 'Klicken Sie auf die Schaltfläche "E-Mails scannen" oben, um nach Ereignissen, Aufgaben und Reservierungen in Ihren aktuellen E-Mails zu suchen.',
+      goToSettings: 'Zu Einstellungen gehen',
       noItemsTitle: 'Keine Elemente anzuzeigen',
       noItemsConnected: 'Klicken Sie auf "E-Mails scannen", um nach Ereignissen und Aufgaben in aktuellen E-Mails zu suchen.',
       noItemsNotConnected: 'Verbinden Sie Gmail auf der Einstellungsseite eines Familienmitglieds, um zu beginnen.',

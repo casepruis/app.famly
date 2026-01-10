@@ -9,71 +9,68 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/components/common/LanguageProvider";
 import { useFamilyData } from "@/hooks/FamilyDataContext";
 import { ScheduleEvent, Task, FamilyMember } from "@/api/entities";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
 export default function EmailInbox() {
   const { t } = useLanguage();
-  const { family, reload } = useFamilyData();
-  const [familyMembers, setFamilyMembers] = useState([]);
-  const [selectedMemberId, setSelectedMemberId] = useState(null);
+  const { family, reload, currentUser } = useFamilyData();
+  const [currentMember, setCurrentMember] = useState(null);
   const [connectorStatus, setConnectorStatus] = useState(null);
   const [scanning, setScanning] = useState(false);
   const [scanProgress, setScanProgress] = useState('');
   const [extractedItems, setExtractedItems] = useState([]);
   const [addingItems, setAddingItems] = useState(new Set());
+  const [dismissingItems, setDismissingItems] = useState(new Set());
+  const [showDismissed, setShowDismissed] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
-    loadFamilyMembers();
-  }, [family]);
+    loadCurrentUserMember();
+  }, []); // Only run once on mount
 
   useEffect(() => {
-    if (selectedMemberId) {
+    if (currentMember?.id) {
+      console.log('[EmailInbox] Loading connector status for member:', currentMember.id);
       loadConnectorStatus();
+      loadPendingItems();
     }
-  }, [selectedMemberId]);
+  }, [currentMember, showDismissed]); // Reload when filter changes
 
-  const loadFamilyMembers = async () => {
-    if (!family?.id) return;
+  const loadCurrentUserMember = async () => {
+    console.log('[EmailInbox] Loading current user member...');
     
     try {
-      const members = await FamilyMember.filter({ family_id: family.id });
-      const realMembers = members.filter(m => m.role !== 'ai_assistant');
-      setFamilyMembers(realMembers);
+      // Get the current user's family member profile using the /me endpoint
+      const userMember = await FamilyMember.me();
       
-      // Auto-select first member with connected Gmail
-      for (const member of realMembers) {
-        try {
-          const status = await GmailConnector.getStatus(member.id);
-          if (status.connected) {
-            setSelectedMemberId(member.id);
-            break;
-          }
-        } catch (error) {
-          continue;
-        }
-      }
+      console.log('[EmailInbox] Got current user member:', userMember);
       
-      // If no connected member found, select first member
-      if (!selectedMemberId && realMembers.length > 0) {
-        setSelectedMemberId(realMembers[0].id);
+      if (userMember && userMember.id) {
+        setCurrentMember(userMember);
+      } else {
+        console.error('[EmailInbox] No valid member returned from /me endpoint');
+        toast({
+          title: t('error'),
+          description: 'Could not load your member profile',
+          variant: 'destructive',
+          duration: 5000
+        });
       }
     } catch (error) {
-      console.error('Failed to load family members:', error);
+      console.error('[EmailInbox] Failed to load current user member:', error);
+      toast({
+        title: t('error'),
+        description: error.message,
+        variant: 'destructive',
+        duration: 5000
+      });
     }
   };
 
   const loadConnectorStatus = async () => {
-    if (!selectedMemberId) return;
+    if (!currentMember?.id) return;
     
     try {
-      const status = await GmailConnector.getStatus(selectedMemberId);
+      const status = await GmailConnector.getStatus(currentMember.id);
       setConnectorStatus(status);
     } catch (error) {
       console.error('Failed to load connector status:', error);
@@ -81,11 +78,23 @@ export default function EmailInbox() {
     }
   };
 
+  const loadPendingItems = async () => {
+    if (!currentMember?.id) return;
+    
+    try {
+      const status = showDismissed ? 'dismissed' : 'pending';
+      const items = await GmailConnector.getItems(currentMember.id, status);
+      setExtractedItems(items);
+    } catch (error) {
+      console.error('Failed to load pending items:', error);
+    }
+  };
+
   const handleScan = async () => {
-    if (!selectedMemberId) {
+    if (!currentMember?.id) {
       toast({
-        title: t('emailInbox.selectMember'),
-        description: t('emailInbox.selectMemberDescription'),
+        title: t('emailInbox.notConnected'),
+        description: t('emailInbox.connectFirst'),
         variant: 'destructive',
         duration: 3000
       });
@@ -100,7 +109,7 @@ export default function EmailInbox() {
       setTimeout(() => setScanProgress(t('gmailConnector.fetching')), 500);
       setTimeout(() => setScanProgress(t('gmailConnector.analyzing')), 2000);
       
-      const items = await GmailConnector.scan(selectedMemberId, 2);
+      const items = await GmailConnector.scan(currentMember.id, 2);
       setScanProgress(t('gmailConnector.processing', { count: items.length }));
       
       setExtractedItems(items);
@@ -159,10 +168,16 @@ export default function EmailInbox() {
           location: item.location || null,
           category: item.category || 'other',
           event_type: 'standard',
-          family_member_ids: [selectedMemberId]
+          family_member_ids: [currentMember.id]
         };
         
         await ScheduleEvent.create(eventData);
+        
+        // Mark item as added in database
+        if (item.id) {
+          await GmailConnector.markAdded(item.id);
+        }
+        
         await reload();
         
         toast({
@@ -184,12 +199,18 @@ export default function EmailInbox() {
           title: item.title,
           description: item.description || `From email: ${item.source_subject}`,
           due_date: item.start_time || null,
-          assigned_to: [selectedMemberId],
+          assigned_to: [currentMember.id],
           category: categoryMap[item.category] || 'chores',
           status: 'todo'
         };
         
         await Task.create(taskData);
+        
+        // Mark item as added in database
+        if (item.id) {
+          await GmailConnector.markAdded(item.id);
+        }
+        
         await reload();
         
         toast({
@@ -199,7 +220,9 @@ export default function EmailInbox() {
         });
       }
       
+      // Remove from UI and reload pending items
       setExtractedItems(prev => prev.filter((_, i) => i !== index));
+      await loadPendingItems();
       
     } catch (error) {
       console.error('Failed to add item:', error);
@@ -211,6 +234,40 @@ export default function EmailInbox() {
       });
     } finally {
       setAddingItems(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(index);
+        return newSet;
+      });
+    }
+  };
+
+  const handleDismiss = async (item, index) => {
+    setDismissingItems(prev => new Set(prev).add(index));
+    
+    try {
+      // Call API to dismiss item (mark as dismissed in database)
+      await GmailConnector.dismissItem(item.id); // Use item.id, not email_id
+      
+      toast({
+        title: t('gmailConnector.dismissed'),
+        description: t('gmailConnector.itemDismissed', { title: item.title }),
+        duration: 3000
+      });
+      
+      // Remove from UI and reload
+      setExtractedItems(prev => prev.filter((_, i) => i !== index));
+      await loadPendingItems();
+      
+    } catch (error) {
+      console.error('Failed to dismiss item:', error);
+      toast({
+        title: t('error'),
+        description: t('gmailConnector.dismissError'),
+        variant: 'destructive',
+        duration: 5000
+      });
+    } finally {
+      setDismissingItems(prev => {
         const newSet = new Set(prev);
         newSet.delete(index);
         return newSet;
@@ -243,108 +300,134 @@ export default function EmailInbox() {
     return colors[category] || colors.other;
   };
 
-  const selectedMember = familyMembers.find(m => m.id === selectedMemberId);
-
   return (
     <div className="h-full flex flex-col bg-gray-50">
-      {/* Header */}
-      <div className="bg-white border-b px-6 py-4">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-red-500 to-yellow-500 flex items-center justify-center">
-                <Mail className="w-5 h-5 text-white" />
+      {/* Header - Compact */}
+      <div className="bg-white border-b px-6 py-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <h1 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-red-500 to-yellow-500 flex items-center justify-center">
+                <Mail className="w-4 h-4 text-white" />
               </div>
               {t('emailInbox.title')}
             </h1>
-            <p className="text-sm text-gray-500 mt-1">{t('emailInbox.subtitle')}</p>
-          </div>
-        </div>
-
-        {/* Member Selector and Scan Button */}
-        <div className="flex items-center gap-3">
-          <div className="flex-1">
-            <Select value={selectedMemberId || ''} onValueChange={setSelectedMemberId}>
-              <SelectTrigger>
-                <SelectValue placeholder={t('emailInbox.selectMemberPlaceholder')} />
-              </SelectTrigger>
-              <SelectContent>
-                {familyMembers.map(member => (
-                  <SelectItem key={member.id} value={member.id}>
-                    <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 rounded-full" style={{ backgroundColor: member.color || '#9ca3af' }} />
-                      {member.name}
-                    </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {connectorStatus?.connected && (
-            <Button 
-              onClick={handleScan} 
-              disabled={scanning}
-              className="bg-gradient-to-r from-blue-500 to-green-500 hover:from-blue-600 hover:to-green-600"
-            >
-              {scanning ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  {scanProgress || t('gmailConnector.scanning')}
-                </>
-              ) : (
-                <>
-                  <Mail className="w-4 h-4 mr-2" />
-                  {t('emailInbox.scanEmails')}
-                </>
-              )}
-            </Button>
-          )}
-        </div>
-
-        {/* Status Info */}
-        {selectedMemberId && connectorStatus && (
-          <div className="mt-3">
-            {connectorStatus.connected ? (
-              <div className="flex items-center gap-2 text-sm">
-                <Badge className="bg-green-100 text-green-700">
-                  {t('gmailConnector.connected')}
-                </Badge>
-                {connectorStatus.email_address && (
-                  <span className="text-gray-600">{connectorStatus.email_address}</span>
-                )}
-                {connectorStatus.last_scan && (
-                  <span className="text-gray-500">
-                    • {t('gmailConnector.lastScanned', { time: new Date(connectorStatus.last_scan).toLocaleString() })}
-                  </span>
-                )}
-              </div>
-            ) : (
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-center gap-2 text-sm">
-                <AlertCircle className="w-4 h-4 text-blue-600" />
-                <span className="text-blue-900">
-                  {t('emailInbox.notConnected', { name: selectedMember?.name })}
-                </span>
-              </div>
+            {currentMember && connectorStatus && (
+              <span className={`text-xs px-2 py-1 rounded-full font-medium ${
+                connectorStatus.connected 
+                  ? 'bg-green-50 text-green-700' 
+                  : 'bg-gray-100 text-gray-600'
+              }`}>
+                {connectorStatus.connected ? '✓ Connected' : 'Not connected'}
+              </span>
             )}
           </div>
-        )}
+
+          <div className="flex items-center gap-2">
+            <Button
+              onClick={() => {
+                setShowDismissed(!showDismissed);
+                loadPendingItems();
+              }}
+              variant="ghost"
+              size="sm"
+            >
+              {showDismissed ? 'Show Pending' : 'Show Dismissed'}
+            </Button>
+            
+            {connectorStatus?.connected ? (
+              <>
+                <div className="text-xs text-gray-600 bg-blue-50 px-3 py-1.5 rounded-full border border-blue-200">
+                  <span className="flex items-center gap-1.5">
+                    🤖 Auto-scan active
+                    {connectorStatus?.last_scan && (
+                      <span className="text-gray-500">
+                        · {new Date(connectorStatus.last_scan).toLocaleTimeString()}
+                      </span>
+                    )}
+                  </span>
+                </div>
+                <Button 
+                  onClick={handleScan} 
+                  disabled={scanning}
+                  size="sm"
+                  className="bg-blue-600 hover:bg-blue-700"
+                >
+                  {scanning ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      {t('gmailConnector.scanning')}
+                    </>
+                  ) : (
+                    <>
+                      <Mail className="w-4 h-4 mr-2" />
+                      {t('emailInbox.scanNow')}
+                    </>
+                  )}
+                </Button>
+              </>
+            ) : (
+              <Button 
+                onClick={() => window.location.href = `/member/${currentMember?.id}`}
+                variant="outline"
+                size="sm"
+              >
+                <AlertCircle className="w-4 h-4 mr-2" />
+                {t('emailInbox.connectGmail')}
+              </Button>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Extracted Items */}
       <div className="flex-1 overflow-y-auto p-6">
         {extractedItems.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center">
-            <Mail className="w-16 h-16 text-gray-300 mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">
-              {t('emailInbox.noItemsTitle')}
-            </h3>
-            <p className="text-gray-500 max-w-md">
+            <div className="w-20 h-20 rounded-full bg-blue-100 flex items-center justify-center mb-4">
+              <Mail className="w-10 h-10 text-blue-600" />
+            </div>
+            <h3 className="text-xl font-semibold text-gray-900 mb-2">
               {connectorStatus?.connected 
-                ? t('emailInbox.noItemsConnected')
-                : t('emailInbox.noItemsNotConnected')
+                ? t('emailInbox.readyToScan')
+                : t('emailInbox.connectFirst')
+              }
+            </h3>
+            <p className="text-gray-600 max-w-md mb-6">
+              {connectorStatus?.connected 
+                ? (t('emailInbox.autoScanInfo') || 'New emails are automatically scanned when you open the app')
+                : t('emailInbox.connectGmailFirst')
               }
             </p>
+            {connectorStatus?.connected ? (
+              <Button 
+                onClick={handleScan} 
+                disabled={scanning}
+                size="lg"
+                className="bg-gradient-to-r from-blue-500 to-green-500 hover:from-blue-600 hover:to-green-600"
+              >
+                {scanning ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    {scanProgress || t('gmailConnector.scanning')}
+                  </>
+                ) : (
+                  <>
+                    <Mail className="w-4 h-4 mr-2" />
+                    {t('emailInbox.scanNow')}
+                  </>
+                )}
+              </Button>
+            ) : (
+              <Button 
+                onClick={() => window.location.href = `/member/${currentMember?.id}`}
+                size="lg"
+                className="bg-blue-600 hover:bg-blue-700"
+              >
+                <AlertCircle className="w-4 h-4 mr-2" />
+                {t('emailInbox.goToSettings')}
+              </Button>
+            )}
           </div>
         ) : (
           <div className="max-w-4xl mx-auto">
@@ -401,22 +484,35 @@ export default function EmailInbox() {
                             )}
                           </div>
                           
-                          <Button 
-                            onClick={() => handleAddToCalendar(item, index)}
-                            disabled={addingItems.has(index)}
-                            className="flex-shrink-0"
-                          >
-                            {addingItems.has(index) ? (
-                              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                            ) : (
-                              item.type === 'task' ? (
-                                <CheckSquare className="w-4 h-4 mr-2" />
+                          <div className="flex gap-2 flex-shrink-0">
+                            <Button 
+                              onClick={() => handleAddToCalendar(item, index)}
+                              disabled={addingItems.has(index)}
+                            >
+                              {addingItems.has(index) ? (
+                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                               ) : (
-                                <Calendar className="w-4 h-4 mr-2" />
-                              )
-                            )}
-                            {item.type === 'task' ? t('gmailConnector.addToTasks') : t('gmailConnector.addToCalendar')}
-                          </Button>
+                                item.type === 'task' ? (
+                                  <CheckSquare className="w-4 h-4 mr-2" />
+                                ) : (
+                                  <Calendar className="w-4 h-4 mr-2" />
+                                )
+                              )}
+                              {item.type === 'task' ? t('gmailConnector.addToTasks') : t('gmailConnector.addToCalendar')}
+                            </Button>
+                            
+                            <Button 
+                              onClick={() => handleDismiss(item, index)}
+                              disabled={dismissingItems.has(index)}
+                              variant="outline"
+                            >
+                              {dismissingItems.has(index) ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : (
+                                'Dismiss'
+                              )}
+                            </Button>
+                          </div>
                         </div>
                       </CardContent>
                     </Card>

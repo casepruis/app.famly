@@ -120,4 +120,65 @@ export const GmailConnector = {
     
     return response.json();
   },
+
+  /**
+   * Get email items for a family member
+   */
+  async getItems(familyMemberId, status = 'pending') {
+    const response = await fetch(
+      `${API_BASE}/connectors/gmail/items/${familyMemberId}?status=${status}`,
+      {
+        method: 'GET',
+        headers: getHeaders(),
+      }
+    );
+    
+    if (!response.ok) {
+      throw new Error(`Failed to get items: ${response.statusText}`);
+    }
+    
+    return response.json();
+  },
+
+  /**
+   * Dismiss an email item
+   */
+  async dismissItem(itemId) {
+    const response = await fetch(
+      `${API_BASE}/connectors/gmail/items/${itemId}/dismiss`,
+      {
+        method: 'POST',
+        headers: getHeaders(),
+      }
+    );
+    
+    if (!response.ok) {
+      throw new Error(`Failed to dismiss item: ${response.statusText}`);
+    }
+    
+    return response.json();
+  },
+
+  /**
+   * Mark item as added
+   */
+  async markAdded(itemId, addedAsEventId = null, addedAsTaskId = null) {
+    const response = await fetch(
+      `${API_BASE}/connectors/gmail/items/${itemId}/add`,
+      {
+        method: 'POST',
+        headers: getHeaders(),
+        body: JSON.stringify({
+          added_as_event_id: addedAsEventId,
+          added_as_task_id: addedAsTaskId
+        }),
+      }
+    );
+    
+    if (!response.ok) {
+      throw new Error(`Failed to mark as added: ${response.statusText}`);
+    }
+    
+    return response.json();
+  },
 };

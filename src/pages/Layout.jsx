@@ -320,7 +320,42 @@ function LayoutContent({ children, currentPageName }) {
   useEffect(() => { conversationsRef.current = conversations; }, [conversations]);
   useEffect(() => { meRef.current = currentFamilyMember; }, [currentFamilyMember]);
   useEffect(() => { notifyRef.current = showNotification; }, [showNotification]);
+  // Auto-scan Gmail inbox (non-blocking, with cooldown)
+  useEffect(() => {
+    const autoScanGmail = async () => {
+      try {
+        // Only scan if user has a current member and is authenticated
+        if (!currentFamilyMember?.id || !currentUser?.id) return;
 
+        // Check cooldown (1 hour)
+        const cooldownKey = `gmail_auto_scan_${currentUser.id}`;
+        const lastScan = localStorage.getItem(cooldownKey);
+        const now = Date.now();
+        const oneHour = 60 * 60 * 1000;
+
+        if (lastScan && (now - parseInt(lastScan)) < oneHour) {
+          console.log('[Gmail Auto-Scan] Cooldown active, skipping');
+          return;
+        }
+
+        // Import dynamically to avoid affecting initial page load
+        const { GmailConnector } = await import('@/api/gmailConnectorClient');
+
+        // Fire-and-forget scan (don't block, no UI feedback)
+        GmailConnector.scan(currentFamilyMember.id, 2).then(() => {
+          console.log('[Gmail Auto-Scan] Completed successfully');
+          localStorage.setItem(cooldownKey, now.toString());
+        }).catch(err => {
+          // Silent failure - don't annoy user with errors
+          console.error('[Gmail Auto-Scan] Error:', err);
+        });
+      } catch (error) {
+        console.error('[Gmail Auto-Scan] Setup error:', error);
+      }
+    };
+
+    autoScanGmail();
+  }, [currentFamilyMember?.id, currentUser?.id]);
   // ask permission only if default (initial load)
   useEffect(() => {
     if ('Notification' in window && Notification.permission === 'default') {
