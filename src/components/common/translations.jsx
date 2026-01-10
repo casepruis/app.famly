@@ -348,6 +348,8 @@ const translations = {
     aiName: 'AI Name',
     aiNamePlaceholder: 'e.g., Alex, Jamie, Assistant',
     editName: 'Edit Name',
+    email: 'Email',
+    email: 'Email',
     
     // Gmail Connector
     gmailConnector: {
@@ -391,6 +393,21 @@ const translations = {
       addedToTasks: 'Added to tasks',
       taskAdded: 'Task has been added to your list',
       addError: 'Failed to add item',
+      manageInEmailPage: 'Go to Email page to scan and manage items',
+    },
+    
+    // Email Inbox
+    emailInbox: {
+      title: 'Email Inbox',
+      subtitle: 'Scan and import events and tasks from emails',
+      selectMember: 'Select family member',
+      selectMemberDescription: 'Please select a family member to scan their emails',
+      selectMemberPlaceholder: 'Select a family member',
+      scanEmails: 'Scan emails',
+      notConnected: '{name} has not connected Gmail yet. Configure in their member page.',
+      noItemsTitle: 'No items to display',
+      noItemsConnected: 'Click "Scan emails" to search for events and tasks in recent emails.',
+      noItemsNotConnected: 'Connect Gmail in a family member\'s settings page to get started.',
     },
     
     // Categories
@@ -776,6 +793,7 @@ const translations = {
     aiName: 'AI-naam',
     aiNamePlaceholder: 'bijv. Alex, Jamie, Assistent',
     editName: 'Naam bewerken',
+    email: 'E-mail',
     
     // Gmail Connector
     gmailConnector: {
@@ -818,6 +836,21 @@ const translations = {
       eventAdded: 'Evenement is toegevoegd aan je agenda',
       addedToTasks: 'Toegevoegd aan taken',
       taskAdded: 'Taak is toegevoegd aan je lijst',
+      manageInEmailPage: 'Ga naar de e-mailpagina om items te scannen en beheren',
+    },
+    
+    // Email Inbox
+    emailInbox: {
+      title: 'E-mail inbox',
+      subtitle: 'Scan en importeer evenementen en taken uit e-mails',
+      selectMember: 'Selecteer gezinslid',
+      selectMemberDescription: 'Selecteer een gezinslid om hun e-mails te scannen',
+      selectMemberPlaceholder: 'Selecteer een gezinslid',
+      scanEmails: 'Scan e-mails',
+      notConnected: '{name} heeft Gmail nog niet verbonden. Configureer in hun ledenpagina.',
+      noItemsTitle: 'Geen items om weer te geven',
+      noItemsConnected: 'Klik op "Scan e-mails" om te zoeken naar evenementen en taken in recente e-mails.',
+      noItemsNotConnected: 'Verbind Gmail op de instellingenpagina van een gezinslid om te beginnen.',
       addError: 'Kan item niet toevoegen',
     },
     

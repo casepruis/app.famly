@@ -30,7 +30,8 @@ import {
   Bot,
   List,
   Bell,
-  Lightbulb
+  Lightbulb,
+  Mail
 } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -493,6 +494,7 @@ function LayoutContent({ children, currentPageName }) {
     { title: t('schedule') || 'Schedule', url: createPageUrl("Schedule"), icon: Calendar, id: 'sidebar-schedule' },
     { title: t('events') || 'Events', url: createPageUrl("Events"), icon: List, id: 'sidebar-events' },
     { title: t('tasks') || 'Tasks', url: createPageUrl("Tasks"), icon: CheckSquare, id: 'sidebar-tasks' },
+    { title: t('email') || 'Email', url: createPageUrl("EmailInbox"), icon: Mail, id: 'sidebar-email' },
     { title: t('insights') || 'Insights', url: createPageUrl("Insights"), icon: Lightbulb, id: 'sidebar-insights' }
   ], [t]);
 

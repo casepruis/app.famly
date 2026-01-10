@@ -23,6 +23,7 @@ import FamilyMemberPage from '@/pages/FamilyMemberPage';
 import Connectors from '@/pages/Connectors';
 import Chat from '@/pages/Chat';
 import AIAssistant from '@/pages/AIAssistant';
+import EmailInbox from '@/pages/EmailInbox';
 import Debug from '@/pages/Debug';
 import Admin from '@/pages/Admin';
 import PlatformAdmin from '@/pages/PlatformAdmin';
@@ -55,6 +56,7 @@ function App() {
           <Route path="/connectors" element={<RequireAuth><PageWithLayout><Connectors /></PageWithLayout></RequireAuth>} />
           <Route path="/chat" element={<RequireAuth><PageWithLayout><Chat /></PageWithLayout></RequireAuth>} />
           <Route path="/aiassistant" element={<RequireAuth><PageWithLayout><AIAssistant /></PageWithLayout></RequireAuth>} />
+          <Route path="/emailinbox" element={<RequireAuth><PageWithLayout><EmailInbox /></PageWithLayout></RequireAuth>} />
           <Route path="/insights" element={<RequireAuth><PageWithLayout><Insights /></PageWithLayout></RequireAuth>} />
           <Route path="/debug" element={<RequireAuth><PageWithLayout><Debug /></PageWithLayout></RequireAuth>} />
           <Route path="/admin" element={<RequireAuth><PageWithLayout><Admin /></PageWithLayout></RequireAuth>} />
