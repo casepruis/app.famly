@@ -349,7 +349,6 @@ const translations = {
     aiNamePlaceholder: 'e.g., Alex, Jamie, Assistant',
     editName: 'Edit Name',
     email: 'Email',
-    email: 'Email',
     
     // Gmail Connector
     gmailConnector: {
@@ -919,6 +918,7 @@ const translations = {
     aiName: 'Nombre de IA',
     aiNamePlaceholder: 'ej. Alex, Jamie, Asistente',
     editName: 'Editar Nombre',
+    email: 'Correo',
     
     // Gmail Connector
     gmailConnector: {
@@ -962,6 +962,21 @@ const translations = {
       addedToTasks: 'Agregado a Tareas',
       taskAdded: 'La tarea ha sido agregada a tu lista',
       addError: 'No se pudo agregar el elemento',
+      manageInEmailPage: 'Ve a la página de correo para escanear y gestionar elementos',
+    },
+    
+    // Email Inbox
+    emailInbox: {
+      title: 'Bandeja de entrada',
+      subtitle: 'Escanear e importar eventos y tareas de correos',
+      selectMember: 'Seleccionar miembro de familia',
+      selectMemberDescription: 'Selecciona un miembro de familia para escanear sus correos',
+      selectMemberPlaceholder: 'Seleccionar un miembro de familia',
+      scanEmails: 'Escanear correos',
+      notConnected: '{name} no ha conectado Gmail aún. Configura en su página de miembro.',
+      noItemsTitle: 'Sin elementos para mostrar',
+      noItemsConnected: 'Haz clic en "Escanear correos" para buscar eventos y tareas en correos recientes.',
+      noItemsNotConnected: 'Conecta Gmail en la página de configuración de un miembro de familia para comenzar.',
     },
     
     // Schedule sidebar translations
@@ -1000,6 +1015,7 @@ const translations = {
     aiName: 'Nom de l\'IA',
     aiNamePlaceholder: 'ex. Alex, Jamie, Assistant',
     editName: 'Modifier le Nom',
+    email: 'E-mail',
     
     // Gmail Connector
     gmailConnector: {
@@ -1043,6 +1059,21 @@ const translations = {
       addedToTasks: 'Ajouté aux Tâches',
       taskAdded: 'La tâche a été ajoutée à votre liste',
       addError: 'Impossible d\'ajouter l\'élément',
+      manageInEmailPage: 'Accédez à la page E-mail pour scanner et gérer les éléments',
+    },
+    
+    // Email Inbox
+    emailInbox: {
+      title: 'Boîte de réception',
+      subtitle: 'Scanner et importer des événements et tâches depuis les e-mails',
+      selectMember: 'Sélectionner un membre de la famille',
+      selectMemberDescription: 'Sélectionnez un membre de la famille pour scanner ses e-mails',
+      selectMemberPlaceholder: 'Sélectionner un membre de la famille',
+      scanEmails: 'Scanner les e-mails',
+      notConnected: '{name} n\'a pas encore connecté Gmail. Configurez dans sa page de membre.',
+      noItemsTitle: 'Aucun élément à afficher',
+      noItemsConnected: 'Cliquez sur "Scanner les e-mails" pour rechercher des événements et tâches dans les e-mails récents.',
+      noItemsNotConnected: 'Connectez Gmail dans la page de paramètres d\'un membre de la famille pour commencer.',
     },
     
     // Schedule sidebar translations
@@ -1081,6 +1112,7 @@ const translations = {
     aiName: 'KI-Name',
     aiNamePlaceholder: 'z.B. Alex, Jamie, Assistent',
     editName: 'Name bearbeiten',
+    email: 'E-Mail',
     // Schedule sidebar translations
     todaysEvents: "Heutige Termine",
     noEventsToday: 'Keine Termine für heute.',
@@ -1111,7 +1143,6 @@ const translations = {
       fromEmail: 'Aus E-Mail: "{{subject}}"',
       addToCalendar: 'Zum Kalender hinzufügen',
       addToTasks: 'Zu Aufgaben hinzufügen',
-      connected: '✓ Gmail verbunden!',
       connectedSuccess: '{{email}} erfolgreich verbunden',
       connectionFailed: 'Verbindung fehlgeschlagen',
       connectionError: 'Gmail konnte nicht verbunden werden. Bitte versuchen Sie es erneut.',
@@ -1127,7 +1158,22 @@ const translations = {
       eventAdded: '{{title}} wurde zum Kalender hinzugefügt',
       addedToTasks: 'Zu Aufgaben hinzugefügt',
       taskAdded: '{{title}} wurde zu Aufgaben hinzugefügt',
-      addError: 'Element konnte nicht hinzugefügt werden'
+      addError: 'Element konnte nicht hinzugefügt werden',
+      manageInEmailPage: 'Gehen Sie zur E-Mail-Seite, um Elemente zu scannen und zu verwalten',
+    },
+    
+    // Email Inbox
+    emailInbox: {
+      title: 'E-Mail-Posteingang',
+      subtitle: 'Ereignisse und Aufgaben aus E-Mails scannen und importieren',
+      selectMember: 'Familienmitglied auswählen',
+      selectMemberDescription: 'Wählen Sie ein Familienmitglied aus, um seine E-Mails zu scannen',
+      selectMemberPlaceholder: 'Ein Familienmitglied auswählen',
+      scanEmails: 'E-Mails scannen',
+      notConnected: '{name} hat Gmail noch nicht verbunden. Konfigurieren Sie in ihrer Mitgliederseite.',
+      noItemsTitle: 'Keine Elemente anzuzeigen',
+      noItemsConnected: 'Klicken Sie auf "E-Mails scannen", um nach Ereignissen und Aufgaben in aktuellen E-Mails zu suchen.',
+      noItemsNotConnected: 'Verbinden Sie Gmail auf der Einstellungsseite eines Familienmitglieds, um zu beginnen.',
     }
   }
 };
