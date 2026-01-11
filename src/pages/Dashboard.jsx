@@ -102,18 +102,10 @@ export default function Dashboard() {
     console.log('🔍 [Dashboard] User data:', user);
     console.log('🔍 [Dashboard] Favorite view from user:', user?.dashboard_favorite_view);
     if (user?.dashboard_favorite_view) {
-      // Migrate old "weekly" value to new "paper" value
-      const migratedView = user.dashboard_favorite_view === 'weekly' ? 'paper' : user.dashboard_favorite_view;
-      setFavoriteView(migratedView);
-      console.log('🔍 [Dashboard] Set favoriteView to:', migratedView);
-      
-      // Update the database if migration was needed
-      if (user.dashboard_favorite_view === 'weekly') {
-        console.log('🔍 [Dashboard] Migrating "weekly" to "paper" in database');
-        User.updateMyUserData({ dashboard_favorite_view: 'paper' }).catch(err => 
-          console.error('Failed to migrate favorite view:', err)
-        );
-      }
+      // Map database values to UI values: "weekly" DB -> "paper" UI, "resource" stays "resource"
+      const uiView = user.dashboard_favorite_view === 'weekly' ? 'paper' : user.dashboard_favorite_view;
+      setFavoriteView(uiView);
+      console.log('🔍 [Dashboard] Set favoriteView to:', uiView, '(from DB value:', user.dashboard_favorite_view, ')');
     } else {
       console.log('🔍 [Dashboard] No favorite view set, showing default WeeklySchedulePreview');
     }
