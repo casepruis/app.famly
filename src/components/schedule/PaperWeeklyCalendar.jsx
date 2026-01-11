@@ -35,37 +35,39 @@ const PaperEventCard = ({ event, onEventClick, familyMembers }) => {
             className="group py-1.5 px-2 cursor-pointer hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-0"
             onClick={(e) => { e.stopPropagation(); onEventClick(event); }}
         >
-            <div className="flex items-center gap-2">
+            <div className="flex items-start gap-2">
                 {/* Small colored dot for assignee */}
                 <div 
-                    className="w-2 h-2 rounded-full flex-shrink-0" 
+                    className="w-2 h-2 rounded-full flex-shrink-0 mt-1" 
                     style={{ backgroundColor: color }}
                 />
                 
-                {/* Time and title */}
+                {/* Title and optional time */}
                 <div className="flex-1 min-w-0">
-                    <div className="flex items-baseline gap-2">
-                        <span className="text-xs text-gray-500 font-medium flex-shrink-0">
+                    {/* Title - always visible */}
+                    <div className="text-sm text-gray-900 leading-snug">
+                        {shortTitle}
+                    </div>
+                    
+                    {/* Time - hidden on mobile, subtle on desktop */}
+                    <div className="hidden lg:flex items-center gap-2 mt-0.5">
+                        <span className="text-xs text-gray-400">
                             {format(eventStart, 'HH:mm')}
                         </span>
-                        <span className="text-sm text-gray-900 truncate">
-                            {shortTitle}
-                        </span>
+                        {isMultiDay && (
+                            <span className="text-xs text-gray-400">
+                                → {format(eventEnd, 'dd/MM HH:mm')}
+                            </span>
+                        )}
                     </div>
-                    {isMultiDay && (
-                        <div className="text-xs text-gray-400">
-                            {t('until') || 'until'} {format(eventEnd, 'dd/MM HH:mm')}
-                        </div>
-                    )}
                 </div>
             </div>
         </div>
     );
 };
 
-export default function PaperWeeklyCalendar({ events, familyMembers, onEventClick, onTimeSlotClick, initialDate }) {
+export default function PaperWeeklyCalendar({ events, familyMembers, onEventClick, onTimeSlotClick, initialDate, onNavigate }) {
     const [currentWeek, setCurrentWeek] = useState(startOfWeek(initialDate || new Date(), { weekStartsOn: 1 }));
-    const [isPickerOpen, setIsPickerOpen] = useState(false);
     const { t, currentLanguage } = useLanguage();
     const locale = useMemo(() => locales[currentLanguage] || undefined, [currentLanguage]);
 
@@ -73,18 +75,12 @@ export default function PaperWeeklyCalendar({ events, familyMembers, onEventClic
         setCurrentWeek(startOfWeek(initialDate || new Date(), { weekStartsOn: 1 }));
     }, [initialDate]);
 
-    const navigateWeek = (direction) => {
-        setCurrentWeek(prev => direction === 'next' ? addWeeks(prev, 1) : subWeeks(prev, 1));
-    };
-
-    const goToToday = () => {
-        setCurrentWeek(startOfWeek(new Date(), { weekStartsOn: 1 }));
-    };
-
-    const handleDateSelect = (date) => {
-        setCurrentWeek(startOfWeek(date, { weekStartsOn: 1 }));
-        setIsPickerOpen(false);
-    };
+    // Notify parent when week changes
+    useEffect(() => {
+        if (onNavigate) {
+            onNavigate(currentWeek);
+        }
+    }, [currentWeek, onNavigate]);
 
     const weekDays = useMemo(() => Array.from({ length: 7 }).map((_, i) => addDays(currentWeek, i)), [currentWeek]);
 
@@ -114,40 +110,7 @@ export default function PaperWeeklyCalendar({ events, familyMembers, onEventClic
     }, [events, weekDays]);
 
     return (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 flex flex-col h-full">
-            {/* Header - Clean and minimal */}
-            <div className="px-6 py-4 border-b border-gray-200 flex-shrink-0">
-                <div className="flex items-center justify-between">
-                    <Popover open={isPickerOpen} onOpenChange={setIsPickerOpen}>
-                        <PopoverTrigger asChild>
-                            <Button variant="ghost" className="text-xl font-light text-gray-900 hover:text-gray-700 p-2 -ml-2">
-                                {format(currentWeek, 'MMMM yyyy', { locale })}
-                            </Button>
-                        </PopoverTrigger>
-                        <PopoverContent align="start" className="w-auto p-0">
-                            <CalendarPicker
-                                mode="single"
-                                selected={currentWeek}
-                                onSelect={handleDateSelect}
-                                locale={locale}
-                            />
-                        </PopoverContent>
-                    </Popover>
-
-                    <div className="flex items-center gap-2">
-                        <Button onClick={goToToday} variant="outline" size="sm" className="text-xs font-medium">
-                            {t('today') || 'Today'}
-                        </Button>
-                        <Button onClick={() => navigateWeek('prev')} variant="ghost" size="icon" className="h-8 w-8">
-                            <ChevronLeft className="w-4 h-4" />
-                        </Button>
-                        <Button onClick={() => navigateWeek('next')} variant="ghost" size="icon" className="h-8 w-8">
-                            <ChevronRight className="w-4 h-4" />
-                        </Button>
-                    </div>
-                </div>
-            </div>
-
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 flex flex-col h-full overflow-hidden">
             {/* Week grid - Paper-like design */}
             <div className="flex-1 overflow-auto">
                 <div className="grid grid-cols-7 h-full">
@@ -162,12 +125,12 @@ export default function PaperWeeklyCalendar({ events, familyMembers, onEventClic
                                 className={`border-r border-gray-200 last:border-r-0 flex flex-col ${isToday ? 'bg-blue-50/30' : ''}`}
                             >
                                 {/* Day header */}
-                                <div className={`px-3 py-3 border-b border-gray-200 ${isToday ? 'bg-blue-100/40' : 'bg-gray-50/50'}`}>
+                                <div className={`px-3 py-2 border-b border-gray-200 ${isToday ? 'bg-blue-100/40' : 'bg-gray-50/50'}`}>
                                     <div className="text-center">
                                         <div className="text-xs font-medium text-gray-500 uppercase tracking-wide">
                                             {format(day, 'EEE', { locale })}
                                         </div>
-                                        <div className={`text-2xl font-light mt-1 ${isToday ? 'text-blue-600 font-normal' : 'text-gray-900'}`}>
+                                        <div className={`text-lg font-light mt-0.5 ${isToday ? 'text-blue-600 font-normal' : 'text-gray-900'}`}>
                                             {format(day, 'd')}
                                         </div>
                                     </div>

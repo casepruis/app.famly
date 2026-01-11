@@ -52,14 +52,18 @@ const useEventWebSocket = (reload) => {
 import { ScheduleEvent, FamilyMember, User, Task } from "@/api/entities";
 import {
   addDays, addWeeks, addMonths, addYears, getHours,
-  parseISO, startOfDay, endOfDay
+  parseISO, startOfDay, endOfDay, startOfWeek, format
 } from "date-fns";
+import { nl, es, fr, de, it, pt } from 'date-fns/locale';
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useFamilyData } from "@/hooks/FamilyDataContext";
 import { createPageUrl } from "@/utils";
 import { useLanguage } from "@/components/common/LanguageProvider";
+import { useHeaderActions } from "@/pages/Layout";
 import { Button } from "@/components/ui/button";
-import { Check, Users, LayoutGrid, CalendarDays, Maximize, Minimize, Star } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar as CalendarPicker } from "@/components/ui/calendar";
+import { Check, Users, LayoutGrid, CalendarDays, Maximize, Minimize, Star, ChevronLeft, ChevronRight, Calendar } from "lucide-react";
 import Joyride from "../components/common/Joyride";
 import { useToast } from "@/components/ui/use-toast";
 
@@ -141,12 +145,15 @@ export default function Schedule() {
     }
   });
   const { user, family, members: familyMembers, events, isLoading, error } = useFamilyData();
+  const { setHeaderActions } = useHeaderActions();
   // Removed useEventWebSocket(reload) - FamilyDataContext handles WebSocket updates
   const [selectedMembers, setSelectedMembers] = useState([]);
   const [isEventDialogOpen, setIsEventDialogOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [selectedTimeSlot, setSelectedTimeSlot] = useState(null);
   const [currentViewDate, setCurrentViewDate] = useState(new Date());
+  const [currentWeek, setCurrentWeek] = useState(startOfWeek(new Date(), { weekStartsOn: 1 }));
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [runTour, setRunTour] = useState(false);
   const [reviewData, setReviewData] = useState(null);
   const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false);
@@ -158,7 +165,8 @@ export default function Schedule() {
   const familyId = user?.family_id;
   
   const navigate = useNavigate();
-  const { t } = useLanguage();
+  const { t, currentLanguage } = useLanguage();
+  const locale = useMemo(() => ({ nl, es, fr, de, it, pt, en: undefined })[currentLanguage] || undefined, [currentLanguage]);
   const { toast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -246,6 +254,64 @@ export default function Schedule() {
     return () => window.removeEventListener("actionTriggered", handleAction);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, user]);
+
+  // Inject header actions for paper calendar view
+  useEffect(() => {
+    if (calendarView === 'paper') {
+      const navigateWeek = (direction) => {
+        const newWeek = direction === 'next' ? addWeeks(currentWeek, 1) : addWeeks(currentWeek, -1);
+        setCurrentWeek(newWeek);
+        setCurrentViewDate(newWeek);
+      };
+
+      const goToToday = () => {
+        const today = new Date();
+        setCurrentWeek(startOfWeek(today, { weekStartsOn: 1 }));
+        setCurrentViewDate(today);
+      };
+
+      const handleDateSelect = (date) => {
+        const newWeek = startOfWeek(date, { weekStartsOn: 1 });
+        setCurrentWeek(newWeek);
+        setCurrentViewDate(newWeek);
+        setIsPickerOpen(false);
+      };
+
+      setHeaderActions(
+        <>
+          <Popover open={isPickerOpen} onOpenChange={setIsPickerOpen}>
+            <PopoverTrigger asChild>
+              <Button variant="ghost" size="sm" className="text-sm font-medium">
+                {format(currentWeek, 'MMMM yyyy', { locale })}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="start" className="w-auto p-0">
+              <CalendarPicker
+                mode="single"
+                selected={currentWeek}
+                onSelect={handleDateSelect}
+                locale={locale}
+              />
+            </PopoverContent>
+          </Popover>
+
+          <Button onClick={goToToday} variant="outline" size="sm">
+            {t('today') || 'Today'}
+          </Button>
+          <Button onClick={() => navigateWeek('prev')} variant="ghost" size="icon" className="h-8 w-8">
+            <ChevronLeft className="w-4 h-4" />
+          </Button>
+          <Button onClick={() => navigateWeek('next')} variant="ghost" size="icon" className="h-8 w-8">
+            <ChevronRight className="w-4 h-4" />
+          </Button>
+        </>
+      );
+    } else {
+      setHeaderActions(null);
+    }
+
+    return () => setHeaderActions(null);
+  }, [calendarView, currentWeek, isPickerOpen, locale, t, setHeaderActions]);
 
 
 
@@ -686,8 +752,9 @@ export default function Schedule() {
           familyMembers={familyMembers}
           onEventClick={handleEventClick}
           onTimeSlotClick={handleTimeSlotClick}
-          initialDate={currentViewDate}
-          key={currentViewDate.getTime()}
+          initialDate={currentWeek}
+          onNavigate={setCurrentWeek}
+          key={currentWeek.getTime()}
         />
       ) : calendarView === "weekly" ? (
         <WeeklyCalendar
@@ -863,9 +930,11 @@ export default function Schedule() {
           </div>
         </div>
 
-        <div id="schedule-sidebar" className="w-full lg:w-72 flex-shrink-0">
-          <ScheduleSidebar todayEvents={todayEvents} />
-        </div>
+        {calendarView !== 'paper' && (
+          <div id="schedule-sidebar" className="w-full lg:w-72 flex-shrink-0">
+            <ScheduleSidebar todayEvents={todayEvents} />
+          </div>
+        )}
       </div>
 
       <EventDialog
