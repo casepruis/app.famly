@@ -165,6 +165,12 @@ function LayoutContent({ currentPageName }) {
     setCustomHeaderInfoState(info);
   }, []);
 
+  // Memoize context value to prevent infinite re-renders
+  const headerActionsContextValue = useMemo(() => ({
+    setHeaderActions: setCustomHeaderActions,
+    setHeaderInfo: setCustomHeaderInfo
+  }), [setCustomHeaderActions, setCustomHeaderInfo]);
+
   // WS infra
   const wsRef = useRef(null);
   const pingRef = useRef(null);
@@ -869,10 +875,7 @@ function LayoutContent({ currentPageName }) {
           )}
 
           <div className="flex-1 overflow-y-auto">
-            <HeaderActionsContext.Provider value={{
-              setHeaderActions: setCustomHeaderActions,
-              setHeaderInfo: setCustomHeaderInfo
-            }}>
+            <HeaderActionsContext.Provider value={headerActionsContextValue}>
               <Outlet />
             </HeaderActionsContext.Provider>
           </div>
