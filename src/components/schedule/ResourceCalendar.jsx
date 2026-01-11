@@ -217,11 +217,11 @@ export default function ResourceCalendar({ events, familyMembers, onEventClick, 
   };
 
   return (
-    <Card className="shadow-sm border border-gray-200/60 bg-white flex flex-col">
-      <CardContent className="p-0 flex-1 overflow-hidden">
-        <div className="h-full flex flex-col overflow-x-auto">
+    <Card className="shadow-sm border border-gray-200/60 bg-white flex flex-col h-full">
+      <CardContent className="p-0 flex-1 overflow-hidden flex flex-col">
+        <div className="flex-1 flex flex-col min-h-0">
           {/* Header row - Fixed widths using CSS Grid */}
-          <div className="grid grid-cols-[64px_1fr_1fr_1fr_1fr_1fr_1fr_1fr] border-b border-gray-200/60 bg-gray-50/30 flex-shrink-0">
+          <div className="grid grid-cols-[80px_repeat(7,minmax(100px,1fr))] border-b border-gray-200/60 bg-gray-50/30 flex-shrink-0 min-w-min">
             <div className="border-r border-gray-200/60"></div>
             {weekDays.map(day => {
               const isTodayResult = isToday(day);
@@ -235,7 +235,7 @@ export default function ResourceCalendar({ events, familyMembers, onEventClick, 
           </div>
 
           {/* Member rows - Matching grid structure */}
-          <div className="flex-1 overflow-y-auto">
+          <div className="flex-1 overflow-y-auto overflow-x-auto min-w-min">
             {rows.map(member => {
               const rowHeight = getRowHeight(member.id, eventsByDayAndMember.multiDayEventsByMember);
               const multiDayEventsForMember = Object.values(eventsByDayAndMember.multiDayEventsByMember)
@@ -274,7 +274,7 @@ export default function ResourceCalendar({ events, familyMembers, onEventClick, 
                   
                   {/* Regular grid for single-day events */}
                   <div 
-                    className="grid grid-cols-[64px_1fr_1fr_1fr_1fr_1fr_1fr_1fr] border-b border-gray-100 h-full min-h-[120px]" 
+                    className="grid grid-cols-[80px_repeat(7,minmax(100px,1fr))] border-b border-gray-100 h-full min-h-[120px] min-w-min" 
                     style={{ paddingTop: `${multiDayEventsForMember.length * 28 + (multiDayEventsForMember.length > 0 ? 16 : 0)}px` }}
                   >
                     {/* Member name cell */}
