@@ -660,14 +660,12 @@ function LayoutContent({ children, currentPageName }) {
                         console.log('🔍 [Layout] Navigation link clicked:', item.title, item.url);
                         console.log('🔍 [Layout] Current location:', location.pathname);
                         
-                        // Force navigation if we're on Schedule page
+                        // Force navigation if we're on Schedule page - use window.location as nuclear option
                         if (location.pathname === '/schedule' && item.url !== '/schedule') {
                           e.preventDefault();
-                          console.log('🔍 [Layout] Forcing navigation with setTimeout');
-                          setTimeout(() => {
-                            navigate(item.url);
-                            console.log('🔍 [Layout] Navigate called');
-                          }, 0);
+                          console.log('🔍 [Layout] Forcing FULL PAGE RELOAD to:', item.url);
+                          window.location.href = item.url;
+                          return;
                         }
                         
                         // Auto-close sidebar on mobile after navigation
