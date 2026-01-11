@@ -286,80 +286,36 @@ export default function Schedule() {
       setIsPickerOpen(false);
     };
 
-    // Show navigation controls for paper view, just settings for others
-    if (calendarView === 'paper') {
+    // Show navigation controls for both views
+    setHeaderActions(
+      <>
+        <Popover open={isPickerOpen} onOpenChange={setIsPickerOpen}>
+          <PopoverTrigger asChild>
+            <Button variant="ghost" size="sm" className="text-sm font-medium">
+              {format(currentWeek, 'MMMM yyyy', { locale })}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="start" className="w-auto p-0">
+            <CalendarPicker
+              mode="single"
+              selected={currentWeek}
+              onSelect={handleDateSelect}
+              locale={locale}
+            />
+          </PopoverContent>
+        </Popover>
 
-      setHeaderActions(
-        <>
-          <Popover open={isPickerOpen} onOpenChange={setIsPickerOpen}>
-            <PopoverTrigger asChild>
-              <Button variant="ghost" size="sm" className="text-sm font-medium">
-                {format(currentWeek, 'MMMM yyyy', { locale })}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent align="start" className="w-auto p-0">
-              <CalendarPicker
-                mode="single"
-                selected={currentWeek}
-                onSelect={handleDateSelect}
-                locale={locale}
-              />
-            </PopoverContent>
-          </Popover>
-
-          <Button onClick={goToToday} variant="outline" size="sm">
-            {t('today') || 'Today'}
-          </Button>
-          <Button onClick={() => navigateWeek('prev')} variant="ghost" size="icon" className="h-8 w-8">
-            <ChevronLeft className="w-4 h-4" />
-          </Button>
-          <Button onClick={() => navigateWeek('next')} variant="ghost" size="icon" className="h-8 w-8">
-            <ChevronRight className="w-4 h-4" />
-          </Button>
-          
-          {/* Settings Menu */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="icon" className="h-8 w-8">
-                <Settings className="w-4 h-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuLabel>{t('calendarSettings') || 'Calendar Settings'}</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              
-              <DropdownMenuRadioGroup value={calendarView} onValueChange={handleViewChange}>
-                <DropdownMenuRadioItem value="paper">
-                  {t('weekly') || 'Weekly'}
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="resource">
-                  {t('byMember') || 'By Member'}
-                </DropdownMenuRadioItem>
-              </DropdownMenuRadioGroup>
-              
-              <DropdownMenuSeparator />
-              
-              <DropdownMenuItem onClick={() => setIsMembersSidebarOpen(!isMembersSidebarOpen)}>
-                <Users className="w-4 h-4 mr-2" />
-                {isMembersSidebarOpen ? t('hideMembersFilter') || 'Hide Filters' : t('showMembersFilter') || 'Show Filters'}
-              </DropdownMenuItem>
-              
-              <DropdownMenuItem onClick={handleDashboardFavoriteToggle}>
-                <Star className={`w-4 h-4 mr-2 ${dashboardFavorite === calendarView ? 'fill-current text-yellow-500' : ''}`} />
-                {dashboardFavorite === calendarView ? t('removeFavorite') || 'Remove Favorite' : t('setAsFavorite') || 'Set as Favorite'}
-              </DropdownMenuItem>
-              
-              <DropdownMenuItem onClick={toggleFullscreen}>
-                <Maximize className="w-4 h-4 mr-2" />
-                {t('fullscreen') || 'Fullscreen'}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </>
-      );
-    } else {
-      // For other views, just show settings menu
-      setHeaderActions(
+        <Button onClick={goToToday} variant="outline" size="sm">
+          {t('today') || 'Today'}
+        </Button>
+        <Button onClick={() => navigateWeek('prev')} variant="ghost" size="icon" className="h-8 w-8">
+          <ChevronLeft className="w-4 h-4" />
+        </Button>
+        <Button onClick={() => navigateWeek('next')} variant="ghost" size="icon" className="h-8 w-8">
+          <ChevronRight className="w-4 h-4" />
+        </Button>
+        
+        {/* Settings Menu */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="icon" className="h-8 w-8">
@@ -397,8 +353,8 @@ export default function Schedule() {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-      );
-    }
+      </>
+    );
 
     return () => setHeaderActions(null);
   }, [calendarView, currentWeek, isPickerOpen, locale, t, setHeaderActions, isMembersSidebarOpen, dashboardFavorite]);

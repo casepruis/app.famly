@@ -35,7 +35,7 @@ const EventCard = ({ event, onEventClick, familyMembers }) => {
         
         return (
             <div
-                className="pt-3 pb-1 px-2 mb-1 cursor-pointer hover:bg-gray-50 transition-colors border-b border-gray-100"
+                className="pt-4 pb-1 px-2 mb-1 cursor-pointer hover:bg-gray-50 transition-colors"
                 onClick={(e) => { e.stopPropagation(); onEventClick(event.originalEvent); }}
             >
                 <div className="text-sm text-gray-900 leading-snug">
@@ -218,35 +218,6 @@ export default function ResourceCalendar({ events, familyMembers, onEventClick, 
 
   return (
     <Card className="shadow-sm border border-gray-200/60 bg-white flex flex-col">
-      <CardHeader className="py-3 px-4 flex-shrink-0">
-        <div className="flex items-center justify-between">
-          <Popover open={isPickerOpen} onOpenChange={setIsPickerOpen}>
-            <PopoverTrigger asChild>
-              <Button variant="ghost" className="text-lg font-semibold text-gray-700 p-1">
-                {format(currentWeek, 'MMMM yyyy', { locale })}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0">
-              <CalendarPicker
-                mode="single"
-                selected={currentWeek}
-                onSelect={handleDateSelect}
-                initialFocus
-              />
-            </PopoverContent>
-          </Popover>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={goToToday}>{t('today')}</Button>
-            <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => navigateWeek('prev')}>
-              <ChevronLeft className="w-4 h-4" />
-            </Button>
-            <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => navigateWeek('next')}>
-              <ChevronRight className="w-4 h-4" />
-            </Button>
-          </div>
-        </div>
-      </CardHeader>
-      
       <CardContent className="p-0 flex-1 overflow-hidden">
         <div className="h-full flex flex-col overflow-x-auto">
           {/* Header row - Fixed widths using CSS Grid */}
@@ -303,15 +274,16 @@ export default function ResourceCalendar({ events, familyMembers, onEventClick, 
                   
                   {/* Regular grid for single-day events */}
                   <div 
-                    className="grid grid-cols-[64px_1fr_1fr_1fr_1fr_1fr_1fr_1fr] border-b border-gray-100 h-full" 
+                    className="grid grid-cols-[64px_1fr_1fr_1fr_1fr_1fr_1fr_1fr] border-b border-gray-100 h-full min-h-[120px]" 
                     style={{ paddingTop: `${multiDayEventsForMember.length * 28 + (multiDayEventsForMember.length > 0 ? 16 : 0)}px` }}
                   >
-                    <div className="border-r border-gray-200/60 bg-gray-50/30 p-0 flex items-end overflow-hidden">
+                    {/* Member name cell */}
+                    <div className="border-r border-gray-200/60 bg-gray-50/30 p-0 flex items-end relative">
                       <div 
-                        className="w-full py-1 px-2 border-b-2" 
+                        className="absolute bottom-0 left-0 right-0 w-full py-1 px-2 border-b-2" 
                         style={{ borderBottomColor: `${member.color}20` }}
                       >
-                        <span className="text-xs text-gray-700 truncate">{member.name}</span>
+                        <span className="text-xs text-gray-700 truncate block">{member.name}</span>
                       </div>
                     </div>
                     {weekDays.map(day => {
@@ -322,28 +294,24 @@ export default function ResourceCalendar({ events, familyMembers, onEventClick, 
                       return (
                         <div 
                           key={dayKey} 
-                          className={`border-r border-gray-200/60 p-1 hover:bg-gray-50/50 cursor-pointer transition-colors overflow-hidden ${isTodayResult ? 'bg-blue-50/30' : ''}`}
+                          className={`border-r border-gray-200/60 p-0 hover:bg-gray-50/50 cursor-pointer transition-colors ${isTodayResult ? 'bg-blue-50/30' : ''}`}
                           onClick={() => onTimeSlotClick(day, 9, member.id === 'family-unassigned' ? null : member.id)}
                         >
-                            {/* Implementation of the outline starts here */}
-                            <div className="flex-1 overflow-y-auto">
-                                <div className="space-y-1 p-1">
-                                    {cellEvents.map((event, index) => (
-                                        <EventCard 
-                                            key={`${event.originalEvent.id}-${member.id}-${index}`}
-                                            event={event} 
-                                            onEventClick={onEventClick} 
-                                            familyMembers={familyMembers} // Added familyMembers prop
-                                        />
-                                    ))}
-                                    {cellEvents.length === 0 && (
-                                       <div className="h-full flex items-center justify-center opacity-0 hover:opacity-30 transition-opacity">
-                                          <Plus className="w-3 h-3 text-gray-400" />
-                                      </div>
-                                    )}
-                                </div>
-                            </div>
-                            {/* Implementation of the outline ends here */}
+                          <div className="p-1">
+                            {cellEvents.map((event, index) => (
+                              <EventCard 
+                                key={`${event.originalEvent.id}-${member.id}-${index}`}
+                                event={event} 
+                                onEventClick={onEventClick} 
+                                familyMembers={familyMembers}
+                              />
+                            ))}
+                            {cellEvents.length === 0 && (
+                              <div className="h-full flex items-center justify-center opacity-0 hover:opacity-30 transition-opacity">
+                                <Plus className="w-3 h-3 text-gray-400" />
+                              </div>
+                            )}
+                          </div>
                         </div>
                       );
                     })}
