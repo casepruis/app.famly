@@ -131,7 +131,7 @@ export default function PaperWeeklyCalendar({ events, familyMembers, onEventClic
         <div className="bg-white rounded-lg shadow-sm border border-gray-200/60 flex flex-col h-full overflow-hidden">
             {/* Week grid - Paper-like design */}
             <div className="flex-1 overflow-auto">
-                <div className="grid grid-cols-7 h-full">
+                <div className="grid grid-cols-7 min-h-full">
                     {weekDays.map((day, index) => {
                         const dayKey = format(day, 'yyyy-MM-dd');
                         const dayEvents = eventsByDay[dayKey] || [];
