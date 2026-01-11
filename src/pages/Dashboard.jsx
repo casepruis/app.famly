@@ -100,16 +100,20 @@ export default function Dashboard() {
   // Load user's favorite dashboard view
   useEffect(() => {
     console.log('🔍 [Dashboard] User data:', user);
+    console.log('🔍 [Dashboard] User keys:', user ? Object.keys(user) : 'no user');
     console.log('🔍 [Dashboard] Favorite view from user:', user?.dashboard_favorite_view);
+    console.log('🔍 [Dashboard] Current favoriteView state:', favoriteView);
     if (user?.dashboard_favorite_view) {
       // Map database values to UI values: "weekly" DB -> "paper" UI, "resource" stays "resource"
       const uiView = user.dashboard_favorite_view === 'weekly' ? 'paper' : user.dashboard_favorite_view;
       setFavoriteView(uiView);
       console.log('🔍 [Dashboard] Set favoriteView to:', uiView, '(from DB value:', user.dashboard_favorite_view, ')');
     } else {
-      console.log('🔍 [Dashboard] No favorite view set, showing default WeeklySchedulePreview');
+      console.log('🔍 [Dashboard] No favorite view in user data - using default WeeklySchedulePreview');
+      // Optionally default to 'paper' instead of null
+      // setFavoriteView('paper');
     }
-  }, [user]);
+  }, [user, favoriteView]);
 
   // Add retry logic with exponential backoff
   const withRetry = async (fn, maxRetries = 3, baseDelay = 1000) => {
