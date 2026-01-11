@@ -903,7 +903,7 @@ export default function Schedule() {
   }
 
   return (
-    <div className="p-4 sm:p-6 h-full flex flex-col relative" onClick={() => console.log("📌 Schedule received click")}>
+    <div className="p-4 sm:p-6 flex-1 flex flex-col relative min-h-0" onClick={() => console.log("📌 Schedule received click")}>
       <Joyride steps={scheduleTourSteps} run={runTour} onComplete={handleTourComplete} />
 
       {/* AI Processing Overlay */}
