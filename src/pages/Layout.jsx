@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useRef, createContext, useContext } from "react";
 import {
   SidebarProvider,
   Sidebar,
@@ -53,6 +53,14 @@ import { useToast } from "@/components/ui/use-toast";
 import PlanningInsightNotification from "@/components/ai/PlanningInsightNotification";
 
 import logo from '@/assets/famly_kama_icon.svg';
+
+// Context for pages to inject custom header actions
+const HeaderActionsContext = createContext({
+  setHeaderActions: () => {},
+  setHeaderInfo: () => {}
+});
+
+export const useHeaderActions = () => useContext(HeaderActionsContext);
 
 function LanguageSelector() {
   const { currentLanguage, updateUserLanguage } = useLanguage();
@@ -143,6 +151,10 @@ function LayoutContent({ children, currentPageName }) {
   const [notificationCounts, setNotificationCounts] = useState({});
   const [familyMembers, setFamilyMembers] = useState([]);
   const lastMessageIdsRef = useRef({});
+  
+  // Custom header actions from child pages
+  const [customHeaderActions, setCustomHeaderActions] = useState(null);
+  const [customHeaderInfo, setCustomHeaderInfo] = useState(null);
 
   // WS infra
   const wsRef = useRef(null);
@@ -553,7 +565,7 @@ function LayoutContent({ children, currentPageName }) {
   };
 
   const showHeaderActions = useMemo(() => {
-    return ['Dashboard', 'Schedule', 'Tasks', 'FamilyMembers', 'Admin', 'PlatformAdmin', 'Connectors', 'Events','Chat', 'Insights'].includes(currentPageName);
+    return ['Dashboard', 'Schedule', 'Tasks', 'Familymembers', 'Wishlist', 'Admin', 'PlatformAdmin', 'Connectors', 'Events','Chat', 'Insights', 'Member', 'Emailinbox', 'Aiassistant'].includes(currentPageName);
   }, [currentPageName]);
 
   const showAddAction = useMemo(() => {
@@ -624,7 +636,12 @@ function LayoutContent({ children, currentPageName }) {
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild className={`transition-all duration-200 rounded-lg p-2 mb-1 bg-gradient-to-r from-blue-500 to-green-500 text-white hover:opacity-90 shadow`}>
-                      <Link to={createPageUrl('AIAssistant')} className="flex items-center gap-3" id="sidebar-ai-assistant">
+                      <Link to={createPageUrl('AIAssistant')} className="flex items-center gap-3" id="sidebar-ai-assistant" onClick={() => {
+                        // Auto-close sidebar on mobile after navigation
+                        if (window.innerWidth < 1024 && state.openMobile) {
+                          toggleSidebar();
+                        }
+                      }}>
                         <Bot className="w-4 h-4" />
                         <span className="text-sm font-semibold">{t('aiAssistant') || 'AI assistant'}</span>
                       </Link>
@@ -636,7 +653,12 @@ function LayoutContent({ children, currentPageName }) {
                 {staticNavItems.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton asChild className={`transition-all duration-200 rounded-lg p-2 mb-1 ${location.pathname.startsWith(item.url) && !location.pathname.startsWith(createPageUrl('Chat')) ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`}>
-                      <Link to={item.url} className="flex items-center gap-3" id={item.id}>
+                      <Link to={item.url} className="flex items-center gap-3" id={item.id} onClick={() => {
+                        // Auto-close sidebar on mobile after navigation
+                        if (window.innerWidth < 1024 && state.openMobile) {
+                          toggleSidebar();
+                        }
+                      }}>
                         <item.icon className="w-4 h-4" />
                         <span className="text-sm">{item.title}</span>
                       </Link>
@@ -667,7 +689,12 @@ function LayoutContent({ children, currentPageName }) {
                         {conversations.map((convo) => (
                           <SidebarMenuItem key={convo.id}>
                             <SidebarMenuButton asChild className={`w-full transition-all duration-200 rounded-lg p-2 mb-1 justify-between ${activeConversationId === convo.id ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`}>
-                              <Link to={createPageUrl('Chat') + `?id=${convo.id}`} className="flex items-center gap-3 w-full">
+                              <Link to={createPageUrl('Chat') + `?id=${convo.id}`} className="flex items-center gap-3 w-full" onClick={() => {
+                                // Auto-close sidebar on mobile after navigation
+                                if (window.innerWidth < 1024 && state.openMobile) {
+                                  toggleSidebar();
+                                }
+                              }}>
                                 <span className="w-2 h-2 rounded-full bg-gray-400" />
                                 <span className="text-sm truncate flex-1">{convo.name}</span>
                                 {notificationCounts[convo.id] > 0 && (
@@ -700,7 +727,12 @@ function LayoutContent({ children, currentPageName }) {
                         {familyMembers.filter(m => m.role !== 'ai_assistant').map((member) => (
                           <SidebarMenuItem key={member.id}>
                             <SidebarMenuButton asChild className={`w-full transition-all duration-200 rounded-lg p-2 mb-1 ${location.search.includes(`memberid=${member.id}`) ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`}>
-                              <Link to={createPageUrl('Wishlist') + `?memberid=${member.id}`} className="flex items-center gap-3 w-full">
+                              <Link to={createPageUrl('Wishlist') + `?memberid=${member.id}`} className="flex items-center gap-3 w-full" onClick={() => {
+                                // Auto-close sidebar on mobile after navigation
+                                if (window.innerWidth < 1024 && state.openMobile) {
+                                  toggleSidebar();
+                                }
+                              }}>
                                 <div className="w-2 h-2 rounded-full" style={{ backgroundColor: member.color || '#9ca3af' }} />
                                 <span className="text-sm truncate flex-1">{member.name}</span>
                               </Link>
@@ -716,7 +748,12 @@ function LayoutContent({ children, currentPageName }) {
                 
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild className={`transition-all duration-200 rounded-lg p-2 mb-1 ${location.pathname === createPageUrl('FamilyMembers') ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`}>
-                    <Link to={createPageUrl('FamilyMembers')} className="flex items-center gap-3" id="sidebar-members">
+                    <Link to={createPageUrl('FamilyMembers')} className="flex items-center gap-3" id="sidebar-members" onClick={() => {
+                      // Auto-close sidebar on mobile after navigation
+                      if (window.innerWidth < 1024 && state.openMobile) {
+                        toggleSidebar();
+                      }
+                    }}>
                       <Users className="w-4 h-4" />
                       <span className="text-sm">{t('manageMembers') || 'Manage members'}</span>
                     </Link>
@@ -725,7 +762,12 @@ function LayoutContent({ children, currentPageName }) {
 
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild className={`transition-all duration-200 rounded-lg p-2 mb-1 ${location.pathname === createPageUrl('Connectors') ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`}>
-                    <Link to={createPageUrl('Connectors')} className="flex items-center gap-3" id="sidebar-connectors">
+                    <Link to={createPageUrl('Connectors')} className="flex items-center gap-3" id="sidebar-connectors" onClick={() => {
+                      // Auto-close sidebar on mobile after navigation
+                      if (window.innerWidth < 1024 && state.openMobile) {
+                        toggleSidebar();
+                      }
+                    }}>
                       <Zap className="w-4 h-4" />
                       <span className="text-sm">{t('connectors') || 'Connectors'}</span>
                     </Link>
@@ -760,24 +802,38 @@ function LayoutContent({ children, currentPageName }) {
         <main className="flex-1 flex flex-col h-screen">
           {currentUser && showHeaderActions && (
             <header className="flex-shrink-0 flex items-center justify-between p-4 bg-white border-b" style={{borderColor: 'var(--famly-accent)'}}>
-              <div className="flex items-center gap-4">
-                <SidebarTrigger className="lg:hidden" />
+              <div className="flex items-center gap-4 flex-1 min-w-0">
+                <SidebarTrigger className="lg:hidden flex-shrink-0" />
                 <Button
                   variant="ghost"
                   size="icon"
                   onClick={() => setIsSidebarVisible(prev => !prev)}
-                  className="text-gray-500 hover:text-gray-700"
+                  className="text-gray-500 hover:text-gray-700 flex-shrink-0"
                   title={isSidebarVisible ? 'Hide sidebar' : 'Show sidebar'}
                 >
                   {isSidebarVisible ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
                 </Button>
 
-                <h1 className="text-xl font-bold text-gray-900 capitalize">
+                <h1 className="text-xl font-bold text-gray-900 capitalize flex-shrink-0">
                   {t(currentPageName?.charAt(0).toLowerCase() + currentPageName?.slice(1)) || currentPageName}
                 </h1>
+                
+                {/* Custom header info from child pages */}
+                {customHeaderInfo && (
+                  <div className="flex items-center gap-2 flex-wrap flex-shrink-0">
+                    {customHeaderInfo}
+                  </div>
+                )}
               </div>
               
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-shrink-0">
+                {/* Custom header actions from child pages */}
+                {customHeaderActions && (
+                  <div className="flex items-center gap-2 mr-2">
+                    {customHeaderActions}
+                  </div>
+                )}
+                
                 {/* Planning Agent Insights */}
                 <PlanningInsightNotification />
                 
@@ -808,7 +864,12 @@ function LayoutContent({ children, currentPageName }) {
           )}
 
           <div className="flex-1 overflow-y-auto">
-            {children}
+            <HeaderActionsContext.Provider value={{
+              setHeaderActions: setCustomHeaderActions,
+              setHeaderInfo: setCustomHeaderInfo
+            }}>
+              {children}
+            </HeaderActionsContext.Provider>
           </div>
         </main>
 

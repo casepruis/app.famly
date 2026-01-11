@@ -29,6 +29,12 @@ const translations = {
     refreshPage: 'Refresh Page',
     goToHome: 'Go to Home',
     from: 'From',
+    connected: 'Connected',
+    notConnected: 'Not connected',
+    scanning: 'Scanning',
+    autoScanActive: 'Auto-scan active',
+    showPending: 'Show Pending',
+    showDismissed: 'Show Dismissed',
     
     // Dashboard widgets
     dashboardWidgets: {
@@ -492,6 +498,12 @@ const translations = {
     refreshPage: 'Pagina vernieuwen',
     goToHome: 'Ga naar Start',
     from: 'Van',
+    connected: 'Verbonden',
+    notConnected: 'Niet verbonden',
+    scanning: 'Scannen',
+    autoScanActive: 'Auto-scan actief',
+    showPending: 'Te verwerken tonen',
+    showDismissed: 'Afgewezen tonen',
     
     // Dashboard widgets
     dashboardWidgets: {

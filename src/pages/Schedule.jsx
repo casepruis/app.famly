@@ -64,6 +64,7 @@ import Joyride from "../components/common/Joyride";
 import { useToast } from "@/components/ui/use-toast";
 
 import WeeklyCalendar from "../components/schedule/WeeklyCalendar";
+import PaperWeeklyCalendar from "../components/schedule/PaperWeeklyCalendar";
 import ResourceCalendar from "../components/schedule/ResourceCalendar";
 import ScheduleSidebar from "../components/schedule/ScheduleSidebar";
 import EventDialog from "../components/schedule/EventDialog";
@@ -679,7 +680,16 @@ export default function Schedule() {
 
   const CalendarViews = () => (
     <>
-      {calendarView === "weekly" ? (
+      {calendarView === "paper" ? (
+        <PaperWeeklyCalendar
+          events={filteredEvents}
+          familyMembers={familyMembers}
+          onEventClick={handleEventClick}
+          onTimeSlotClick={handleTimeSlotClick}
+          initialDate={currentViewDate}
+          key={currentViewDate.getTime()}
+        />
+      ) : calendarView === "weekly" ? (
         <WeeklyCalendar
           events={filteredEvents}
           familyMembers={familyMembers}
@@ -726,6 +736,14 @@ export default function Schedule() {
           <h1 className="text-xl font-bold">{t("schedule")}</h1>
           <div className="flex items-center gap-4">
             <div className="inline-flex items-center rounded-lg bg-gray-100 p-1">
+              <Button 
+                variant={calendarView === "paper" ? "default" : "ghost"} 
+                size="sm" 
+                onClick={() => handleViewChange("paper")}
+              >
+                <CalendarDays className="h-4 w-4 mr-1" />
+                {t("paper") || "Paper"}
+              </Button>
               <Button 
                 variant={calendarView === "weekly" ? "default" : "ghost"} 
                 size="sm" 
@@ -807,6 +825,15 @@ export default function Schedule() {
                 <Star className={`h-4 w-4 ${dashboardFavorite === calendarView ? "fill-current" : ""}`} />
               </Button>
               <div className="inline-flex items-center rounded-lg bg-gray-100 p-1">
+                <Button
+                  variant={calendarView === "paper" ? "default" : "ghost"}
+                  size="sm"
+                  onClick={() => handleViewChange("paper")}
+                  className="px-2 py-1 text-xs h-7"
+                >
+                  <CalendarDays className="h-3 w-3 mr-1" />
+                  {t("paper") || "Paper"}
+                </Button>
                 <Button
                   variant={calendarView === "weekly" ? "default" : "ghost"}
                   size="sm"
