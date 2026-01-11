@@ -27,12 +27,29 @@ const PaperEventCard = ({ event, onEventClick, familyMembers }) => {
     
     const isMultiDay = format(eventStart, 'yyyy-MM-dd') !== format(eventEnd, 'yyyy-MM-dd');
     
-    // Extract short title (first 1-2 words)
-    const shortTitle = (event.short_title || event.title || '').split(' ').slice(0, 2).join(' ');
+    // Smart title shortening - prefer meaningful words over prepositions
+    const getShortTitle = (title) => {
+        if (!title) return '';
+        const words = title.split(' ');
+        
+        // If title has "to" or "van", show what comes after
+        const prepositions = ['to', 'van', 'naar', 'for', 'met', 'with'];
+        for (let i = 0; i < words.length - 1; i++) {
+            if (prepositions.includes(words[i].toLowerCase())) {
+                // Return everything after the preposition (max 2 words)
+                return words.slice(i + 1, i + 3).join(' ');
+            }
+        }
+        
+        // Otherwise just take first 2 words
+        return words.slice(0, 2).join(' ');
+    };
+    
+    const shortTitle = getShortTitle(event.short_title || event.title || '');
     
     return (
         <div
-            className="group py-1.5 px-2 cursor-pointer hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-0"
+            className="group py-2 px-2 cursor-pointer hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-0"
             onClick={(e) => { e.stopPropagation(); onEventClick(event); }}
         >
             <div className="flex items-start gap-2">
@@ -42,23 +59,10 @@ const PaperEventCard = ({ event, onEventClick, familyMembers }) => {
                     style={{ backgroundColor: color }}
                 />
                 
-                {/* Title and optional time */}
+                {/* Title only */}
                 <div className="flex-1 min-w-0">
-                    {/* Title - always visible */}
                     <div className="text-sm text-gray-900 leading-snug">
                         {shortTitle}
-                    </div>
-                    
-                    {/* Time - hidden on mobile, subtle on desktop */}
-                    <div className="hidden lg:flex items-center gap-2 mt-0.5">
-                        <span className="text-xs text-gray-400">
-                            {format(eventStart, 'HH:mm')}
-                        </span>
-                        {isMultiDay && (
-                            <span className="text-xs text-gray-400">
-                                → {format(eventEnd, 'dd/MM HH:mm')}
-                            </span>
-                        )}
                     </div>
                 </div>
             </div>
@@ -110,7 +114,7 @@ export default function PaperWeeklyCalendar({ events, familyMembers, onEventClic
     }, [events, weekDays]);
 
     return (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 flex flex-col h-full overflow-hidden">
+        <div className="bg-white rounded-lg shadow-sm border border-gray-100 flex flex-col h-full overflow-hidden">
             {/* Week grid - Paper-like design */}
             <div className="flex-1 overflow-auto">
                 <div className="grid grid-cols-7 h-full">
@@ -122,10 +126,10 @@ export default function PaperWeeklyCalendar({ events, familyMembers, onEventClic
                         return (
                             <div 
                                 key={dayKey} 
-                                className={`border-r border-gray-200 last:border-r-0 flex flex-col ${isToday ? 'bg-blue-50/30' : ''}`}
+                                className={`border-r border-gray-100 last:border-r-0 flex flex-col ${isToday ? 'bg-blue-50/20' : ''}`}
                             >
                                 {/* Day header */}
-                                <div className={`px-3 py-2 border-b border-gray-200 ${isToday ? 'bg-blue-100/40' : 'bg-gray-50/50'}`}>
+                                <div className={`px-3 py-2 border-b border-gray-100 ${isToday ? 'bg-blue-50/30' : 'bg-gray-50/30'}`}>
                                     <div className="text-center">
                                         <div className="text-xs font-medium text-gray-500 uppercase tracking-wide">
                                             {format(day, 'EEE', { locale })}

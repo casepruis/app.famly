@@ -63,7 +63,17 @@ import { useHeaderActions } from "@/pages/Layout";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar as CalendarPicker } from "@/components/ui/calendar";
-import { Check, Users, LayoutGrid, CalendarDays, Maximize, Minimize, Star, ChevronLeft, ChevronRight, Calendar } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+} from "@/components/ui/dropdown-menu";
+import { Check, Users, LayoutGrid, CalendarDays, Maximize, Minimize, Star, ChevronLeft, ChevronRight, Calendar, Settings } from "lucide-react";
 import Joyride from "../components/common/Joyride";
 import { useToast } from "@/components/ui/use-toast";
 
@@ -304,6 +314,51 @@ export default function Schedule() {
           <Button onClick={() => navigateWeek('next')} variant="ghost" size="icon" className="h-8 w-8">
             <ChevronRight className="w-4 h-4" />
           </Button>
+          
+          {/* Settings Menu */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="icon" className="h-8 w-8">
+                <Settings className="w-4 h-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuLabel>{t('calendarSettings') || 'Calendar Settings'}</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              
+              <DropdownMenuRadioGroup value={calendarView} onValueChange={handleViewChange}>
+                <DropdownMenuRadioItem value="paper">
+                  <CalendarDays className="w-4 h-4 mr-2" />
+                  {t('paper') || 'Paper'}
+                </DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="weekly">
+                  <CalendarDays className="w-4 h-4 mr-2" />
+                  {t('weekly') || 'Weekly'}
+                </DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="resource">
+                  <LayoutGrid className="w-4 h-4 mr-2" />
+                  {t('byMember') || 'By Member'}
+                </DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+              
+              <DropdownMenuSeparator />
+              
+              <DropdownMenuItem onClick={() => setIsMembersSidebarOpen(!isMembersSidebarOpen)}>
+                <Users className="w-4 h-4 mr-2" />
+                {isMembersSidebarOpen ? t('hideMembersFilter') || 'Hide Filters' : t('showMembersFilter') || 'Show Filters'}
+              </DropdownMenuItem>
+              
+              <DropdownMenuItem onClick={handleDashboardFavoriteToggle}>
+                <Star className={`w-4 h-4 mr-2 ${dashboardFavorite === calendarView ? 'fill-current text-yellow-500' : ''}`} />
+                {dashboardFavorite === calendarView ? t('removeFavorite') || 'Remove Favorite' : t('setAsFavorite') || 'Set as Favorite'}
+              </DropdownMenuItem>
+              
+              <DropdownMenuItem onClick={toggleFullscreen}>
+                <Maximize className="w-4 h-4 mr-2" />
+                {t('fullscreen') || 'Fullscreen'}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </>
       );
     } else {
