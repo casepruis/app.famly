@@ -265,27 +265,29 @@ export default function Schedule() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, user]);
 
-  // Inject header actions for paper calendar view
+  // Inject header actions for all calendar views
   useEffect(() => {
+    const navigateWeek = (direction) => {
+      const newWeek = direction === 'next' ? addWeeks(currentWeek, 1) : addWeeks(currentWeek, -1);
+      setCurrentWeek(newWeek);
+      setCurrentViewDate(newWeek);
+    };
+
+    const goToToday = () => {
+      const today = new Date();
+      setCurrentWeek(startOfWeek(today, { weekStartsOn: 1 }));
+      setCurrentViewDate(today);
+    };
+
+    const handleDateSelect = (date) => {
+      const newWeek = startOfWeek(date, { weekStartsOn: 1 });
+      setCurrentWeek(newWeek);
+      setCurrentViewDate(newWeek);
+      setIsPickerOpen(false);
+    };
+
+    // Show navigation controls for paper view, just settings for others
     if (calendarView === 'paper') {
-      const navigateWeek = (direction) => {
-        const newWeek = direction === 'next' ? addWeeks(currentWeek, 1) : addWeeks(currentWeek, -1);
-        setCurrentWeek(newWeek);
-        setCurrentViewDate(newWeek);
-      };
-
-      const goToToday = () => {
-        const today = new Date();
-        setCurrentWeek(startOfWeek(today, { weekStartsOn: 1 }));
-        setCurrentViewDate(today);
-      };
-
-      const handleDateSelect = (date) => {
-        const newWeek = startOfWeek(date, { weekStartsOn: 1 });
-        setCurrentWeek(newWeek);
-        setCurrentViewDate(newWeek);
-        setIsPickerOpen(false);
-      };
 
       setHeaderActions(
         <>
@@ -362,11 +364,53 @@ export default function Schedule() {
         </>
       );
     } else {
-      setHeaderActions(null);
+      // For other views, just show settings menu
+      setHeaderActions(
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="icon" className="h-8 w-8">
+              <Settings className="w-4 h-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuLabel>{t('calendarSettings') || 'Calendar Settings'}</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            
+            <DropdownMenuRadioGroup value={calendarView} onValueChange={handleViewChange}>
+              <DropdownMenuRadioItem value="paper">
+                {t('weekly') || 'Weekly'}
+              </DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="weekly">
+                {t('detailed') || 'Detailed'}
+              </DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="resource">
+                {t('byMember') || 'By Member'}
+              </DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+            
+            <DropdownMenuSeparator />
+            
+            <DropdownMenuItem onClick={() => setIsMembersSidebarOpen(!isMembersSidebarOpen)}>
+              <Users className="w-4 h-4 mr-2" />
+              {isMembersSidebarOpen ? t('hideMembersFilter') || 'Hide Filters' : t('showMembersFilter') || 'Show Filters'}
+            </DropdownMenuItem>
+            
+            <DropdownMenuItem onClick={handleDashboardFavoriteToggle}>
+              <Star className={`w-4 h-4 mr-2 ${dashboardFavorite === calendarView ? 'fill-current text-yellow-500' : ''}`} />
+              {dashboardFavorite === calendarView ? t('removeFavorite') || 'Remove Favorite' : t('setAsFavorite') || 'Set as Favorite'}
+            </DropdownMenuItem>
+            
+            <DropdownMenuItem onClick={toggleFullscreen}>
+              <Maximize className="w-4 h-4 mr-2" />
+              {t('fullscreen') || 'Fullscreen'}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      );
     }
 
     return () => setHeaderActions(null);
-  }, [calendarView, currentWeek, isPickerOpen, locale, t, setHeaderActions]);
+  }, [calendarView, currentWeek, isPickerOpen, locale, t, setHeaderActions, isMembersSidebarOpen, dashboardFavorite, toggleFullscreen, handleDashboardFavoriteToggle, handleViewChange]);
 
 
 
