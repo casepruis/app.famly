@@ -4,7 +4,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { LanguageProvider } from '@/components/common/LanguageProvider';
 import { FamilyDataProvider } from '@/hooks/FamilyDataContext';
 import { useTimezoneDetection } from '@/hooks/useTimezoneDetection';
-import PageWithLayout from '@/pages/PageWithLayout'; // new helper component
+import Layout from '@/pages/Layout';
 import VoiceConversation from '@/components/common/VoiceConversation';
 
 import Index from '@/pages/Index';
@@ -41,33 +41,37 @@ function App() {
     <LanguageProvider>
       <FamilyDataProvider>
         <Routes>
-          <Route path="/" element={<PageWithLayout />}>
+          {/* Public route with layout */}
+          <Route element={<Layout />}>
             <Route index element={<Index />} />
           </Route>
+          
           <Route path="/index" element={<Navigate to="/" replace />} />
           <Route path="/signin" element={<SignIn />} />
           <Route path="/signup" element={<SignUp />} />
           
           {/* Protected routes with layout */}
-          <Route element={<RequireAuth><PageWithLayout /></RequireAuth>}>
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/familysetup" element={<FamilySetup />} />
-            <Route path="/schedule" element={<Schedule />} />
-            <Route path="/tasks" element={<Tasks />} />
-            <Route path="/events" element={<Events />} />
-            <Route path="/wishlist" element={<Wishlist />} />
-            <Route path="/familymembers" element={<FamilyMembers />} />
-            <Route path="/member/:id" element={<FamilyMemberPage />} />
-            <Route path="/connectors" element={<Connectors />} />
-            <Route path="/chat" element={<Chat />} />
-            <Route path="/aiassistant" element={<AIAssistant />} />
-            <Route path="/emailinbox" element={<EmailInbox />} />
-            <Route path="/insights" element={<Insights />} />
-            <Route path="/debug" element={<Debug />} />
-            <Route path="/admin" element={<Admin />} />
-            <Route path="/platformadmin" element={<PlatformAdmin />} />
-            <Route path="/datacleanup" element={<DataCleanup />} />
-            <Route path="/databaserecovery" element={<DatabaseRecovery />} />
+          <Route element={<RequireAuth />}>
+            <Route element={<Layout />}>
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/familysetup" element={<FamilySetup />} />
+              <Route path="/schedule" element={<Schedule />} />
+              <Route path="/tasks" element={<Tasks />} />
+              <Route path="/events" element={<Events />} />
+              <Route path="/wishlist" element={<Wishlist />} />
+              <Route path="/familymembers" element={<FamilyMembers />} />
+              <Route path="/member/:id" element={<FamilyMemberPage />} />
+              <Route path="/connectors" element={<Connectors />} />
+              <Route path="/chat" element={<Chat />} />
+              <Route path="/aiassistant" element={<AIAssistant />} />
+              <Route path="/emailinbox" element={<EmailInbox />} />
+              <Route path="/insights" element={<Insights />} />
+              <Route path="/debug" element={<Debug />} />
+              <Route path="/admin" element={<Admin />} />
+              <Route path="/platformadmin" element={<PlatformAdmin />} />
+              <Route path="/datacleanup" element={<DataCleanup />} />
+              <Route path="/databaserecovery" element={<DatabaseRecovery />} />
+            </Route>
           </Route>
           
           <Route path="/reset-password-request" element={<ResetPasswordRequest />} />

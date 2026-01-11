@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Outlet } from 'react-router-dom';
 import { authClient } from '@/api/authClient';
 
-export default function RequireAuth({ children }) {
+export default function RequireAuth() {
   const navigate = useNavigate();
   const [checking, setChecking] = useState(true);
 
@@ -19,5 +19,5 @@ export default function RequireAuth({ children }) {
   }, [navigate]);
 
   if (checking) return null;
-  return children;
+  return <Outlet />;
 }

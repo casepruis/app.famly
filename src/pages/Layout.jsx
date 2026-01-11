@@ -884,6 +884,13 @@ function LayoutContent({ currentPageName }) {
   );
 }
 
-export default function Layout({ currentPageName }) {
+export default function Layout() {
+  const location = useLocation();
+  const currentPageName = getCurrentPageName(location.pathname);
   return <LayoutContent currentPageName={currentPageName} />;
+}
+
+function getCurrentPageName(pathname) {
+  const cleaned = pathname.split('/').filter(Boolean)[0] || 'Index';
+  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
 }
