@@ -873,7 +873,7 @@ function LayoutContent({ currentPageName }) {
               setHeaderActions: setCustomHeaderActions,
               setHeaderInfo: setCustomHeaderInfo
             }}>
-              <Outlet key={location.pathname}/>
+              <Outlet />
             </HeaderActionsContext.Provider>
           </div>
         </main>
