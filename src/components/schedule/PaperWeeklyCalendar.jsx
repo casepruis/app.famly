@@ -93,12 +93,12 @@ export default function PaperWeeklyCalendar({ events, familyMembers, onEventClic
         setCurrentWeek(startOfWeek(initialDate || new Date(), { weekStartsOn: 1 }));
     }, [initialDate]);
 
-    // Notify parent when week changes
+    // Notify parent when week changes (only when currentWeek actually changes, not onNavigate reference)
     useEffect(() => {
         if (onNavigate) {
             onNavigate(currentWeek);
         }
-    }, [currentWeek, onNavigate]);
+    }, [currentWeek]); // Remove onNavigate from deps - we only care when currentWeek changes
 
     const weekDays = useMemo(() => Array.from({ length: 7 }).map((_, i) => addDays(currentWeek, i)), [currentWeek]);
 
