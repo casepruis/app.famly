@@ -482,7 +482,7 @@ const translations = {
     insightsRequireFamily: 'Maak een gezin aan en voeg evenementen toe om AI-gestuurde inzichten te zien.',
     admin: 'Beheer',
     platformAdmin: 'Platformbeheer',
-    tagline: 'Het famlyleven makkelijker maken',
+    tagline: 'Maakt het familie leven makkelijker',
     signOut: 'Uitloggen',
     loading: 'Laden',
     errorLoadingData: 'Fout bij het laden van gegevens',

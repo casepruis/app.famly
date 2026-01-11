@@ -153,8 +153,17 @@ function LayoutContent({ children, currentPageName }) {
   const lastMessageIdsRef = useRef({});
   
   // Custom header actions from child pages
-  const [customHeaderActions, setCustomHeaderActions] = useState(null);
-  const [customHeaderInfo, setCustomHeaderInfo] = useState(null);
+  const [customHeaderActions, setCustomHeaderActionsState] = useState(null);
+  const [customHeaderInfo, setCustomHeaderInfoState] = useState(null);
+
+  // Stable callbacks for header actions (prevent Schedule.jsx re-renders)
+  const setCustomHeaderActions = useCallback((actions) => {
+    setCustomHeaderActionsState(actions);
+  }, []);
+  
+  const setCustomHeaderInfo = useCallback((info) => {
+    setCustomHeaderInfoState(info);
+  }, []);
 
   // WS infra
   const wsRef = useRef(null);
