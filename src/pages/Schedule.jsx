@@ -826,7 +826,7 @@ export default function Schedule() {
   });
 
   
-  const CalendarViews = useMemo(() => (
+  const CalendarViews = () => (
     <>
       {calendarView === "paper" ? (
         <PaperWeeklyCalendar
@@ -848,7 +848,7 @@ export default function Schedule() {
         />
       )}
     </>
-  ), [calendarView, filteredEvents, familyMembers, selectedMembers, handleEventClick, handleTimeSlotClick, currentWeek, currentViewDate]);
+  );
 
   if (isLoading) {
     return (
@@ -903,7 +903,7 @@ export default function Schedule() {
   }
 
   return (
-    <div className="p-4 sm:p-6 flex-1 flex flex-col relative min-h-0" onClick={() => console.log("📌 Schedule received click")}>
+    <div className="p-4 sm:p-6 h-full flex flex-col relative" onClick={() => console.log("📌 Schedule received click")}>
       <Joyride steps={scheduleTourSteps} run={runTour} onComplete={handleTourComplete} />
 
       {/* AI Processing Overlay */}
@@ -933,8 +933,8 @@ export default function Schedule() {
         )}
 
         <div className="flex-1 min-w-0 flex flex-col min-h-0">
-          <div id="calendar-container" className="flex-1 flex flex-col">
-            {CalendarViews}
+          <div id="calendar-container" className="flex-1 flex flex-col h-full" key={calendarView}>
+            <CalendarViews />
           </div>
         </div>
       </div>

@@ -810,7 +810,7 @@ function LayoutContent({ currentPageName }) {
           </Sidebar>
         )}
 
-        <main className="flex-1 flex flex-col min-h-0">
+        <main className="flex-1 flex flex-col h-screen">
           {currentUser && showHeaderActions && (
             <header className="flex-shrink-0 flex items-center justify-between p-4 bg-white border-b" style={{borderColor: 'var(--famly-accent)'}}>
               <div className="flex items-center gap-4 flex-1 min-w-0">
