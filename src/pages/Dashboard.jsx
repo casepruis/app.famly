@@ -434,6 +434,7 @@ export default function Dashboard() {
               familyMembers={familyMembers}
               onEventClick={handleEventClick}
               onTimeSlotClick={(date, hour) => setSelectedTimeSlot({ date, hour })}
+              initialDate={new Date()}
             />
           )}
         </motion.div>
