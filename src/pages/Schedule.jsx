@@ -192,12 +192,14 @@ export default function Schedule() {
   const handleDashboardFavoriteToggle = async () => {
     const newFavorite = dashboardFavorite === calendarView ? null : calendarView;
     setDashboardFavorite(newFavorite);
+    console.log('🔍 [Schedule] Setting dashboard favorite:', newFavorite, 'current view:', calendarView);
     try {
       await User.updateMyUserData({ dashboard_favorite_view: newFavorite });
       toast({
         title: newFavorite ? t("dashboardFavoriteSet") || "Dashboard favorite set" : t("dashboardFavoriteRemoved") || "Dashboard favorite removed",
         description: newFavorite
-          ? `${calendarView === "weekly" ? t("weekly") : t("byMember")} view will be used on dashboard`
+          ? `${calendarView === "paper" ? t("weekly") : t("byMember")} view will be used on dashboard`
+          : t("dashboardDefaultView") || "Dashboard will show default view",
           : t("dashboardUsesGeneralPreference") || "Dashboard will use your general preference",
         duration: 5000
       });

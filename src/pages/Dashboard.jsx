@@ -99,8 +99,13 @@ export default function Dashboard() {
 
   // Load user's favorite dashboard view
   useEffect(() => {
+    console.log('🔍 [Dashboard] User data:', user);
+    console.log('🔍 [Dashboard] Favorite view from user:', user?.dashboard_favorite_view);
     if (user?.dashboard_favorite_view) {
       setFavoriteView(user.dashboard_favorite_view);
+      console.log('🔍 [Dashboard] Set favoriteView to:', user.dashboard_favorite_view);
+    } else {
+      console.log('🔍 [Dashboard] No favorite view set, showing default WeeklySchedulePreview');
     }
   }, [user]);
 
