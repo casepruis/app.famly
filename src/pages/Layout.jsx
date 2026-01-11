@@ -590,12 +590,6 @@ function LayoutContent({ children, currentPageName }) {
     );
   }
 
-  console.log("🧪 Header visibility check", {
-    currentUser,
-    showHeaderActions,
-    currentPageName,
-  });
-
   return (
     <SidebarProvider>
       <style>
