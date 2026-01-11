@@ -398,19 +398,19 @@ export default function Schedule() {
 
 
 
-  const handleEventClick = (event) => {
+  const handleEventClick = useCallback((event) => {
     const eventDate = parseISO(event.start_time);
     setCurrentViewDate(eventDate);
     setSelectedEvent(event);
     setIsEventDialogOpen(true);
-  };
+  }, []);
 
-  const handleTimeSlotClick = (dateTime) => {
+  const handleTimeSlotClick = useCallback((dateTime) => {
     setCurrentViewDate(dateTime);
     setSelectedTimeSlot({ date: dateTime, hour: getHours(dateTime) });
     setSelectedEvent(null);
     setIsEventDialogOpen(true);
-  };
+  }, []);
 
 
   const handleProcessSave = async (eventData, _ignored, editType = "single") => {
@@ -826,7 +826,7 @@ export default function Schedule() {
   });
 
   
-  const CalendarViews = () => (
+  const CalendarViews = useMemo(() => (
     <>
       {calendarView === "paper" ? (
         <PaperWeeklyCalendar
@@ -848,7 +848,7 @@ export default function Schedule() {
         />
       )}
     </>
-  );
+  ), [calendarView, filteredEvents, familyMembers, selectedMembers, handleEventClick, handleTimeSlotClick, currentWeek, currentViewDate]);
 
   if (isLoading) {
     return (
@@ -933,8 +933,8 @@ export default function Schedule() {
         )}
 
         <div className="flex-1 min-w-0 flex flex-col min-h-0">
-          <div id="calendar-container" className="flex-1 flex flex-col h-full">
-            <CalendarViews />
+          <div id="calendar-container" className="flex-1 flex flex-col">
+            {CalendarViews}
           </div>
         </div>
       </div>
