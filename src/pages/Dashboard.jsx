@@ -421,14 +421,7 @@ export default function Dashboard() {
       
       <div className="grid lg:grid-cols-4 gap-6">
         <motion.div id="weekly-schedule-preview" className="lg:col-span-2" initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 }}>
-          {favoriteView === 'paper' ? (
-            <PaperWeeklyCalendar
-              events={events}
-              familyMembers={familyMembers}
-              onEventClick={handleEventClick}
-              onTimeSlotClick={(date, hour) => setSelectedTimeSlot({ date, hour })}
-            />
-          ) : favoriteView === 'resource' ? (
+          {favoriteView === 'resource' ? (
             <ResourceCalendar
               events={events}
               familyMembers={familyMembers}
@@ -436,11 +429,11 @@ export default function Dashboard() {
               onTimeSlotClick={(date, hour, memberId) => setSelectedTimeSlot({ date, hour, memberId })}
             />
           ) : (
-            <WeeklySchedulePreview
+            <PaperWeeklyCalendar
               events={events}
               familyMembers={familyMembers}
-              onDayClick={handleDayClick}
               onEventClick={handleEventClick}
+              onTimeSlotClick={(date, hour) => setSelectedTimeSlot({ date, hour })}
             />
           )}
         </motion.div>
