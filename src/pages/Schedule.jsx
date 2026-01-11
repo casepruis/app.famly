@@ -410,7 +410,7 @@ export default function Schedule() {
     }
 
     return () => setHeaderActions(null);
-  }, [calendarView, currentWeek, isPickerOpen, locale, t, setHeaderActions, isMembersSidebarOpen, dashboardFavorite, toggleFullscreen, handleDashboardFavoriteToggle, handleViewChange]);
+  }, [calendarView, currentWeek, isPickerOpen, locale, t, setHeaderActions, isMembersSidebarOpen, dashboardFavorite]);
 
 
 
