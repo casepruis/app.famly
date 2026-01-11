@@ -657,16 +657,7 @@ function LayoutContent({ children, currentPageName }) {
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton asChild className={`transition-all duration-200 rounded-lg p-2 mb-1 ${location.pathname.startsWith(item.url) && !location.pathname.startsWith(createPageUrl('Chat')) ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`}>
                       <Link to={item.url} className="flex items-center gap-3" id={item.id} onClick={(e) => {
-                        console.log('🔍 [Layout] Navigation link clicked:', item.title, item.url);
-                        console.log('🔍 [Layout] Current location:', location.pathname);
-                        
-                        // Force navigation if we're on Schedule page - use window.location as nuclear option
-                        if (location.pathname === '/schedule' && item.url !== '/schedule') {
-                          e.preventDefault();
-                          console.log('🔍 [Layout] Forcing FULL PAGE RELOAD to:', item.url);
-                          window.location.href = item.url;
-                          return;
-                        }
+                        // Navigation should work normally now (infinite loop fixed)
                         
                         // Auto-close sidebar on mobile after navigation
                         if (window.innerWidth < 1024 && state.openMobile) {

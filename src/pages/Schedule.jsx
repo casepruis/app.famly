@@ -265,28 +265,28 @@ export default function Schedule() {
   }, [searchParams, user]);
 
   // Inject header actions for all calendar views
-  useEffect(() => {
-    const navigateWeek = (direction) => {
-      const newWeek = direction === 'next' ? addWeeks(currentWeek, 1) : subWeeks(currentWeek, 1);
-      setCurrentWeek(newWeek);
-      setCurrentViewDate(newWeek);
-    };
+  // Define navigation functions outside useEffect to prevent infinite loop
+  const navigateWeek = (direction) => {
+    const newWeek = direction === 'next' ? addWeeks(currentWeek, 1) : subWeeks(currentWeek, 1);
+    setCurrentWeek(newWeek);
+    setCurrentViewDate(newWeek);
+  };
 
-    const goToToday = () => {
-      const today = new Date();
-      setCurrentWeek(startOfWeek(today, { weekStartsOn: 1 }));
-      setCurrentViewDate(today);
-    };
+  const goToToday = () => {
+    const today = new Date();
+    setCurrentWeek(startOfWeek(today, { weekStartsOn: 1 }));
+    setCurrentViewDate(today);
+  };
 
-    const handleDateSelect = (date) => {
-      const newWeek = startOfWeek(date, { weekStartsOn: 1 });
-      setCurrentWeek(newWeek);
-      setCurrentViewDate(newWeek);
-      setIsPickerOpen(false);
-    };
+  const handleDateSelect = (date) => {
+    const newWeek = startOfWeek(date, { weekStartsOn: 1 });
+    setCurrentWeek(newWeek);
+    setCurrentViewDate(newWeek);
+    setIsPickerOpen(false);
+  };
 
-    // Show navigation controls for both views
-    setHeaderActions(
+  // Memoize header actions JSX to prevent infinite loop
+  const headerActionsJSX = useMemo(() => (
       <>
         <Popover open={isPickerOpen} onOpenChange={setIsPickerOpen}>
           <PopoverTrigger asChild>
@@ -353,10 +353,13 @@ export default function Schedule() {
           </DropdownMenuContent>
         </DropdownMenu>
       </>
-    );
+  ), [calendarView, currentWeek, isPickerOpen, locale, t, isMembersSidebarOpen, dashboardFavorite, navigateWeek, goToToday, handleDateSelect, handleViewChange, handleDashboardFavoriteToggle, toggleFullscreen]);
 
+  // Set header actions only when JSX changes
+  useEffect(() => {
+    setHeaderActions(headerActionsJSX);
     return () => setHeaderActions(null);
-  }, [calendarView, currentWeek, isPickerOpen, locale, t, setHeaderActions, isMembersSidebarOpen, dashboardFavorite]);
+  }, [headerActionsJSX, setHeaderActions]);
 
 
 
