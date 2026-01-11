@@ -330,15 +330,9 @@ export default function Schedule() {
               
               <DropdownMenuRadioGroup value={calendarView} onValueChange={handleViewChange}>
                 <DropdownMenuRadioItem value="paper">
-                  <CalendarDays className="w-4 h-4 mr-2" />
-                  {t('paper') || 'Paper'}
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="weekly">
-                  <CalendarDays className="w-4 h-4 mr-2" />
                   {t('weekly') || 'Weekly'}
                 </DropdownMenuRadioItem>
                 <DropdownMenuRadioItem value="resource">
-                  <LayoutGrid className="w-4 h-4 mr-2" />
                   {t('byMember') || 'By Member'}
                 </DropdownMenuRadioItem>
               </DropdownMenuRadioGroup>
@@ -851,17 +845,6 @@ export default function Schedule() {
           initialDate={currentWeek}
           onNavigate={setCurrentWeek}
           key={currentWeek.getTime()}
-        />
-      ) : calendarView === "weekly" ? (
-        <WeeklyCalendar
-          events={filteredEvents}
-          familyMembers={familyMembers}
-          onEventClick={handleEventClick}
-          onTimeSlotClick={handleTimeSlotClick}
-          initialDate={currentViewDate}
-          key={currentViewDate.getTime()}
-          onEditEvent={handleEventClick}
-          onDeleteEvent={handleDeleteEvent}
         />
       ) : (
         <ResourceCalendar

@@ -248,7 +248,7 @@ export default function ResourceCalendar({ events, familyMembers, onEventClick, 
       </CardHeader>
       
       <CardContent className="p-0 flex-1 overflow-hidden">
-        <div className="h-full flex flex-col">
+        <div className="h-full flex flex-col overflow-x-auto">
           {/* Header row - Fixed widths using CSS Grid */}
           <div className="grid grid-cols-[64px_1fr_1fr_1fr_1fr_1fr_1fr_1fr] border-b border-gray-200/60 bg-gray-50/30 flex-shrink-0">
             <div className="border-r border-gray-200/60"></div>
@@ -306,10 +306,12 @@ export default function ResourceCalendar({ events, familyMembers, onEventClick, 
                     className="grid grid-cols-[64px_1fr_1fr_1fr_1fr_1fr_1fr_1fr] border-b border-gray-100 h-full" 
                     style={{ paddingTop: `${multiDayEventsForMember.length * 28 + (multiDayEventsForMember.length > 0 ? 16 : 0)}px` }}
                   >
-                    <div className="border-r border-gray-200/60 bg-gray-50/30 p-1 flex items-start pt-2">
-                      <div className="flex items-center gap-1">
-                        <div className="w-2 h-2 rounded-full" style={{ backgroundColor: member.color }}/>
-                        <span className="text-xs font-medium text-gray-700 truncate">{member.name}</span>
+                    <div className="border-r border-gray-200/60 bg-gray-50/30 p-0 flex items-end overflow-hidden">
+                      <div 
+                        className="w-full py-1 px-2 border-b-2" 
+                        style={{ borderBottomColor: `${member.color}20` }}
+                      >
+                        <span className="text-xs text-gray-700 truncate">{member.name}</span>
                       </div>
                     </div>
                     {weekDays.map(day => {
