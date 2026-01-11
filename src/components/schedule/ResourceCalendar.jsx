@@ -155,12 +155,12 @@ export default function ResourceCalendar({ events, familyMembers, onEventClick, 
         };
 
         if (event.family_member_ids && event.family_member_ids.length > 0) {
-          event.family_member_ids.forEach(memberId => {
-            const member = filteredFamilyMembers.find(m => m.id === memberId);
-            if (member) { // Ensure member exists
-              processEventForMember(memberId, member.color);
-            }
-          });
+          // Only show event in the first assigned member's row (primary assignee)
+          const primaryMemberId = event.family_member_ids[0];
+          const member = filteredFamilyMembers.find(m => m.id === primaryMemberId);
+          if (member) {
+            processEventForMember(primaryMemberId, member.color);
+          }
         } else {
           processEventForMember('family-unassigned', '#64748b');
         }
@@ -274,14 +274,15 @@ export default function ResourceCalendar({ events, familyMembers, onEventClick, 
                   
                   {/* Regular grid for single-day events */}
                   <div 
-                    className="grid grid-cols-[80px_repeat(7,minmax(100px,1fr))] border-b border-gray-100 h-full min-h-[120px] min-w-min" 
+                    className="grid grid-cols-[80px_repeat(7,minmax(100px,1fr))] border-b border-gray-100 min-h-[120px] min-w-min" 
                     style={{ paddingTop: `${multiDayEventsForMember.length * 28 + (multiDayEventsForMember.length > 0 ? 16 : 0)}px` }}
                   >
                     {/* Member name cell */}
-                    <div className="border-r border-gray-200/60 bg-gray-50/30 p-0 flex items-end relative">
+                    <div className="border-r border-gray-200/60 bg-gray-50/30 flex flex-col">
+                      <div className="flex-1"></div>
                       <div 
-                        className="absolute bottom-0 left-0 right-0 w-full py-1 px-2 border-b-2" 
-                        style={{ borderBottomColor: `${member.color}20` }}
+                        className="py-1 px-2 border-t-2" 
+                        style={{ borderTopColor: `${member.color}20` }}
                       >
                         <span className="text-xs text-gray-700 truncate block">{member.name}</span>
                       </div>
