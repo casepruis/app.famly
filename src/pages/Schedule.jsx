@@ -136,6 +136,12 @@ const generateRecurringEvents = (baseEvent) => {
 };
 
 export default function Schedule() {
+  // Verify proper mount/unmount
+  useEffect(() => {
+    console.log("✅ Schedule MOUNTED");
+    return () => console.log("❌ Schedule UNMOUNTED");
+  }, []);
+
   // Request tracking for debugging
   const requestTracker = useRef({
     requests: [],
