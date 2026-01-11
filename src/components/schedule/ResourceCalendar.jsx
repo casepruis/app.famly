@@ -274,17 +274,18 @@ export default function ResourceCalendar({ events, familyMembers, onEventClick, 
                   
                   {/* Regular grid for single-day events */}
                   <div 
-                    className="grid grid-cols-[80px_repeat(7,minmax(100px,1fr))] border-b border-gray-100 min-h-[120px] min-w-min" 
-                    style={{ paddingTop: `${multiDayEventsForMember.length * 28 + (multiDayEventsForMember.length > 0 ? 16 : 0)}px` }}
+                    className="grid grid-cols-[80px_repeat(7,minmax(100px,1fr))] border-b border-gray-100 min-w-min" 
+                    style={{ minHeight: '120px', paddingTop: `${multiDayEventsForMember.length * 28 + (multiDayEventsForMember.length > 0 ? 16 : 0)}px` }}
                   >
                     {/* Member name cell */}
-                    <div className="border-r border-gray-200/60 bg-gray-50/30 flex flex-col">
-                      <div className="flex-1"></div>
-                      <div 
-                        className="py-1 px-2 border-t-2" 
-                        style={{ borderTopColor: `${member.color}20` }}
-                      >
-                        <span className="text-xs text-gray-700 truncate block">{member.name}</span>
+                    <div className="border-r border-gray-200/60 bg-gray-50/30 p-2 flex items-center">
+                      <div className="w-full">
+                        <div 
+                          className="inline-block px-2 py-0.5 rounded" 
+                          style={{ backgroundColor: `${member.color}15` }}
+                        >
+                          <span className="text-xs text-gray-700 font-medium">{member.name}</span>
+                        </div>
                       </div>
                     </div>
                     {weekDays.map(day => {
