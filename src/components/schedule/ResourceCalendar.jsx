@@ -253,15 +253,13 @@ export default function ResourceCalendar({ events, familyMembers, onEventClick, 
                         key={`multi-${event.originalEvent.id}-${member.id}`}
                         className="absolute bg-blue-100 border border-blue-300 rounded p-1 cursor-pointer pointer-events-auto hover:bg-blue-200 transition-colors"
                         style={{
-                          // The `64` in `64 + ...` assumes a fixed pixel width for the first column.
-                          // The remaining `(100 - 64/7)` might be a percentage scaling logic. This blend of units can be tricky.
-                          // It's implemented as per the outline:
-                          left: `calc(64px + ((100% - 64px) / 7 * ${event._spanStart}))`,
-                          width: `calc(((100% - 64px) / 7 * ${event._spanLength}))`,
-                          top: `${index * 28 + 8}px`, // 24px event height + 4px margin = 28px per event, plus 8px top offset
+                          // Updated to match 80px member name column width
+                          left: `calc(80px + ((100% - 80px) / 7 * ${event._spanStart}))`,
+                          width: `calc(((100% - 80px) / 7 * ${event._spanLength}))`,
+                          top: `${index * 28 + 8}px`,
                           height: '24px',
                           borderLeftColor: event.assigneeColor,
-                          zIndex: 20 // Ensure banners are above grid background
+                          zIndex: 20
                         }}
                         onClick={(e) => { e.stopPropagation(); onEventClick(event.originalEvent); }}
                       >
