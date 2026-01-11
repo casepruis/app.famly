@@ -168,17 +168,25 @@ const generateShortTitleWithAI = async (eventData, currentLanguage) => {
     if (!eventData.title) return null;
     try {
         const result = await InvokeLLM({
-            prompt: `Based on the following event details, generate a very short, 2-3 word summary title suitable for a compact calendar view.
+            prompt: `Extract the CORE ACTION and WHO from this event title. Focus on what matters most.
             
             Event Title: "${eventData.title}"
             Description: "${eventData.description}"
             
-            Examples:
-            - Title: "Verjaardagsfeestje van Anna bij ons thuis", Desc: "We vieren Anna's 10e verjaardag met taart en spelletjes." -> "Verjaardag Anna"
-            - Title: "Tandartsafspraak voor Timmy", Desc: "Halfjaarlijkse controle" -> "Tandarts Timmy"
-            - Title: "Boodschappen doen voor het weekend", Desc: "" -> "Boodschappen"
+            Rules:
+            1. Extract the MAIN PERSON/SUBJECT and the KEY ACTION
+            2. If someone is doing something with/for someone else, focus on who is ACTUALLY doing it
+            3. Keep it 2-3 words maximum
+            4. Remove unnecessary details like locations or prepositions
             
-            The response should be concise and in the language: ${currentLanguage}.`,
+            Examples:
+            - "Vader van Denise eet mee" -> "Vader eet mee" (focus on who is eating)
+            - "Uit eten Denise met haar vader" -> "Diner vader" (main action + who)
+            - "Tandartsafspraak voor Timmy" -> "Tandarts Timmy" (action + who)
+            - "Verjaardagsfeestje van Anna" -> "Verjaardag Anna" (event + who)
+            - "Max naar zwemles" -> "Zwemles Max" (activity + who)
+            
+            The response must be in the language: ${currentLanguage}.`,
             response_json_schema: {
                 type: "object",
                 properties: {
@@ -313,10 +321,12 @@ export default function EventDialog({ isOpen, onClose, onSave, onDelete, familyM
                 }
             }
 
-            // Generate short title with AI, but don't block saving if it fails
-            const shortTitle = await generateShortTitleWithAI(processedEventData, currentLanguage);
-            if (shortTitle) {
-                processedEventData.short_title = shortTitle;
+            // Generate short title with AI only for NEW events (not edits)
+            if (!initialData) {
+                const shortTitle = await generateShortTitleWithAI(processedEventData, currentLanguage);
+                if (shortTitle) {
+                    processedEventData.short_title = shortTitle;
+                }
             }
 
             // Add language to event data so backend can use it for task generation
@@ -326,21 +336,13 @@ export default function EventDialog({ isOpen, onClose, onSave, onDelete, familyM
             const editType = initialData ? (showRecurringOptions ? 'series' : 'single') : 'single';
 
             // For new events, let the parent handle AI analysis (EventCreationService)
-            // For existing events, do the AI analysis here as before
+            // For existing events, skip AI analysis entirely - just save the changes
             if (!initialData) {
                 onSave(processedEventData, null, editType);
             } else {
-                let aiResult = null;
-                try {
-                    aiResult = await analyzeEventWithAI(processedEventData, familyMembers, currentLanguage, t);
-                } catch (aiError) {
-                    console.error('🚨 [EVENTDIALOG] AI analysis failed, continuing without suggestions:', aiError);
-                    aiResult = {
-                        suggestedTasks: [],
-                        aiMessage: t('aiAnalysisFailed') || 'AI analysis failed, but event will be saved.'
-                    };
-                }
-                onSave(processedEventData, aiResult, editType);
+                // For edits, skip AI analysis - no need to generate tasks or suggestions
+                console.log('🔍 [EVENTDIALOG] Editing existing event - skipping AI analysis');
+                onSave(processedEventData, null, editType);
             }
 
         } catch(error) {

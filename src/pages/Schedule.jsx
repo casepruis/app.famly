@@ -180,6 +180,7 @@ export default function Schedule() {
   const [dashboardFavorite, setDashboardFavorite] = useState(null);
   const [isMembersSidebarOpen, setIsMembersSidebarOpen] = useState(false);
   const [isAiProcessing, setIsAiProcessing] = useState(false);
+  const [isLoadingDelete, setIsLoadingDelete] = useState(false);
   const familyId = user?.family_id;
   
   const navigate = useNavigate();
@@ -693,7 +694,7 @@ export default function Schedule() {
 
       if (action) {
         try {
-          setIsLoading(true);
+          setIsLoadingDelete(true);
           const allSeriesEvents = await ScheduleEvent.filter({ recurrence_id: event.recurrence_id });
           requestTracker.current.log('ScheduleEvent.filter', { recurrence_id: event.recurrence_id, count: allSeriesEvents.length });
           let deletedTasksCount = 0;
@@ -717,7 +718,7 @@ export default function Schedule() {
           console.error("Error deleting event series:", error);
           toast({ title: t("deleteFailed"), description: t("couldNotDeleteSeries"), variant: "destructive", duration: 5000  });
         } finally {
-          setIsLoading(false);
+          setIsLoadingDelete(false);
         }
       } else {
         try {
