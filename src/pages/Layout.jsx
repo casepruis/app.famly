@@ -654,8 +654,11 @@ function LayoutContent({ children, currentPageName }) {
                         // Force navigation if we're on Schedule page
                         if (location.pathname === '/schedule' && item.url !== '/schedule') {
                           e.preventDefault();
-                          navigate(item.url);
-                          console.log('🔍 [Layout] Forced navigation via navigate()');
+                          console.log('🔍 [Layout] Forcing navigation with setTimeout');
+                          setTimeout(() => {
+                            navigate(item.url);
+                            console.log('🔍 [Layout] Navigate called');
+                          }, 0);
                         }
                         
                         // Auto-close sidebar on mobile after navigation
