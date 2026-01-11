@@ -15,17 +15,18 @@ const locales = { nl, es, fr, de, it, pt, en: undefined };
 const PaperEventCard = ({ event, onEventClick, familyMembers }) => {
     const { t } = useLanguage();
     
-    const getAssigneeColor = (ids) => {
-        if (!ids || ids.length === 0) return '#9ca3af';
+    const getAssigneeInfo = (ids) => {
+        if (!ids || ids.length === 0) return { color: '#9ca3af', name: '' };
         const member = familyMembers.find(m => ids.includes(m.id));
-        return member?.color || '#9ca3af';
+        return { 
+            color: member?.color || '#9ca3af',
+            name: member?.name || ''
+        };
     };
 
     const eventStart = parseISO(event.start_time);
     const eventEnd = parseISO(event.end_time);
-    const color = getAssigneeColor(event.family_member_ids);
-    
-    const isMultiDay = format(eventStart, 'yyyy-MM-dd') !== format(eventEnd, 'yyyy-MM-dd');
+    const assigneeInfo = getAssigneeInfo(event.family_member_ids);
     
     // Smart title shortening - prefer meaningful words over prepositions
     const getShortTitle = (title) => {
@@ -46,18 +47,29 @@ const PaperEventCard = ({ event, onEventClick, familyMembers }) => {
     };
     
     const shortTitle = getShortTitle(event.short_title || event.title || '');
+    const firstLetter = assigneeInfo.name.charAt(0).toUpperCase();
     
     return (
         <div
-            className="group py-2 px-2 cursor-pointer hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-0"
+            className="group pt-3 pb-1 px-2 cursor-pointer hover:bg-gray-50 transition-colors border-b border-gray-200"
             onClick={(e) => { e.stopPropagation(); onEventClick(event); }}
         >
             <div className="flex items-start gap-2">
-                {/* Small colored dot for assignee */}
-                <div 
-                    className="w-2 h-2 rounded-full flex-shrink-0 mt-1" 
-                    style={{ backgroundColor: color }}
-                />
+                {/* Mobile: First letter in colored circle, Desktop: Small dot */}
+                <div className="flex-shrink-0">
+                    {/* Mobile - colored letter */}
+                    <div 
+                        className="md:hidden w-5 h-5 rounded-full flex items-center justify-center text-xs font-medium text-white"
+                        style={{ backgroundColor: assigneeInfo.color }}
+                    >
+                        {firstLetter}
+                    </div>
+                    {/* Desktop - small dot */}
+                    <div 
+                        className="hidden md:block w-2 h-2 rounded-full mt-1" 
+                        style={{ backgroundColor: assigneeInfo.color }}
+                    />
+                </div>
                 
                 {/* Title only */}
                 <div className="flex-1 min-w-0">
@@ -126,31 +138,31 @@ export default function PaperWeeklyCalendar({ events, familyMembers, onEventClic
                         return (
                             <div 
                                 key={dayKey} 
-                                className={`border-r border-gray-100 last:border-r-0 flex flex-col ${isToday ? 'bg-blue-50/20' : ''}`}
+                                className={`border-r border-gray-100 last:border-r-0 flex flex-col min-w-0 overflow-hidden ${isToday ? 'bg-blue-50/20' : ''}`}
                             >
-                                {/* Day header */}
-                                <div className={`px-3 py-2 border-b border-gray-100 ${isToday ? 'bg-blue-50/30' : 'bg-gray-50/30'}`}>
+                                {/* Day header - smaller */}
+                                <div className={`px-2 py-1.5 border-b border-gray-100 ${isToday ? 'bg-blue-50/30' : 'bg-gray-50/30'}`}>
                                     <div className="text-center">
                                         <div className="text-xs font-medium text-gray-500 uppercase tracking-wide">
                                             {format(day, 'EEE', { locale })}
                                         </div>
-                                        <div className={`text-lg font-light mt-0.5 ${isToday ? 'text-blue-600 font-normal' : 'text-gray-900'}`}>
+                                        <div className={`text-base font-light ${isToday ? 'text-blue-600 font-normal' : 'text-gray-900'}`}>
                                             {format(day, 'd')}
                                         </div>
                                     </div>
                                 </div>
 
                                 {/* Events list */}
-                                <div className="flex-1 overflow-y-auto">
+                                <div className="flex-1 overflow-y-auto overflow-x-hidden">
                                     {dayEvents.length === 0 ? (
                                         <div 
-                                            className="h-full flex items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors"
+                                            className="h-full min-h-[100px] flex items-start pt-3 justify-center cursor-pointer hover:bg-gray-50 transition-colors"
                                             onClick={() => onTimeSlotClick && onTimeSlotClick(day)}
                                         >
-                                            <span className="text-xs text-gray-300">—</span>
+                                            <span className="text-xs text-gray-200">&nbsp;</span>
                                         </div>
                                     ) : (
-                                        <div className="py-1">
+                                        <div>
                                             {dayEvents.map((event, idx) => (
                                                 <PaperEventCard
                                                     key={event.id || idx}

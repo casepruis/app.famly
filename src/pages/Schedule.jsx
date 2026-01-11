@@ -926,60 +926,6 @@ export default function Schedule() {
         )}
 
         <div className="flex-1 min-w-0 flex flex-col">
-          <div id="calendar-view-toggle" className="flex items-center justify-between mb-4 flex-shrink-0">
-            <div className="flex items-center gap-2">
-              <Button
-                onClick={() => setIsMembersSidebarOpen(!isMembersSidebarOpen)}
-                variant="outline"
-                size="sm"
-                title={isMembersSidebarOpen ? t("hideMembersFilter") || "Hide Members Filter" : t("showMembersFilter") || "Show Members Filter"}
-              >
-                <Users className="h-4 w-4" />
-              </Button>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleDashboardFavoriteToggle}
-                className={`h-8 w-8 p-0 ${dashboardFavorite === calendarView ? "text-yellow-500" : "text-gray-400"}`}
-              >
-                <Star className={`h-4 w-4 ${dashboardFavorite === calendarView ? "fill-current" : ""}`} />
-              </Button>
-              <div className="inline-flex items-center rounded-lg bg-gray-100 p-1">
-                <Button
-                  variant={calendarView === "paper" ? "default" : "ghost"}
-                  size="sm"
-                  onClick={() => handleViewChange("paper")}
-                  className="px-2 py-1 text-xs h-7"
-                >
-                  <CalendarDays className="h-3 w-3 mr-1" />
-                  {t("paper") || "Paper"}
-                </Button>
-                <Button
-                  variant={calendarView === "weekly" ? "default" : "ghost"}
-                  size="sm"
-                  onClick={() => handleViewChange("weekly")}
-                  className="px-2 py-1 text-xs h-7"
-                >
-                  <CalendarDays className="h-3 w-3 mr-1" />
-                  {t("weekly")}
-                </Button>
-                <Button
-                  variant={calendarView === "resource" ? "default" : "ghost"}
-                  size="sm"
-                  onClick={() => handleViewChange("resource")}
-                  className="px-2 py-1 text-xs h-7"
-                >
-                  <LayoutGrid className="h-3 w-3 mr-1" />
-                  {t("byMember")}
-                </Button>
-              </div>
-              <Button onClick={toggleFullscreen} variant="outline" size="sm">
-                <Maximize className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
           <div id="calendar-container" className="flex-1 min-h-0">
             <CalendarViews />
           </div>
