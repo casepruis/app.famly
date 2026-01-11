@@ -266,10 +266,23 @@ export default function Schedule() {
           const userData = await response.json();
           console.log("🔍 [Schedule] Loaded user preferences:", userData);
           if (userData.preferred_calendar_view) {
-            setCalendarView(userData.preferred_calendar_view);
+            // Migrate old "weekly" to new "paper"
+            const migratedView = userData.preferred_calendar_view === 'weekly' ? 'paper' : userData.preferred_calendar_view;
+            setCalendarView(migratedView);
+            if (userData.preferred_calendar_view === 'weekly') {
+              console.log("🔍 [Schedule] Migrating preferred_calendar_view from 'weekly' to 'paper'");
+              User.updateMyUserData({ preferred_calendar_view: 'paper' }).catch(console.error);
+            }
           }
           if (userData.dashboard_favorite_view) {
-            setDashboardFavorite(userData.dashboard_favorite_view);
+            // Migrate old "weekly" to new "paper"
+            const migratedFavorite = userData.dashboard_favorite_view === 'weekly' ? 'paper' : userData.dashboard_favorite_view;
+            setDashboardFavorite(migratedFavorite);
+            console.log("🔍 [Schedule] Set dashboardFavorite to:", migratedFavorite);
+            if (userData.dashboard_favorite_view === 'weekly') {
+              console.log("🔍 [Schedule] Migrating dashboard_favorite_view from 'weekly' to 'paper'");
+              User.updateMyUserData({ dashboard_favorite_view: 'paper' }).catch(console.error);
+            }
           }
         }
       } catch (error) {
