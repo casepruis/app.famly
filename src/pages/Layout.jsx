@@ -885,9 +885,5 @@ function LayoutContent({ currentPageName }) {
 }
 
 export default function Layout({ currentPageName }) {
-  return (
-    <LanguageProvider>
-      <LayoutContent currentPageName={currentPageName} />
-    </LanguageProvider>
-  );
+  return <LayoutContent currentPageName={currentPageName} />;
 }
