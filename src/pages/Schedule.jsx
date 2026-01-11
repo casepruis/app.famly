@@ -200,7 +200,6 @@ export default function Schedule() {
         description: newFavorite
           ? `${calendarView === "paper" ? t("weekly") : t("byMember")} view will be used on dashboard`
           : t("dashboardDefaultView") || "Dashboard will show default view",
-          : t("dashboardUsesGeneralPreference") || "Dashboard will use your general preference",
         duration: 5000
       });
     } catch (error) {
