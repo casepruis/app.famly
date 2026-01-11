@@ -180,6 +180,28 @@ export default function Schedule() {
   const { toast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
 
+  // Define all functions before useMemo to avoid hoisting issues
+  const toggleFullscreen = () => setIsFullscreen((s) => !s);
+
+  const navigateWeek = (direction) => {
+    const newWeek = direction === 'next' ? addWeeks(currentWeek, 1) : subWeeks(currentWeek, 1);
+    setCurrentWeek(newWeek);
+    setCurrentViewDate(newWeek);
+  };
+
+  const goToToday = () => {
+    const today = new Date();
+    setCurrentWeek(startOfWeek(today, { weekStartsOn: 1 }));
+    setCurrentViewDate(today);
+  };
+
+  const handleDateSelect = (date) => {
+    const newWeek = startOfWeek(date, { weekStartsOn: 1 });
+    setCurrentWeek(newWeek);
+    setCurrentViewDate(newWeek);
+    setIsPickerOpen(false);
+  };
+
   const handleViewChange = async (newView) => {
     setCalendarView(newView);
     try {
@@ -263,27 +285,6 @@ export default function Schedule() {
     return () => window.removeEventListener("actionTriggered", handleAction);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, user]);
-
-  // Inject header actions for all calendar views
-  // Define navigation functions outside useEffect to prevent infinite loop
-  const navigateWeek = (direction) => {
-    const newWeek = direction === 'next' ? addWeeks(currentWeek, 1) : subWeeks(currentWeek, 1);
-    setCurrentWeek(newWeek);
-    setCurrentViewDate(newWeek);
-  };
-
-  const goToToday = () => {
-    const today = new Date();
-    setCurrentWeek(startOfWeek(today, { weekStartsOn: 1 }));
-    setCurrentViewDate(today);
-  };
-
-  const handleDateSelect = (date) => {
-    const newWeek = startOfWeek(date, { weekStartsOn: 1 });
-    setCurrentWeek(newWeek);
-    setCurrentViewDate(newWeek);
-    setIsPickerOpen(false);
-  };
 
   // Memoize header actions JSX to prevent infinite loop
   const headerActionsJSX = useMemo(() => (
@@ -742,8 +743,6 @@ export default function Schedule() {
     setRunTour(false);
     localStorage.setItem("famly_tour_schedule_completed", "true");
   };
-
-  const toggleFullscreen = () => setIsFullscreen((s) => !s);
 
   // Show all events except those assigned exclusively to ai_assistant
   const filteredEvents = useMemo(() => {
