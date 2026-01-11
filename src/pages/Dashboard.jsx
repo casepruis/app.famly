@@ -63,6 +63,8 @@ import AIInsights from "../components/dashboard/AIInsights";
 import UpcomingEvents from "../components/dashboard/UpcomingEvents";
 import UpcomingTasks from "../components/dashboard/UpcomingTasks";
 import WeeklySchedulePreview from "../components/dashboard/WeeklySchedulePreview";
+import PaperWeeklyCalendar from "../components/schedule/PaperWeeklyCalendar";
+import ResourceCalendar from "../components/schedule/ResourceCalendar";
 import EventDialog from "@/components/schedule/EventDialog";
 import AIReviewDialog from "@/components/schedule/AIReviewDialog";
 import { ScheduleEvent } from "@/api/entities";
@@ -89,10 +91,18 @@ export default function Dashboard() {
   const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false);
   const [selectedTimeSlot, setSelectedTimeSlot] = useState(null);
   const [isCreatingEvent, setIsCreatingEvent] = useState(false);
+  const [favoriteView, setFavoriteView] = useState(null);
   const navigate = useNavigate();
   const { t, currentLanguage } = useLanguage();
   const { toast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  // Load user's favorite dashboard view
+  useEffect(() => {
+    if (user?.dashboard_favorite_view) {
+      setFavoriteView(user.dashboard_favorite_view);
+    }
+  }, [user]);
 
   // Add retry logic with exponential backoff
   const withRetry = async (fn, maxRetries = 3, baseDelay = 1000) => {
@@ -400,12 +410,28 @@ export default function Dashboard() {
       
       <div className="grid lg:grid-cols-4 gap-6">
         <motion.div id="weekly-schedule-preview" className="lg:col-span-2" initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 }}>
-          <WeeklySchedulePreview
-            events={events}
-            familyMembers={familyMembers}
-            onDayClick={handleDayClick}
-            onEventClick={handleEventClick}
-          />
+          {favoriteView === 'paper' ? (
+            <PaperWeeklyCalendar
+              events={events}
+              familyMembers={familyMembers}
+              onEventClick={handleEventClick}
+              onTimeSlotClick={(date, hour) => setSelectedTimeSlot({ date, hour })}
+            />
+          ) : favoriteView === 'resource' ? (
+            <ResourceCalendar
+              events={events}
+              familyMembers={familyMembers}
+              onEventClick={handleEventClick}
+              onTimeSlotClick={(date, hour, memberId) => setSelectedTimeSlot({ date, hour, memberId })}
+            />
+          ) : (
+            <WeeklySchedulePreview
+              events={events}
+              familyMembers={familyMembers}
+              onDayClick={handleDayClick}
+              onEventClick={handleEventClick}
+            />
+          )}
         </motion.div>
         <motion.div id="upcoming-events-card" className="lg:col-span-1" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, delay: 0.2 }}>
           <UpcomingEvents events={upcomingEvents} familyMembers={familyMembers} />

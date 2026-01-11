@@ -268,7 +268,7 @@ export default function Schedule() {
   // Inject header actions for all calendar views
   useEffect(() => {
     const navigateWeek = (direction) => {
-      const newWeek = direction === 'next' ? addWeeks(currentWeek, 1) : addWeeks(currentWeek, -1);
+      const newWeek = direction === 'next' ? addWeeks(currentWeek, 1) : subWeeks(currentWeek, 1);
       setCurrentWeek(newWeek);
       setCurrentViewDate(newWeek);
     };
