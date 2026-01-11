@@ -246,7 +246,7 @@ export default function ResourceCalendar({ events, familyMembers, onEventClick, 
         {/* Member rows - Each row is its own grid */}
         {rows.map(member => {
           return (
-            <div key={member.id} className="grid grid-cols-8 border-b border-gray-100 min-h-[120px]">
+            <div key={member.id} className="grid grid-cols-8 border-b border-gray-100 flex-1">
               {/* Member name cell */}
               <div className="border-r border-gray-200/60 bg-gray-50/30 p-2 flex items-start sticky left-0 z-10">
                 <div 

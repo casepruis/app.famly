@@ -899,7 +899,7 @@ export default function Schedule() {
         )}
 
         <div className="flex-1 min-w-0 flex flex-col min-h-0">
-          <div id="calendar-container" className="flex-1 flex flex-col">
+          <div id="calendar-container" className="flex-1 flex flex-col h-full">
             <CalendarViews />
           </div>
         </div>
