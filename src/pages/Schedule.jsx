@@ -21,7 +21,7 @@ async function triggerPushNotification({ title, body, url }) {
   }
 }
 // src/pages/Schedule.jsx
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 // --- WebSocket for real-time event updates ---
 const useEventWebSocket = (reload) => {
   const wsRef = useRef(null);
@@ -189,38 +189,38 @@ export default function Schedule() {
   const { toast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Define all functions before useMemo to avoid hoisting issues
-  const toggleFullscreen = () => setIsFullscreen((s) => !s);
+  // Wrap functions in useCallback to prevent infinite re-renders in useMemo dependencies
+  const toggleFullscreen = useCallback(() => setIsFullscreen((s) => !s), []);
 
-  const navigateWeek = (direction) => {
+  const navigateWeek = useCallback((direction) => {
     const newWeek = direction === 'next' ? addWeeks(currentWeek, 1) : subWeeks(currentWeek, 1);
     setCurrentWeek(newWeek);
     setCurrentViewDate(newWeek);
-  };
+  }, [currentWeek]);
 
-  const goToToday = () => {
+  const goToToday = useCallback(() => {
     const today = new Date();
     setCurrentWeek(startOfWeek(today, { weekStartsOn: 1 }));
     setCurrentViewDate(today);
-  };
+  }, []);
 
-  const handleDateSelect = (date) => {
+  const handleDateSelect = useCallback((date) => {
     const newWeek = startOfWeek(date, { weekStartsOn: 1 });
     setCurrentWeek(newWeek);
     setCurrentViewDate(newWeek);
     setIsPickerOpen(false);
-  };
+  }, []);
 
-  const handleViewChange = async (newView) => {
+  const handleViewChange = useCallback(async (newView) => {
     setCalendarView(newView);
     try {
       await User.updateMyUserData({ preferred_calendar_view: newView });
     } catch (error) {
       console.error("Failed to save view preference:", error);
     }
-  };
+  }, []);
 
-  const handleDashboardFavoriteToggle = async () => {
+  const handleDashboardFavoriteToggle = useCallback(async () => {
     // Simply set current view as favorite (no toggle off - switch to other view to change)
     setDashboardFavorite(calendarView);
     console.log('🔍 [Schedule] Setting dashboard favorite:', calendarView);
@@ -234,7 +234,7 @@ export default function Schedule() {
     } catch (error) {
       console.error("Failed to save dashboard favorite:", error);
     }
-  };
+  }, [calendarView, t, toast]);
 
   // Force fullscreen off when navigating away to prevent overlay trap
   useEffect(() => {
