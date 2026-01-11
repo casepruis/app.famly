@@ -38,7 +38,7 @@ const EventCard = ({ event, onEventClick, familyMembers }) => {
                 className="pt-4 pb-1 px-2 mb-1 cursor-pointer hover:bg-gray-50 transition-colors"
                 onClick={(e) => { e.stopPropagation(); onEventClick(event.originalEvent); }}
             >
-                <div className="text-sm text-gray-900 leading-snug">
+                <div className="text-xs sm:text-sm text-gray-900 leading-snug truncate">
                     {shortTitle && (
                         <>
                             <span className="font-medium" style={{ color: event.assigneeColor || '#9ca3af' }}>
@@ -85,10 +85,17 @@ export default function ResourceCalendar({ events, familyMembers, onEventClick, 
 
   const filteredFamilyMembers = useMemo(() => familyMembers.filter(m => m && m.role !== 'ai_assistant'), [familyMembers]);
 
-  const rows = useMemo(() => [
-    ...filteredFamilyMembers,
-    { id: 'family-unassigned', name: t('family') || 'Family', color: '#64748b' }
-  ], [filteredFamilyMembers, t]);
+  const rows = useMemo(() => {
+    // If members are selected, only show those rows
+    const membersToShow = selectedMembers.length > 0 
+      ? filteredFamilyMembers.filter(m => selectedMembers.includes(m.id))
+      : filteredFamilyMembers;
+    
+    return [
+      ...membersToShow,
+      { id: 'family-unassigned', name: t('family') || 'Family', color: '#64748b' }
+    ];
+  }, [filteredFamilyMembers, selectedMembers, t]);
 
   const eventsByDayAndMember = useMemo(() => {
     const grouped = {}; // For single-day events
@@ -221,7 +228,7 @@ export default function ResourceCalendar({ events, familyMembers, onEventClick, 
 
   return (
     <Card className="shadow-sm border border-gray-200/60 bg-white flex flex-col h-full">
-      <CardContent className="p-0 flex-1 overflow-auto flex flex-col">
+      <CardContent className="p-0 flex-1 overflow-auto flex flex-col min-h-0">
         {/* Header row - Simple 8-column responsive grid */}
         <div className="grid grid-cols-8 border-b border-gray-200/60 bg-gray-50/30 flex-shrink-0 sticky top-0 z-20">
           <div className="border-r border-gray-200/60 p-2"></div>

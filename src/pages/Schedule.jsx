@@ -806,6 +806,7 @@ export default function Schedule() {
         <ResourceCalendar
           events={filteredEvents}
           familyMembers={familyMembers}
+          selectedMembers={selectedMembers}
           onEventClick={handleEventClick}
           onTimeSlotClick={handleTimeSlotClick}
           initialDate={currentViewDate}
