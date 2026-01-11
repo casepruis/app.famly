@@ -1,3 +1,5 @@
+console.log("📦 Schedule module evaluated");
+
 // Helper to trigger a push notification via the service worker
 async function triggerPushNotification({ title, body, url }) {
   if ('Notification' in window && Notification.permission === 'granted') {
@@ -239,14 +241,20 @@ export default function Schedule() {
     setIsFullscreen(false);
   }, [location.pathname]);
 
+  const didInitRef = useRef(false);
+
   useEffect(() => {
+    // ❌ Never redirect from inside Schedule
     if (user && !user.family_id) {
-      navigate(createPageUrl("Index"));
       return;
     }
 
-    // Load user preferences from /users/me
-    const loadPreferences = async () => {
+    // ✅ Run this logic only once on initial mount
+    if (didInitRef.current) return;
+    didInitRef.current = true;
+
+    // Load user preferences
+    (async () => {
       try {
         const response = await fetch('/api/users/me', {
           headers: {
@@ -267,8 +275,7 @@ export default function Schedule() {
       } catch (error) {
         console.warn("[Schedule] Could not load user preferences:", error);
       }
-    };
-    loadPreferences();
+    })();
 
     const handleAction = (event) => {
       const action = event.detail.action;
@@ -283,20 +290,34 @@ export default function Schedule() {
 
     window.addEventListener("actionTriggered", handleAction);
 
+    // const action = searchParams.get("action");
+    // if (action === "new") {
+    //   setSelectedEvent(null);
+    //   setSelectedTimeSlot(null);
+    //   setIsEventDialogOpen(true);
+    //   setSearchParams({});
+    // } else if (action === "tour") {
+    //   setRunTour(true);
+    //   setSearchParams({});
+    // }
+
     const action = searchParams.get("action");
     if (action === "new") {
       setSelectedEvent(null);
       setSelectedTimeSlot(null);
       setIsEventDialogOpen(true);
-      setSearchParams({});
     } else if (action === "tour") {
       setRunTour(true);
-      setSearchParams({});
     }
 
-    return () => window.removeEventListener("actionTriggered", handleAction);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams, user]);
+    if (action) {
+      navigate(location.pathname, { replace: true });
+    }
+
+    return () => {
+      window.removeEventListener("actionTriggered", handleAction);
+    };
+  }, []);
 
   // Memoize header actions JSX to prevent infinite loop
   const headerActionsJSX = useMemo(() => (
@@ -369,9 +390,10 @@ export default function Schedule() {
   ), [calendarView, currentWeek, isPickerOpen, locale, t, isMembersSidebarOpen, dashboardFavorite, navigateWeek, goToToday, handleDateSelect, handleViewChange, handleDashboardFavoriteToggle, toggleFullscreen]);
 
   // Set header actions only when JSX changes
-  // Don't cleanup on unmount - let next page set its own actions
+  // Clean up on unmount to prevent stale actions in other pages
   useEffect(() => {
     setHeaderActions(headerActionsJSX);
+    return () => setHeaderActions(null);
   }, [headerActionsJSX, setHeaderActions]);
 
 
@@ -803,6 +825,7 @@ export default function Schedule() {
     }
   });
 
+  
   const CalendarViews = () => (
     <>
       {calendarView === "paper" ? (
@@ -882,7 +905,7 @@ export default function Schedule() {
   }
 
   return (
-    <div className="p-4 sm:p-6 h-full flex flex-col relative">
+    <div className="p-4 sm:p-6 h-full flex flex-col relative" onClick={() => console.log("📌 Schedule received click")}>
       <Joyride steps={scheduleTourSteps} run={runTour} onComplete={handleTourComplete} />
 
       {/* AI Processing Overlay */}
