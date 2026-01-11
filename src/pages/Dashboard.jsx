@@ -62,7 +62,7 @@ import { useToast } from "@/components/ui/use-toast";
 import AIInsights from "../components/dashboard/AIInsights";
 import UpcomingEvents from "../components/dashboard/UpcomingEvents";
 import UpcomingTasks from "../components/dashboard/UpcomingTasks";
-import WeeklySchedulePreview from "../components/dashboard/WeeklySchedulePreview";
+import ActionableEmails from "../components/dashboard/ActionableEmails";
 import PaperWeeklyCalendar from "../components/schedule/PaperWeeklyCalendar";
 import ResourceCalendar from "../components/schedule/ResourceCalendar";
 import EventDialog from "@/components/schedule/EventDialog";
@@ -70,7 +70,6 @@ import AIReviewDialog from "@/components/schedule/AIReviewDialog";
 import { ScheduleEvent } from "@/api/entities";
 import Joyride from "../components/common/Joyride";
 import FunFactCard from "../components/dashboard/FunFactCard";
-import InsightDebugPanel from "../components/InsightDebugPanel";
 
 const tourSteps = (t) => [
     { target: '#weekly-schedule-preview', title: t('weeklySchedule') || 'Weekly Schedule', content: t('tour_weeklySchedule_content') || 'Get a quick overview of your family\'s week at a glance. Click to navigate to the full schedule.' },
@@ -91,7 +90,7 @@ export default function Dashboard() {
   const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false);
   const [selectedTimeSlot, setSelectedTimeSlot] = useState(null);
   const [isCreatingEvent, setIsCreatingEvent] = useState(false);
-  const [favoriteView, setFavoriteView] = useState(null);
+  const [favoriteView, setFavoriteView] = useState('paper'); // Default to paper view
   const navigate = useNavigate();
   const { t, currentLanguage } = useLanguage();
   const { toast } = useToast();
@@ -99,21 +98,22 @@ export default function Dashboard() {
 
   // Load user's favorite dashboard view
   useEffect(() => {
+    if (!user) return;
+    
     console.log('🔍 [Dashboard] User data:', user);
-    console.log('🔍 [Dashboard] User keys:', user ? Object.keys(user) : 'no user');
     console.log('🔍 [Dashboard] Favorite view from user:', user?.dashboard_favorite_view);
-    console.log('🔍 [Dashboard] Current favoriteView state:', favoriteView);
-    if (user?.dashboard_favorite_view) {
+    
+    if (user.dashboard_favorite_view) {
       // Map database values to UI values: "weekly" DB -> "paper" UI, "resource" stays "resource"
       const uiView = user.dashboard_favorite_view === 'weekly' ? 'paper' : user.dashboard_favorite_view;
       setFavoriteView(uiView);
       console.log('🔍 [Dashboard] Set favoriteView to:', uiView, '(from DB value:', user.dashboard_favorite_view, ')');
     } else {
-      console.log('🔍 [Dashboard] No favorite view in user data - using default WeeklySchedulePreview');
-      // Optionally default to 'paper' instead of null
-      // setFavoriteView('paper');
+      // Default to paper view if no preference is set
+      setFavoriteView('paper');
+      console.log('🔍 [Dashboard] No favorite view - defaulting to paper');
     }
-  }, [user, favoriteView]);
+  }, [user]);
 
   // Add retry logic with exponential backoff
   const withRetry = async (fn, maxRetries = 3, baseDelay = 1000) => {
@@ -420,31 +420,39 @@ export default function Dashboard() {
       />
       
       <div className="grid lg:grid-cols-4 gap-6">
-        <motion.div id="weekly-schedule-preview" className="lg:col-span-2" initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 }}>
-          {favoriteView === 'resource' ? (
-            <ResourceCalendar
-              events={events}
-              familyMembers={familyMembers}
-              onEventClick={handleEventClick}
-              onTimeSlotClick={(date, hour, memberId) => setSelectedTimeSlot({ date, hour, memberId })}
-            />
-          ) : (
-            <PaperWeeklyCalendar
-              events={events}
-              familyMembers={familyMembers}
-              onEventClick={handleEventClick}
-              onTimeSlotClick={(date, hour) => setSelectedTimeSlot({ date, hour })}
-              initialDate={new Date()}
-            />
-          )}
+        <motion.div id="weekly-schedule-preview" className="lg:col-span-2 flex flex-col min-h-[500px]" initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 }}>
+          <div className="flex-1 flex flex-col h-full">
+            {favoriteView === 'resource' ? (
+              <ResourceCalendar
+                events={events}
+                familyMembers={familyMembers}
+                onEventClick={handleEventClick}
+                onTimeSlotClick={(date, hour, memberId) => setSelectedTimeSlot({ date, hour, memberId })}
+              />
+            ) : (
+              <PaperWeeklyCalendar
+                events={events}
+                familyMembers={familyMembers}
+                onEventClick={handleEventClick}
+                onTimeSlotClick={(date, hour) => setSelectedTimeSlot({ date, hour })}
+                initialDate={new Date()}
+              />
+            )}
+          </div>
         </motion.div>
         <motion.div id="upcoming-events-card" className="lg:col-span-1" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, delay: 0.2 }}>
           <UpcomingEvents events={upcomingEvents} familyMembers={familyMembers} />
         </motion.div>
-        <motion.div id="upcoming-tasks-card" className="lg:col-span-1" initial={{ opacity: 0, x: 0 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, delay: 0.3 }}>
-          <UpcomingTasks tasks={upcomingTasks} familyMembers={familyMembers} />
+        <motion.div className="lg:col-span-1 space-y-6" initial={{ opacity: 0, x: 0 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, delay: 0.3 }}>
+          <div id="upcoming-tasks-card">
+            <UpcomingTasks tasks={upcomingTasks} familyMembers={familyMembers} />
+          </div>
+          <div id="actionable-emails-card">
+            <ActionableEmails />
+          </div>
         </motion.div>
       </div>
+      
       {/* <div className="grid lg:grid-cols-2 gap-6">
         <motion.div id="ai-insights-card" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, delay: 0.4 }}>
           <AIInsights tasks={tasks} events={events} familyMembers={familyMembers} />
@@ -453,9 +461,6 @@ export default function Dashboard() {
           <FunFactCard />
         </motion.div>
       </div> */}
-      
-      {/* Temporary debug panel for testing insight tracking */}
-      <InsightDebugPanel />
     </div>
   );
 }

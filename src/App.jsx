@@ -11,8 +11,8 @@ import Index from '@/pages/Index';
 import RequireAuth from '@/pages/RequireAuth';
 import SignIn from '@/pages/SignIn';
 import SignUp from '@/pages/SignUp';
-// import Dashboard from '@/pages/Dashboard';  // Original
-import Dashboard from '@/pages/DashboardNew';  // Testing unified UX
+import Dashboard from '@/pages/Dashboard';  // Using updated Dashboard with PaperWeeklyCalendar
+// import Dashboard from '@/pages/DashboardNew';  // Old - was using WeeklySchedulePreview
 import FamilySetup from '@/pages/FamilySetup';
 import Schedule from '@/pages/Schedule';
 import Tasks from '@/pages/Tasks';

@@ -509,7 +509,7 @@ const translations = {
 
     // Dashboard widgets
     dashboardWidgets: {
-      actionableEmails: 'Te verwerken e-mails',
+      actionableEmails: 'E-mails',
       viewAll: 'Alles bekijken',
       noActionableEmails: 'Alles verwerkt!',
       autoScanActive: 'Auto-scan is actief',

@@ -54,26 +54,17 @@ const PaperEventCard = ({ event, onEventClick, familyMembers }) => {
             className="group pt-4 pb-1 px-2 cursor-pointer hover:bg-gray-50 transition-colors border-b border-gray-100"
             onClick={(e) => { e.stopPropagation(); onEventClick(event); }}
         >
-            <div className="flex items-start gap-2">
-                {/* Desktop: Small dot */}
-                <div 
-                    className="hidden md:block w-2 h-2 rounded-full flex-shrink-0 mt-1" 
-                    style={{ backgroundColor: assigneeInfo.color }}
-                />
-                
-                {/* Title with colored first letter on mobile */}
-                <div className="flex-1 min-w-0">
-                    <div className="text-sm text-gray-900 leading-snug">
+            <div className="flex items-start">
+                {/* Title with colored first letter */}
+                <div className="flex-1 min-w-0 pr-2">
+                    <div className="text-sm lg:text-xs leading-snug truncate">
                         {shortTitle && (
                             <>
-                                <span className="md:hidden font-medium" style={{ color: assigneeInfo.color }}>
+                                <span className="font-medium" style={{ color: assigneeInfo.color }}>
                                     {shortTitle.charAt(0)}
                                 </span>
-                                <span className="md:hidden">
+                                <span className="text-gray-900">
                                     {shortTitle.slice(1)}
-                                </span>
-                                <span className="hidden md:inline">
-                                    {shortTitle}
                                 </span>
                             </>
                         )}
