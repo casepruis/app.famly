@@ -55,26 +55,28 @@ const PaperEventCard = ({ event, onEventClick, familyMembers }) => {
             onClick={(e) => { e.stopPropagation(); onEventClick(event); }}
         >
             <div className="flex items-start gap-2">
-                {/* Mobile: First letter in colored circle, Desktop: Small dot */}
-                <div className="flex-shrink-0">
-                    {/* Mobile - colored letter */}
-                    <div 
-                        className="md:hidden w-5 h-5 rounded-full flex items-center justify-center text-xs font-medium text-white"
-                        style={{ backgroundColor: assigneeInfo.color }}
-                    >
-                        {firstLetter}
-                    </div>
-                    {/* Desktop - small dot */}
-                    <div 
-                        className="hidden md:block w-2 h-2 rounded-full mt-1" 
-                        style={{ backgroundColor: assigneeInfo.color }}
-                    />
-                </div>
+                {/* Desktop: Small dot */}
+                <div 
+                    className="hidden md:block w-2 h-2 rounded-full flex-shrink-0 mt-1" 
+                    style={{ backgroundColor: assigneeInfo.color }}
+                />
                 
-                {/* Title only */}
+                {/* Title with colored first letter on mobile */}
                 <div className="flex-1 min-w-0">
                     <div className="text-sm text-gray-900 leading-snug">
-                        {shortTitle}
+                        {shortTitle && (
+                            <>
+                                <span className="md:hidden font-medium" style={{ color: assigneeInfo.color }}>
+                                    {shortTitle.charAt(0)}
+                                </span>
+                                <span className="md:hidden">
+                                    {shortTitle.slice(1)}
+                                </span>
+                                <span className="hidden md:inline">
+                                    {shortTitle}
+                                </span>
+                            </>
+                        )}
                     </div>
                 </div>
             </div>

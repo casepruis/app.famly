@@ -380,9 +380,6 @@ export default function Schedule() {
               <DropdownMenuRadioItem value="paper">
                 {t('weekly') || 'Weekly'}
               </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="weekly">
-                {t('detailed') || 'Detailed'}
-              </DropdownMenuRadioItem>
               <DropdownMenuRadioItem value="resource">
                 {t('byMember') || 'By Member'}
               </DropdownMenuRadioItem>
@@ -911,14 +908,6 @@ export default function Schedule() {
                 {t("weekly") || "Weekly"}
               </Button>
               <Button 
-                variant={calendarView === "weekly" ? "default" : "ghost"} 
-                size="sm" 
-                onClick={() => handleViewChange("weekly")}
-              >
-                <CalendarDays className="h-4 w-4 mr-1" />
-                {t("detailed") || "Detailed"}
-              </Button>
-              <Button 
                 variant={calendarView === "resource" ? "default" : "ghost"} 
                 size="sm" 
                 onClick={() => handleViewChange("resource")}
@@ -974,12 +963,6 @@ export default function Schedule() {
             <CalendarViews />
           </div>
         </div>
-
-        {calendarView !== 'paper' && (
-          <div id="schedule-sidebar" className="w-full lg:w-72 flex-shrink-0">
-            <ScheduleSidebar todayEvents={todayEvents} />
-          </div>
-        )}
       </div>
 
       <EventDialog

@@ -11,7 +11,7 @@ import { useLanguage } from "@/components/common/LanguageProvider";
 
 const locales = { nl, es, fr, de, it, pt, en: undefined };
 
-// Renamed DetailedEventCard to EventCard and added familyMembers prop as per changes
+// Minimal event card with just short title and colored first letter
 const EventCard = ({ event, onEventClick, familyMembers }) => {
     // Ensure event.originalEvent exists before proceeding
     if (!event.originalEvent?.start_time) {
@@ -19,23 +19,37 @@ const EventCard = ({ event, onEventClick, familyMembers }) => {
     }
 
     try {
-        const startTime = parseISO(event.originalEvent.start_time);
+        const getShortTitle = (title) => {
+            if (!title) return '';
+            const words = title.split(' ');
+            const prepositions = ['to', 'van', 'naar', 'for', 'met', 'with'];
+            for (let i = 0; i < words.length - 1; i++) {
+                if (prepositions.includes(words[i].toLowerCase())) {
+                    return words.slice(i + 1, i + 3).join(' ');
+                }
+            }
+            return words.slice(0, 2).join(' ');
+        };
+
+        const shortTitle = getShortTitle(event.originalEvent.short_title || event.originalEvent.title || '');
         
         return (
             <div
-                className="rounded p-1.5 pt-3 mb-1 cursor-pointer hover:shadow-sm transition-all bg-white/90 border-l-2 border-b border-b-gray-100"
-                style={{ borderLeftColor: event.assigneeColor || '#9ca3af' }}
+                className="pt-3 pb-1 px-2 mb-1 cursor-pointer hover:bg-gray-50 transition-colors border-b border-gray-100"
                 onClick={(e) => { e.stopPropagation(); onEventClick(event.originalEvent); }}
             >
-                <div className="text-xs font-semibold text-gray-800 leading-tight whitespace-normal">
-                    {event.originalEvent.short_title || event.originalEvent.title || 'Untitled Event'}
+                <div className="text-sm text-gray-900 leading-snug">
+                    {shortTitle && (
+                        <>
+                            <span className="font-medium" style={{ color: event.assigneeColor || '#9ca3af' }}>
+                                {shortTitle.charAt(0)}
+                            </span>
+                            <span>
+                                {shortTitle.slice(1)}
+                            </span>
+                        </>
+                    )}
                 </div>
-                <div className="text-[11px] text-gray-600">
-                    {format(startTime, 'HH:mm')}
-                </div>
-                {/* Potential area for inline datetime editing features
-                    The 'familyMembers' prop is now available here if needed for editing context.
-                */}
             </div>
         );
     } catch (error) {
@@ -236,12 +250,12 @@ export default function ResourceCalendar({ events, familyMembers, onEventClick, 
       <CardContent className="p-0 flex-1 overflow-hidden">
         <div className="h-full flex flex-col">
           {/* Header row - Fixed widths using CSS Grid */}
-          <div className="grid grid-cols-[64px_1fr_1fr_1fr_1fr_1fr_1fr_1fr] border-b border-famly-accent bg-gray-50/50 flex-shrink-0">
-            <div className="border-r border-famly-accent"></div>
+          <div className="grid grid-cols-[64px_1fr_1fr_1fr_1fr_1fr_1fr_1fr] border-b border-gray-200/60 bg-gray-50/30 flex-shrink-0">
+            <div className="border-r border-gray-200/60"></div>
             {weekDays.map(day => {
               const isTodayResult = isToday(day);
               return (
-                <div key={format(day, 'yyyy-MM-dd')} className={`p-1 text-center border-r border-famly-accent ${isTodayResult ? 'bg-blue-50' : ''}`}>
+                <div key={format(day, 'yyyy-MM-dd')} className={`p-1 text-center border-r border-gray-200/60 ${isTodayResult ? 'bg-blue-50' : ''}`}>
                   <div className={`text-[10px] font-medium ${isTodayResult ? 'text-blue-600' : 'text-gray-600'}`}>{format(day, 'E', { locale })}</div>
                   <div className={`text-sm font-light ${isTodayResult ? 'text-blue-700' : 'text-gray-800'}`}>{format(day, 'd')}.</div>
                 </div>
@@ -289,10 +303,10 @@ export default function ResourceCalendar({ events, familyMembers, onEventClick, 
                   
                   {/* Regular grid for single-day events */}
                   <div 
-                    className="grid grid-cols-[64px_1fr_1fr_1fr_1fr_1fr_1fr_1fr] border-b border-gray-200 h-full" 
+                    className="grid grid-cols-[64px_1fr_1fr_1fr_1fr_1fr_1fr_1fr] border-b border-gray-100 h-full" 
                     style={{ paddingTop: `${multiDayEventsForMember.length * 28 + (multiDayEventsForMember.length > 0 ? 16 : 0)}px` }}
                   >
-                    <div className="border-r border-famly-accent bg-gray-50/30 p-1 flex items-start pt-2">
+                    <div className="border-r border-gray-200/60 bg-gray-50/30 p-1 flex items-start pt-2">
                       <div className="flex items-center gap-1">
                         <div className="w-2 h-2 rounded-full" style={{ backgroundColor: member.color }}/>
                         <span className="text-xs font-medium text-gray-700 truncate">{member.name}</span>
@@ -306,7 +320,7 @@ export default function ResourceCalendar({ events, familyMembers, onEventClick, 
                       return (
                         <div 
                           key={dayKey} 
-                          className={`border-r border-famly-accent p-1 hover:bg-gray-50/50 cursor-pointer transition-colors overflow-hidden ${isTodayResult ? 'bg-blue-50/30' : ''}`}
+                          className={`border-r border-gray-200/60 p-1 hover:bg-gray-50/50 cursor-pointer transition-colors overflow-hidden ${isTodayResult ? 'bg-blue-50/30' : ''}`}
                           onClick={() => onTimeSlotClick(day, 9, member.id === 'family-unassigned' ? null : member.id)}
                         >
                             {/* Implementation of the outline starts here */}
