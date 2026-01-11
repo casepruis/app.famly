@@ -159,7 +159,10 @@ export default function ResourceCalendar({ events, familyMembers, onEventClick, 
           const primaryMemberId = event.family_member_ids[0];
           const member = filteredFamilyMembers.find(m => m.id === primaryMemberId);
           if (member) {
+            console.log(`📅 Event "${event.title}" assigned to primary member: ${member.name} (ID: ${primaryMemberId})`);
             processEventForMember(primaryMemberId, member.color);
+          } else {
+            console.warn(`⚠️ Event "${event.title}" has primary member ID ${primaryMemberId} but member not found in filteredFamilyMembers`);
           }
         } else {
           processEventForMember('family-unassigned', '#64748b');
@@ -218,109 +221,70 @@ export default function ResourceCalendar({ events, familyMembers, onEventClick, 
 
   return (
     <Card className="shadow-sm border border-gray-200/60 bg-white flex flex-col h-full">
-      <CardContent className="p-0 flex-1 overflow-hidden flex flex-col">
-        <div className="flex-1 flex flex-col min-h-0">
-          {/* Header row - Fixed widths using CSS Grid */}
-          <div className="grid grid-cols-[80px_repeat(7,minmax(100px,1fr))] border-b border-gray-200/60 bg-gray-50/30 flex-shrink-0 min-w-min">
-            <div className="border-r border-gray-200/60"></div>
-            {weekDays.map(day => {
-              const isTodayResult = isToday(day);
-              return (
-                <div key={format(day, 'yyyy-MM-dd')} className={`p-1 text-center border-r border-gray-200/60 ${isTodayResult ? 'bg-blue-50' : ''}`}>
-                  <div className={`text-[10px] font-medium ${isTodayResult ? 'text-blue-600' : 'text-gray-600'}`}>{format(day, 'E', { locale })}</div>
-                  <div className={`text-sm font-light ${isTodayResult ? 'text-blue-700' : 'text-gray-800'}`}>{format(day, 'd')}.</div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Member rows - Matching grid structure */}
-          <div className="flex-1 overflow-y-auto overflow-x-auto min-w-min">
-            {rows.map(member => {
-              const rowHeight = getRowHeight(member.id, eventsByDayAndMember.multiDayEventsByMember);
-              const multiDayEventsForMember = Object.values(eventsByDayAndMember.multiDayEventsByMember)
-                .flatMap(dayData => dayData[member.id] || [])
-                .filter((event, index, self) => 
-                    index === self.findIndex((e) => e.originalEvent.id === event.originalEvent.id)
-                );
-              
-              return (
-                <div key={member.id} className="relative" style={{ height: `${rowHeight}px` }}>
-                  {/* Multi-day events overlay for this member */}
-                  <div className="absolute inset-0 pointer-events-none z-10">
-                    {multiDayEventsForMember.map((event, index) => (
-                      <div
-                        key={`multi-${event.originalEvent.id}-${member.id}`}
-                        className="absolute bg-blue-100 border border-blue-300 rounded p-1 cursor-pointer pointer-events-auto hover:bg-blue-200 transition-colors"
-                        style={{
-                          // Updated to match 80px member name column width
-                          left: `calc(80px + ((100% - 80px) / 7 * ${event._spanStart}))`,
-                          width: `calc(((100% - 80px) / 7 * ${event._spanLength}))`,
-                          top: `${index * 28 + 8}px`,
-                          height: '24px',
-                          borderLeftColor: event.assigneeColor,
-                          zIndex: 20
-                        }}
-                        onClick={(e) => { e.stopPropagation(); onEventClick(event.originalEvent); }}
-                      >
-                        <div className="text-xs font-semibold truncate" style={{ color: event.assigneeColor }}>
-                          {event.originalEvent.short_title || event.originalEvent.title || 'Untitled Event'}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  
-                  {/* Regular grid for single-day events */}
-                  <div 
-                    className="grid grid-cols-[80px_repeat(7,minmax(100px,1fr))] border-b border-gray-100 min-w-min" 
-                    style={{ minHeight: '120px', paddingTop: `${multiDayEventsForMember.length * 28 + (multiDayEventsForMember.length > 0 ? 16 : 0)}px` }}
-                  >
-                    {/* Member name cell */}
-                    <div className="border-r border-gray-200/60 bg-gray-50/30 p-2 flex items-center">
-                      <div className="w-full">
-                        <div 
-                          className="inline-block px-2 py-0.5 rounded" 
-                          style={{ backgroundColor: `${member.color}15` }}
-                        >
-                          <span className="text-xs text-gray-700 font-medium">{member.name}</span>
-                        </div>
-                      </div>
-                    </div>
-                    {weekDays.map(day => {
-                      const dayKey = format(day, 'yyyy-MM-dd');
-                      const cellEvents = eventsByDayAndMember.grouped[dayKey]?.[member.id] || [];
-                      const isTodayResult = isToday(day);
-                      
-                      return (
-                        <div 
-                          key={dayKey} 
-                          className={`border-r border-gray-200/60 p-0 hover:bg-gray-50/50 cursor-pointer transition-colors ${isTodayResult ? 'bg-blue-50/30' : ''}`}
-                          onClick={() => onTimeSlotClick(day, 9, member.id === 'family-unassigned' ? null : member.id)}
-                        >
-                          <div className="p-1">
-                            {cellEvents.map((event, index) => (
-                              <EventCard 
-                                key={`${event.originalEvent.id}-${member.id}-${index}`}
-                                event={event} 
-                                onEventClick={onEventClick} 
-                                familyMembers={familyMembers}
-                              />
-                            ))}
-                            {cellEvents.length === 0 && (
-                              <div className="h-full flex items-center justify-center opacity-0 hover:opacity-30 transition-opacity">
-                                <Plus className="w-3 h-3 text-gray-400" />
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+      <CardContent className="p-0 flex-1 overflow-auto flex flex-col">
+        {/* Header row - Simple 8-column responsive grid */}
+        <div className="grid grid-cols-8 border-b border-gray-200/60 bg-gray-50/30 flex-shrink-0 sticky top-0 z-20">
+          <div className="border-r border-gray-200/60 p-2"></div>
+          {weekDays.map(day => {
+            const isTodayResult = isToday(day);
+            return (
+              <div key={format(day, 'yyyy-MM-dd')} className={`p-1 text-center border-r border-gray-200/60 last:border-r-0 ${isTodayResult ? 'bg-blue-50' : ''}`}>
+                <div className={`text-[10px] font-medium ${isTodayResult ? 'text-blue-600' : 'text-gray-600'}`}>{format(day, 'E', { locale })}</div>
+                <div className={`text-sm font-light ${isTodayResult ? 'text-blue-700' : 'text-gray-800'}`}>{format(day, 'd')}.</div>
+              </div>
+            );
+          })}
         </div>
+
+        {/* Member rows - Each row is its own grid */}
+        {rows.map(member => {
+          return (
+            <div key={member.id} className="grid grid-cols-8 border-b border-gray-100 min-h-[120px]">
+              {/* Member name cell */}
+              <div className="border-r border-gray-200/60 bg-gray-50/30 p-2 flex items-start sticky left-0 z-10">
+                <div 
+                  className="inline-block px-2 py-0.5 rounded text-xs font-medium text-gray-700" 
+                  style={{ backgroundColor: `${member.color}15` }}
+                >
+                  {member.name}
+                </div>
+              </div>
+              
+              {/* Day cells - one for each day of the week */}
+              {weekDays.map(day => {
+                const dayKey = format(day, 'yyyy-MM-dd');
+                const cellEvents = eventsByDayAndMember.grouped[dayKey]?.[member.id] || [];
+                const isTodayResult = isToday(day);
+                
+                if (cellEvents.length > 0) {
+                  console.log(`🔍 Rendering ${member.name} on ${dayKey}:`, cellEvents.map(e => e.originalEvent.title));
+                }
+                
+                return (
+                  <div 
+                    key={dayKey} 
+                    className={`border-r border-gray-200/60 last:border-r-0 p-1 hover:bg-gray-50/50 cursor-pointer transition-colors ${isTodayResult ? 'bg-blue-50/30' : ''}`}
+                    onClick={() => onTimeSlotClick(day, 9, member.id === 'family-unassigned' ? null : member.id)}
+                  >
+                    {cellEvents.map((event, index) => (
+                      <EventCard 
+                        key={`${event.originalEvent.id}-${index}`}
+                        event={event} 
+                        onEventClick={onEventClick} 
+                        familyMembers={familyMembers}
+                      />
+                    ))}
+                    {cellEvents.length === 0 && (
+                      <div className="h-full min-h-[100px] flex items-center justify-center opacity-0 hover:opacity-30 transition-opacity">
+                        <Plus className="w-3 h-3 text-gray-400" />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })}
       </CardContent>
     </Card>
   );
