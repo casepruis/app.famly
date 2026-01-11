@@ -190,16 +190,14 @@ export default function Schedule() {
   };
 
   const handleDashboardFavoriteToggle = async () => {
-    const newFavorite = dashboardFavorite === calendarView ? null : calendarView;
-    setDashboardFavorite(newFavorite);
-    console.log('🔍 [Schedule] Setting dashboard favorite:', newFavorite, 'current view:', calendarView);
+    // Simply set current view as favorite (no toggle off - switch to other view to change)
+    setDashboardFavorite(calendarView);
+    console.log('🔍 [Schedule] Setting dashboard favorite:', calendarView);
     try {
-      await User.updateMyUserData({ dashboard_favorite_view: newFavorite });
+      await User.updateMyUserData({ dashboard_favorite_view: calendarView });
       toast({
-        title: newFavorite ? t("dashboardFavoriteSet") || "Dashboard favorite set" : t("dashboardFavoriteRemoved") || "Dashboard favorite removed",
-        description: newFavorite
-          ? `${calendarView === "paper" ? t("weekly") : t("byMember")} view will be used on dashboard`
-          : t("dashboardDefaultView") || "Dashboard will show default view",
+        title: t("dashboardFavoriteSet") || "Dashboard favorite set",
+        description: `${calendarView === "paper" ? t("weekly") : t("byMember")} view will be used on dashboard`,
         duration: 5000
       });
     } catch (error) {
@@ -345,7 +343,7 @@ export default function Schedule() {
             
             <DropdownMenuItem onClick={handleDashboardFavoriteToggle}>
               <Star className={`w-4 h-4 mr-2 ${dashboardFavorite === calendarView ? 'fill-current text-yellow-500' : ''}`} />
-              {dashboardFavorite === calendarView ? t('removeFavorite') || 'Remove Favorite' : t('setAsFavorite') || 'Set as Favorite'}
+              {t('setAsFavorite') || 'Set as Favorite'}
             </DropdownMenuItem>
             
             <DropdownMenuItem onClick={toggleFullscreen}>
