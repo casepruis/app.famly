@@ -23,8 +23,8 @@ const EventCard = ({ event, onEventClick, familyMembers }) => {
         
         return (
             <div
-                className="rounded p-1.5 mb-1 cursor-pointer hover:shadow-sm transition-all bg-white/90 border-l-2"
-                style={{ borderColor: event.assigneeColor || '#9ca3af' }}
+                className="rounded p-1.5 pt-3 mb-1 cursor-pointer hover:shadow-sm transition-all bg-white/90 border-l-2 border-b border-b-gray-100"
+                style={{ borderLeftColor: event.assigneeColor || '#9ca3af' }}
                 onClick={(e) => { e.stopPropagation(); onEventClick(event.originalEvent); }}
             >
                 <div className="text-xs font-semibold text-gray-800 leading-tight whitespace-normal">
@@ -203,7 +203,7 @@ export default function ResourceCalendar({ events, familyMembers, onEventClick, 
   };
 
   return (
-    <Card className="shadow-sm border-famly-accent bg-white flex flex-col">
+    <Card className="shadow-sm border border-gray-200/60 bg-white flex flex-col">
       <CardHeader className="py-3 px-4 flex-shrink-0">
         <div className="flex items-center justify-between">
           <Popover open={isPickerOpen} onOpenChange={setIsPickerOpen}>

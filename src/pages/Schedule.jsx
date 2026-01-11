@@ -167,7 +167,7 @@ export default function Schedule() {
   const [runTour, setRunTour] = useState(false);
   const [reviewData, setReviewData] = useState(null);
   const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false);
-  const [calendarView, setCalendarView] = useState("weekly");
+  const [calendarView, setCalendarView] = useState("paper");
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [dashboardFavorite, setDashboardFavorite] = useState(null);
   const [isMembersSidebarOpen, setIsMembersSidebarOpen] = useState(false);
@@ -864,7 +864,7 @@ export default function Schedule() {
                 onClick={() => handleViewChange("paper")}
               >
                 <CalendarDays className="h-4 w-4 mr-1" />
-                {t("paper") || "Paper"}
+                {t("weekly") || "Weekly"}
               </Button>
               <Button 
                 variant={calendarView === "weekly" ? "default" : "ghost"} 
@@ -872,7 +872,7 @@ export default function Schedule() {
                 onClick={() => handleViewChange("weekly")}
               >
                 <CalendarDays className="h-4 w-4 mr-1" />
-                {t("weekly")}
+                {t("detailed") || "Detailed"}
               </Button>
               <Button 
                 variant={calendarView === "resource" ? "default" : "ghost"} 

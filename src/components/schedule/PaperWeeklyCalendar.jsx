@@ -51,7 +51,7 @@ const PaperEventCard = ({ event, onEventClick, familyMembers }) => {
     
     return (
         <div
-            className="group pt-3 pb-1 px-2 cursor-pointer hover:bg-gray-50 transition-colors border-b border-gray-200"
+            className="group pt-4 pb-1 px-2 cursor-pointer hover:bg-gray-50 transition-colors border-b border-gray-100"
             onClick={(e) => { e.stopPropagation(); onEventClick(event); }}
         >
             <div className="flex items-start gap-2">
@@ -126,7 +126,7 @@ export default function PaperWeeklyCalendar({ events, familyMembers, onEventClic
     }, [events, weekDays]);
 
     return (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-100 flex flex-col h-full overflow-hidden">
+        <div className=\"bg-white rounded-lg shadow-sm border border-gray-200/60 flex flex-col h-full overflow-hidden\">
             {/* Week grid - Paper-like design */}
             <div className="flex-1 overflow-auto">
                 <div className="grid grid-cols-7 h-full">
@@ -138,7 +138,7 @@ export default function PaperWeeklyCalendar({ events, familyMembers, onEventClic
                         return (
                             <div 
                                 key={dayKey} 
-                                className={`border-r border-gray-100 last:border-r-0 flex flex-col min-w-0 overflow-hidden ${isToday ? 'bg-blue-50/20' : ''}`}
+                                className={`border-r border-gray-200/60 last:border-r-0 flex flex-col min-w-0 overflow-hidden ${isToday ? 'bg-blue-50/20' : ''}`}
                             >
                                 {/* Day header - smaller */}
                                 <div className={`px-2 py-1.5 border-b border-gray-100 ${isToday ? 'bg-blue-50/30' : 'bg-gray-50/30'}`}>

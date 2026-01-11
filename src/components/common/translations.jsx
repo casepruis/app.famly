@@ -35,6 +35,7 @@ const translations = {
     autoScanActive: 'Auto-scan active',
     showPending: 'Show Pending',
     showDismissed: 'Show Dismissed',
+    detailed: 'Detailed',
     
     // Dashboard widgets
     dashboardWidgets: {
@@ -504,7 +505,8 @@ const translations = {
     autoScanActive: 'Auto-scan actief',
     showPending: 'Te verwerken tonen',
     showDismissed: 'Afgewezen tonen',
-    
+    detailed: 'Gedetailleerd',
+
     // Dashboard widgets
     dashboardWidgets: {
       actionableEmails: 'Te verwerken e-mails',
