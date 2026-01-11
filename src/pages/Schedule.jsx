@@ -55,7 +55,7 @@ import {
   parseISO, startOfDay, endOfDay, startOfWeek, format
 } from "date-fns";
 import { nl, es, fr, de, it, pt } from 'date-fns/locale';
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { useFamilyData } from "@/hooks/FamilyDataContext";
 import { createPageUrl } from "@/utils";
 import { useLanguage } from "@/components/common/LanguageProvider";
@@ -156,7 +156,7 @@ export default function Schedule() {
   });
   const { user, family, members: familyMembers, events, isLoading, error } = useFamilyData();
   const { setHeaderActions } = useHeaderActions();
-  // Removed useEventWebSocket(reload) - FamilyDataContext handles WebSocket updates
+  // WebSocket updates handled by FamilyDataContext
   const [selectedMembers, setSelectedMembers] = useState([]);
   const [isEventDialogOpen, setIsEventDialogOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
@@ -175,6 +175,7 @@ export default function Schedule() {
   const familyId = user?.family_id;
   
   const navigate = useNavigate();
+  const location = useLocation();
   const { t, currentLanguage } = useLanguage();
   const locale = useMemo(() => ({ nl, es, fr, de, it, pt, en: undefined })[currentLanguage] || undefined, [currentLanguage]);
   const { toast } = useToast();
@@ -226,6 +227,11 @@ export default function Schedule() {
       console.error("Failed to save dashboard favorite:", error);
     }
   };
+
+  // Force fullscreen off when navigating away to prevent overlay trap
+  useEffect(() => {
+    setIsFullscreen(false);
+  }, [location.pathname]);
 
   useEffect(() => {
     if (user && !user.family_id) {
@@ -357,9 +363,9 @@ export default function Schedule() {
   ), [calendarView, currentWeek, isPickerOpen, locale, t, isMembersSidebarOpen, dashboardFavorite, navigateWeek, goToToday, handleDateSelect, handleViewChange, handleDashboardFavoriteToggle, toggleFullscreen]);
 
   // Set header actions only when JSX changes
+  // Don't cleanup on unmount - let next page set its own actions
   useEffect(() => {
     setHeaderActions(headerActionsJSX);
-    return () => setHeaderActions(null);
   }, [headerActionsJSX, setHeaderActions]);
 
 
