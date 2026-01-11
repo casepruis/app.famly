@@ -33,7 +33,7 @@ import {
   Lightbulb,
   Mail
 } from "lucide-react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, Outlet } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { LanguageProvider, useLanguage } from "@/components/common/LanguageProvider";
 import { Button } from "@/components/ui/button";
@@ -134,7 +134,7 @@ function UserAvatar({ user, family }) {
   );
 }
 
-function LayoutContent({ children, currentPageName }) {
+function LayoutContent({ currentPageName }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { t } = useLanguage();
@@ -873,7 +873,7 @@ function LayoutContent({ children, currentPageName }) {
               setHeaderActions: setCustomHeaderActions,
               setHeaderInfo: setCustomHeaderInfo
             }}>
-              {children}
+              <Outlet />
             </HeaderActionsContext.Provider>
           </div>
         </main>
@@ -884,10 +884,10 @@ function LayoutContent({ children, currentPageName }) {
   );
 }
 
-export default function Layout({ children, currentPageName }) {
+export default function Layout({ currentPageName }) {
   return (
     <LanguageProvider>
-      <LayoutContent children={children} currentPageName={currentPageName} />
+      <LayoutContent currentPageName={currentPageName} />
     </LanguageProvider>
   );
 }

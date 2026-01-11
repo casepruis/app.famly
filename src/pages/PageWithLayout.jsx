@@ -7,8 +7,8 @@ function getCurrentPageName(pathname) {
   return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
 }
 
-export default function PageWithLayout({ children }) {
+export default function PageWithLayout() {
   const location = useLocation();
   const currentPageName = getCurrentPageName(location.pathname);
-  return <Layout currentPageName={currentPageName}>{children}</Layout>;
+  return <Layout currentPageName={currentPageName} />;
 }

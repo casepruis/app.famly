@@ -41,28 +41,35 @@ function App() {
     <LanguageProvider>
       <FamilyDataProvider>
         <Routes>
-          <Route path="/" element={<PageWithLayout><Index /></PageWithLayout>} />
+          <Route path="/" element={<PageWithLayout />}>
+            <Route index element={<Index />} />
+          </Route>
           <Route path="/index" element={<Navigate to="/" replace />} />
           <Route path="/signin" element={<SignIn />} />
           <Route path="/signup" element={<SignUp />} />
-          <Route path="/dashboard" element={<RequireAuth><PageWithLayout><Dashboard /></PageWithLayout></RequireAuth>} />
-          <Route path="/familysetup" element={<RequireAuth><PageWithLayout><FamilySetup /></PageWithLayout></RequireAuth>} />
-          <Route path="/schedule" element={<RequireAuth><PageWithLayout><Schedule /></PageWithLayout></RequireAuth>} />
-          <Route path="/tasks" element={<RequireAuth><PageWithLayout><Tasks /></PageWithLayout></RequireAuth>} />
-          <Route path="/events" element={<RequireAuth><PageWithLayout><Events /></PageWithLayout></RequireAuth>} />
-          <Route path="/wishlist" element={<RequireAuth><PageWithLayout><Wishlist /></PageWithLayout></RequireAuth>} />
-          <Route path="/familymembers" element={<RequireAuth><PageWithLayout><FamilyMembers /></PageWithLayout></RequireAuth>} />
-          <Route path="/member/:id" element={<RequireAuth><PageWithLayout><FamilyMemberPage /></PageWithLayout></RequireAuth>} />
-          <Route path="/connectors" element={<RequireAuth><PageWithLayout><Connectors /></PageWithLayout></RequireAuth>} />
-          <Route path="/chat" element={<RequireAuth><PageWithLayout><Chat /></PageWithLayout></RequireAuth>} />
-          <Route path="/aiassistant" element={<RequireAuth><PageWithLayout><AIAssistant /></PageWithLayout></RequireAuth>} />
-          <Route path="/emailinbox" element={<RequireAuth><PageWithLayout><EmailInbox /></PageWithLayout></RequireAuth>} />
-          <Route path="/insights" element={<RequireAuth><PageWithLayout><Insights /></PageWithLayout></RequireAuth>} />
-          <Route path="/debug" element={<RequireAuth><PageWithLayout><Debug /></PageWithLayout></RequireAuth>} />
-          <Route path="/admin" element={<RequireAuth><PageWithLayout><Admin /></PageWithLayout></RequireAuth>} />
-          <Route path="/platformadmin" element={<RequireAuth><PageWithLayout><PlatformAdmin /></PageWithLayout></RequireAuth>} />
-          <Route path="/datacleanup" element={<RequireAuth><PageWithLayout><DataCleanup /></PageWithLayout></RequireAuth>} />
-          <Route path="/databaserecovery" element={<RequireAuth><PageWithLayout><DatabaseRecovery /></PageWithLayout></RequireAuth>} />
+          
+          {/* Protected routes with layout */}
+          <Route element={<RequireAuth><PageWithLayout /></RequireAuth>}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/familysetup" element={<FamilySetup />} />
+            <Route path="/schedule" element={<Schedule />} />
+            <Route path="/tasks" element={<Tasks />} />
+            <Route path="/events" element={<Events />} />
+            <Route path="/wishlist" element={<Wishlist />} />
+            <Route path="/familymembers" element={<FamilyMembers />} />
+            <Route path="/member/:id" element={<FamilyMemberPage />} />
+            <Route path="/connectors" element={<Connectors />} />
+            <Route path="/chat" element={<Chat />} />
+            <Route path="/aiassistant" element={<AIAssistant />} />
+            <Route path="/emailinbox" element={<EmailInbox />} />
+            <Route path="/insights" element={<Insights />} />
+            <Route path="/debug" element={<Debug />} />
+            <Route path="/admin" element={<Admin />} />
+            <Route path="/platformadmin" element={<PlatformAdmin />} />
+            <Route path="/datacleanup" element={<DataCleanup />} />
+            <Route path="/databaserecovery" element={<DatabaseRecovery />} />
+          </Route>
+          
           <Route path="/reset-password-request" element={<ResetPasswordRequest />} />
           <Route path="/reset-password" element={<ResetPassword />} />
         </Routes>
