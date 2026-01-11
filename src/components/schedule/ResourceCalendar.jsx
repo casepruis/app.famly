@@ -58,7 +58,7 @@ const EventCard = ({ event, onEventClick, familyMembers }) => {
     }
 };
 
-export default function ResourceCalendar({ events, familyMembers, onEventClick, onTimeSlotClick, initialDate }) {
+export default function ResourceCalendar({ events, familyMembers, onEventClick, onTimeSlotClick, initialDate, selectedMembers = [] }) {
   const [currentWeek, setCurrentWeek] = useState(startOfWeek(initialDate || new Date(), { weekStartsOn: 1 }));
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const { t, currentLanguage } = useLanguage();
