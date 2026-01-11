@@ -650,6 +650,14 @@ function LayoutContent({ children, currentPageName }) {
                       <Link to={item.url} className="flex items-center gap-3" id={item.id} onClick={(e) => {
                         console.log('🔍 [Layout] Navigation link clicked:', item.title, item.url);
                         console.log('🔍 [Layout] Current location:', location.pathname);
+                        
+                        // Force navigation if we're on Schedule page
+                        if (location.pathname === '/schedule' && item.url !== '/schedule') {
+                          e.preventDefault();
+                          navigate(item.url);
+                          console.log('🔍 [Layout] Forced navigation via navigate()');
+                        }
+                        
                         // Auto-close sidebar on mobile after navigation
                         if (window.innerWidth < 1024 && state.openMobile) {
                           toggleSidebar();
