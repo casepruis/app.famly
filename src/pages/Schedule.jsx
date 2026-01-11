@@ -836,7 +836,6 @@ export default function Schedule() {
           onTimeSlotClick={handleTimeSlotClick}
           initialDate={currentWeek}
           onNavigate={setCurrentWeek}
-          key={currentWeek.getTime()}
         />
       ) : (
         <ResourceCalendar
@@ -846,7 +845,6 @@ export default function Schedule() {
           onEventClick={handleEventClick}
           onTimeSlotClick={handleTimeSlotClick}
           initialDate={currentViewDate}
-          key={currentViewDate.getTime()}
         />
       )}
     </>
