@@ -47,7 +47,6 @@ const PaperEventCard = ({ event, onEventClick, familyMembers }) => {
     };
     
     const shortTitle = getShortTitle(event.short_title || event.title || '');
-    const firstLetter = assigneeInfo.name.charAt(0).toUpperCase();
     
     return (
         <div
@@ -139,11 +138,13 @@ export default function PaperWeeklyCalendar({ events, familyMembers, onEventClic
                                 </div>
 
                                 {/* Events list */}
-                                <div className="flex-1 overflow-y-auto overflow-x-hidden">
+                                <div 
+                                    className="flex-1 overflow-y-auto overflow-x-hidden cursor-pointer"
+                                    onClick={() => onTimeSlotClick && onTimeSlotClick(day)}
+                                >
                                     {dayEvents.length === 0 ? (
                                         <div 
-                                            className="h-full min-h-[100px] flex items-start pt-3 justify-center cursor-pointer hover:bg-gray-50 transition-colors"
-                                            onClick={() => onTimeSlotClick && onTimeSlotClick(day)}
+                                            className="h-full min-h-[100px] flex items-start pt-3 justify-center hover:bg-gray-50 transition-colors"
                                         >
                                             <span className="text-xs text-gray-200">&nbsp;</span>
                                         </div>

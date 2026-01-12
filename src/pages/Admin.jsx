@@ -227,13 +227,19 @@ export default function Admin() {
 
 
       <Tabs defaultValue="members" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="grid w-full grid-cols-6">
           <TabsTrigger value="members">{t('members') || 'Leden'}</TabsTrigger>
           <TabsTrigger value="invitations">{t('invitations') || 'Uitnodigingen'}</TabsTrigger>
           <TabsTrigger value="subscription">{t('subscription') || 'Abonnement'}</TabsTrigger>
           <TabsTrigger value="settings">{t('settings') || 'Instellingen'}</TabsTrigger>
           <TabsTrigger value="calendar">{t('calendarLinks') || 'Calendar Links'}</TabsTrigger>
+          <TabsTrigger value="datatools">{t('dataTools') || 'Data Tools'}</TabsTrigger>
         </TabsList>
+        
+        <TabsContent value="datatools" className="space-y-4">
+          <DataToolsPanel />
+        </TabsContent>
+        
         <TabsContent value="calendar" className="space-y-4">
           <CalendarSharing family={family} />
         </TabsContent>
@@ -598,4 +604,133 @@ function CalendarSharing({ family }) {
 
 function CalendarIcon(props) {
   return <svg {...props} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>;
+}
+
+// Data Tools Panel Component
+function DataToolsPanel() {
+  const { toast } = useToast();
+  const { t } = useLanguage();
+  const [isRegenerating, setIsRegenerating] = useState(false);
+  const [isMigrating, setIsMigrating] = useState(false);
+
+  const handleRegenerateShortTitles = async () => {
+    if (!window.confirm(t('confirmRegenerateShortTitles') || 'Regenerate all short titles using AI? This will process all events.')) return;
+    
+    setIsRegenerating(true);
+    try {
+      const token = localStorage.getItem('authToken');
+      const response = await fetch('/api/admin/regenerate-short-titles', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!response.ok) throw new Error('Failed to regenerate');
+      
+      const result = await response.json();
+      toast({
+        title: t('regenerationComplete') || 'Regeneration Complete',
+        description: `Updated ${result.updated} events, ${result.failed} failed`,
+        duration: 5000
+      });
+    } catch (error) {
+      toast({
+        title: t('regenerationFailed') || 'Regeneration Failed',
+        description: error.message,
+        variant: 'destructive',
+        duration: 5000
+      });
+    } finally {
+      setIsRegenerating(false);
+    }
+  };
+
+  const handleMigrateRecurringEvents = async () => {
+    if (!window.confirm(t('confirmMigrateRecurring') || 'Migrate recurring events to new pattern system? This will convert bulk events (52 swimming lessons) into efficient master patterns (1 pattern).')) return;
+    
+    setIsMigrating(true);
+    try {
+      const token = localStorage.getItem('authToken');
+      const response = await fetch('/api/admin/migrate-recurring-events', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!response.ok) throw new Error('Failed to migrate');
+      
+      const result = await response.json();
+      toast({
+        title: t('migrationComplete') || 'Migration Complete',
+        description: `Migrated ${result.migrated} series, ${result.errors} errors`,
+        duration: 5000
+      });
+    } catch (error) {
+      toast({
+        title: t('migrationFailed') || 'Migration Failed',
+        description: error.message,
+        variant: 'destructive',
+        duration: 5000
+      });
+    } finally {
+      setIsMigrating(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Settings className="w-5 h-5" />
+            {t('dataTools') || 'Data Tools'}
+          </CardTitle>
+          <p className="text-gray-500 text-sm">{t('dataToolsDesc') || 'Platform admin tools for data management and optimization'}</p>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-start gap-4 p-4 border rounded-lg">
+            <div className="flex-1">
+              <h3 className="font-medium mb-1">{t('regenerateShortTitles') || 'Regenerate Short Titles'}</h3>
+              <p className="text-sm text-gray-600 mb-2">
+                {t('regenerateShortTitlesDesc') || 'Generate AI-powered short titles for all events. For recurring series, only processes 1 master event and updates all occurrences.'}
+              </p>
+              <p className="text-xs text-gray-500">
+                {t('regenerateWarning') || 'This will process ~119 unique events (63 recurring events = 3 series)'}
+              </p>
+            </div>
+            <Button 
+              onClick={handleRegenerateShortTitles} 
+              disabled={isRegenerating}
+              variant="outline"
+            >
+              {isRegenerating ? t('processing') || 'Processing...' : t('regenerate') || 'Regenerate'}
+            </Button>
+          </div>
+
+          <div className="flex items-start gap-4 p-4 border rounded-lg bg-blue-50">
+            <div className="flex-1">
+              <h3 className="font-medium mb-1">{t('migrateRecurringEvents') || 'Migrate Recurring Events'}</h3>
+              <p className="text-sm text-gray-600 mb-2">
+                {t('migrateRecurringDesc') || 'Convert old bulk recurring events (52 individual swimming lessons) to efficient master patterns (1 master + exceptions). This improves performance and editing speed.'}
+              </p>
+              <p className="text-xs text-gray-500">
+                {t('migrateExample') || 'Example: 33 + 17 + 13 events → 3 master patterns'}
+              </p>
+            </div>
+            <Button 
+              onClick={handleMigrateRecurringEvents} 
+              disabled={isMigrating}
+              variant="default"
+            >
+              {isMigrating ? t('migrating') || 'Migrating...' : t('migrate') || 'Migrate'}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
 }

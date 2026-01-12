@@ -35,6 +35,7 @@ export default function PlatformAdmin() {
   const [isLoading, setIsLoading] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
+  const [isRegenerating, setIsRegenerating] = useState(false);
   const [stats, setStats] = useState({
     totalUsers: 0,
     totalFamilies: 0,
@@ -307,6 +308,119 @@ export default function PlatformAdmin() {
         variant: 'destructive',
         duration: 5000 
       });
+    }
+  };
+
+  const handleRegenerateShortTitles = async () => {
+    if (!window.confirm('This will regenerate all event short titles using the improved AI prompt. This may take a few minutes. Continue?')) return;
+
+    setIsRegenerating(true);
+    try {
+      const response = await fetch('/api/admin/regenerate-short-titles', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('famlyai_token')}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error('Regeneration failed');
+      }
+
+      const result = await response.json();
+      
+      toast({
+        title: 'Short Titles Regenerated',
+        description: `Successfully updated ${result.updated} events out of ${result.total_events} total${result.failed > 0 ? ` (${result.failed} failed)` : ''}`,
+        duration: 5000 
+      });
+    } catch (error) {
+      toast({
+        title: 'Regeneration Failed',
+        description: 'Could not regenerate short titles',
+        variant: 'destructive',
+        duration: 5000 
+      });
+    } finally {
+      setIsRegenerating(false);
+    }
+  };
+
+  const [isMigrating, setIsMigrating] = useState(false);
+  const [isFixingIds, setIsFixingIds] = useState(false);
+
+  const handleMigrateRecurringEvents = async () => {
+    if (!window.confirm('This will migrate old bulk recurring events (52 individual swimming lessons) to efficient master patterns (1 master + exceptions). This improves performance and editing speed. Continue?')) return;
+
+    setIsMigrating(true);
+    try {
+      const response = await fetch('/api/admin/migrate-recurring-events', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('famlyai_token')}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error('Migration failed');
+      }
+
+      const result = await response.json();
+      
+      toast({
+        title: 'Migration Complete',
+        description: `Migrated ${result.migrated} series${result.errors > 0 ? `, ${result.errors} errors` : ''}`,
+        duration: 5000 
+      });
+    } catch (error) {
+      toast({
+        title: 'Migration Failed',
+        description: 'Could not migrate recurring events',
+        variant: 'destructive',
+        duration: 5000 
+      });
+    } finally {
+      setIsMigrating(false);
+    }
+  };
+
+  const handleFixRecurringIds = async () => {
+    if (!window.confirm('This will assign recurrence_id to all recurring events that are missing one. This is required before migration. Continue?')) return;
+
+    setIsFixingIds(true);
+    try {
+      const response = await fetch('/api/admin/fix-recurring-event-ids', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('famlyai_token')}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error('Fix failed');
+      }
+
+      const result = await response.json();
+      
+      toast({
+        title: 'Fix Complete',
+        description: result.fixed_count > 0 
+          ? `Fixed ${result.fixed_count} events${result.errors > 0 ? `, ${result.errors} errors` : ''}`
+          : 'All recurring events already have recurrence_id',
+        duration: 5000 
+      });
+    } catch (error) {
+      toast({
+        title: 'Fix Failed',
+        description: 'Could not fix recurring event IDs',
+        variant: 'destructive',
+        duration: 5000 
+      });
+    } finally {
+      setIsFixingIds(false);
     }
   };
 
@@ -588,10 +702,84 @@ export default function PlatformAdmin() {
                 Data Integrity Tools
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-4">
+              <div>
                 <Link to={createPageUrl('DataCleanup')}>
                   <Button variant="outline">Normalize Whitelist Data</Button>
                 </Link>
+              </div>
+              
+              <div>
+                <Button 
+                  variant="outline" 
+                  onClick={handleRegenerateShortTitles}
+                  disabled={isRegenerating}
+                  className="gap-2"
+                >
+                  {isRegenerating ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Regenerating...
+                    </>
+                  ) : (
+                    <>
+                      <DatabaseZap className="w-4 h-4" />
+                      Regenerate Event Short Titles
+                    </>
+                  )}
+                </Button>
+                <p className="text-xs text-gray-500 mt-1">
+                  Fix incorrect short titles using improved AI prompt (processes unique events only, ~119 instead of 179)
+                </p>
+              </div>
+
+              <div>
+                <Button 
+                  variant="outline" 
+                  onClick={handleFixRecurringIds}
+                  disabled={isFixingIds}
+                  className="gap-2"
+                >
+                  {isFixingIds ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Fixing...
+                    </>
+                  ) : (
+                    <>
+                      <DatabaseZap className="w-4 h-4" />
+                      Fix Recurring Event IDs
+                    </>
+                  )}
+                </Button>
+                <p className="text-xs text-gray-500 mt-1">
+                  Assign recurrence_id to recurring events missing one (required before migration)
+                </p>
+              </div>
+
+              <div>
+                <Button 
+                  variant="default" 
+                  onClick={handleMigrateRecurringEvents}
+                  disabled={isMigrating}
+                  className="gap-2"
+                >
+                  {isMigrating ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Migrating...
+                    </>
+                  ) : (
+                    <>
+                      <Database className="w-4 h-4" />
+                      Migrate Recurring Events
+                    </>
+                  )}
+                </Button>
+                <p className="text-xs text-gray-500 mt-1">
+                  Convert bulk recurring events to master patterns (63 events → 3 patterns for better performance)
+                </p>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>

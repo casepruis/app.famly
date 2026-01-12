@@ -53,7 +53,7 @@ const useEventWebSocket = (reload) => {
 };
 import { ScheduleEvent, FamilyMember, User, Task } from "@/api/entities";
 import {
-  addDays, addWeeks, addMonths, addYears, getHours,
+  addDays, addWeeks, addMonths, addYears, subWeeks, getHours,
   parseISO, startOfDay, endOfDay, startOfWeek, format
 } from "date-fns";
 import { nl, es, fr, de, it, pt } from 'date-fns/locale';
@@ -65,6 +65,7 @@ import { useHeaderActions } from "@/pages/Layout";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar as CalendarPicker } from "@/components/ui/calendar";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -75,7 +76,7 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
 } from "@/components/ui/dropdown-menu";
-import { Check, Users, LayoutGrid, CalendarDays, Maximize, Minimize, Star, ChevronLeft, ChevronRight, Calendar, Settings } from "lucide-react";
+import { Check, Users, LayoutGrid, CalendarDays, Maximize, Minimize, Star, ChevronLeft, ChevronRight, Calendar, Settings, AlertTriangle, Trash2 } from "lucide-react";
 import Joyride from "../components/common/Joyride";
 import { useToast } from "@/components/ui/use-toast";
 
@@ -180,7 +181,10 @@ export default function Schedule() {
   const [dashboardFavorite, setDashboardFavorite] = useState(null);
   const [isMembersSidebarOpen, setIsMembersSidebarOpen] = useState(false);
   const [isAiProcessing, setIsAiProcessing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [isLoadingDelete, setIsLoadingDelete] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [eventToDelete, setEventToDelete] = useState(null);
   const familyId = user?.family_id;
   
   const navigate = useNavigate();
@@ -452,7 +456,7 @@ export default function Schedule() {
           tasks: reviewPayload.aiResult?.suggestedTasks?.length || 0,
           insights: reviewPayload.planningInsights?.length || 0
         });
-        setIsAiProcessing(false);
+        // Keep spinner visible - will be hidden after save completes
         setIsReviewDialogOpen(true);
       } else {
         console.log('🔍 [SCHEDULE] No suggestions, proceeding directly to save');
@@ -476,16 +480,32 @@ export default function Schedule() {
   const handleConfirmSave = async (finalEventData, tasksToCreate, editType = "single") => {
     console.log('🔍 [SCHEDULE] handleConfirmSave called with:', {
       finalEventData: finalEventData?.title,
-      tasksToCreate: tasksToCreate,
+      hasId: !!finalEventData?.id,
+      recurrence_id: finalEventData?.recurrence_id,
+      recurrence_pattern_id: finalEventData?.recurrence_pattern_id,
+      is_recurring: finalEventData?.is_recurring,
+      assignment_ids: finalEventData?.assignment_ids,
       tasksCount: tasksToCreate?.length,
-      editType
+      editType,
+      fullEventData: finalEventData // Log the complete object
     });
     
+    setIsSaving(true);
     try {
-      const isUpdate = reviewData && reviewData.initialData && reviewData.initialData.id;
+      // Check if this is an update based on the event data having an ID
+      const isUpdate = !!(finalEventData && finalEventData.id);
+      console.log('🔍 [SCHEDULE] isUpdate:', isUpdate, 'eventId:', finalEventData?.id);
 
       if (isUpdate) {
-        const initialEvent = reviewData.initialData;
+        const initialEvent = finalEventData; // Use the event data directly
+        console.log('🔍 [SCHEDULE] initialEvent:', {
+          id: initialEvent.id,
+          title: initialEvent.title,
+          recurrence_id: initialEvent.recurrence_id,
+          recurrence_pattern_id: initialEvent.recurrence_pattern_id,
+          is_recurring: initialEvent.is_recurring,
+          assignment_ids: initialEvent.assignment_ids
+        });
         const wasRecurring = initialEvent.is_recurring || !!initialEvent.recurrence_id;
         const isNowRecurring = finalEventData.is_recurring;
 
@@ -495,25 +515,45 @@ export default function Schedule() {
           await ScheduleEvent.bulkCreate(eventsToCreate);
           toast({ title: t("eventSeriesCreated"), description: t("eventSeriesCreatedDescription", { title: finalEventData.title }) , duration: 5000 });
         } else if (editType === "series" && wasRecurring) {
-          const seriesEvents = await ScheduleEvent.filter({ recurrence_id: initialEvent.recurrence_id });
-          const originalStartTime = parseISO(initialEvent.start_time);
-          const newStartTime = parseISO(finalEventData.start_time);
-          const timeDiff = newStartTime.getTime() - originalStartTime.getTime();
-
-          for (const ev of seriesEvents) {
-            if (!ev.is_series_exception) {
-              const updatedStartTime = new Date(parseISO(ev.start_time).getTime() + timeDiff);
-              const updatedEndTime = new Date(parseISO(ev.end_time).getTime() + timeDiff);
-              // eslint-disable-next-line no-await-in-loop
-              await ScheduleEvent.update(ev.id, {
-                ...finalEventData,
-                start_time: updatedStartTime.toISOString(),
-                end_time: updatedEndTime.toISOString(),
-                is_recurring: true,
-              });
-            }
+          // OUTLOOK-STYLE: Update master pattern only (fast!)
+          if (!initialEvent.recurrence_pattern_id) {
+            console.error('❌ [SCHEDULE] Cannot update series without pattern_id');
+            toast({ 
+              title: t("error") || "Error", 
+              description: "Cannot update series: missing pattern ID. Please migrate this series first.",
+              variant: "destructive",
+              duration: 8000 
+            });
+            return;
           }
-          toast({ title: t("seriesUpdated"), description: t("seriesUpdatedDescription", { title: finalEventData.title }) , duration: 5000 });
+          
+          console.log('🔍 [SCHEDULE] Updating master pattern:', initialEvent.recurrence_pattern_id);
+          
+          // Update the master pattern
+          const response = await fetch(`/api/recurrence_patterns/${initialEvent.recurrence_pattern_id}`, {
+            method: 'PUT',
+            headers: {
+              'Authorization': `Bearer ${localStorage.getItem('famlyai_token')}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              title: finalEventData.title,
+              description: finalEventData.description,
+              category: finalEventData.category,
+              location: finalEventData.location,
+              family_member_ids: finalEventData.family_member_ids,
+              start_time: finalEventData.start_time,
+              end_time: finalEventData.end_time
+            })
+          });
+          
+          if (!response.ok) throw new Error('Failed to update pattern');
+          
+          toast({ 
+            title: t("seriesUpdated") || "Series updated", 
+            description: t("seriesUpdatedDescription", { title: finalEventData.title }) || `Updated master pattern for "${finalEventData.title}"`,
+            duration: 5000 
+          });
         } else {
           const updateData = { ...finalEventData };
           if (wasRecurring && (!isNowRecurring || editType === "single")) {
@@ -585,96 +625,113 @@ export default function Schedule() {
           });
         }
       } else {
-        const eventsToCreate = generateRecurringEvents({ ...finalEventData, family_id: familyId });
-        const savedEvents = await ScheduleEvent.bulkCreate(eventsToCreate);
-        requestTracker.current.log('ScheduleEvent.bulkCreate', { count: eventsToCreate.length });
-        const primaryEventId = savedEvents.length > 0 ? savedEvents[0].id : null;
+        // Create new event
+        console.log('🔍 [SCHEDULE] Creating new event - is_recurring:', finalEventData.is_recurring);
+        console.log('🔍 [SCHEDULE] recurrence_pattern:', finalEventData.recurrence_pattern);
+        console.log('🔍 [SCHEDULE] Full event data:', finalEventData);
+        
+        if (finalEventData.is_recurring) {
+          // OUTLOOK-STYLE: Create recurrence pattern (1 DB row generates many occurrences)
+          console.log('🔍 [SCHEDULE] Creating recurrence pattern');
+          const patternData = {
+            title: finalEventData.title,
+            description: finalEventData.description || '',
+            category: finalEventData.category || 'other',
+            location: finalEventData.location || '',
+            start_time: finalEventData.start_time,
+            end_time: finalEventData.end_time,
+            timezone: 'Europe/Amsterdam',
+            recurrence_rule: finalEventData.recurrence_pattern, // daily/weekly/monthly/yearly
+            recurrence_interval: 1,
+            recurrence_end_date: null,
+            recurrence_count: null,
+            family_member_ids: finalEventData.family_member_ids || [],
+          };
+          
+          // Import fetchWithAuth for authenticated API calls
+          const { fetchWithAuth } = await import('@/api/entities');
+          const createdPattern = await fetchWithAuth('/recurrence_patterns/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(patternData),
+          });
+          
+          console.log('✅ [SCHEDULE] Pattern created:', createdPattern.id);
+          
+          toast({
+            title: t("eventSeriesCreated") || "Event series created",
+            description: t("eventSeriesCreatedDescription", { title: finalEventData.title }) || `Created recurring pattern for ${finalEventData.title}`,
+            duration: 5000
+          });
+        } else {
+          // Single event
+          const eventsToCreate = [{ ...finalEventData, family_id: familyId, recurrence_id: null }];
+          const savedEvents = await ScheduleEvent.bulkCreate(eventsToCreate);
+          requestTracker.current.log('ScheduleEvent.bulkCreate', { count: 1 });
+          const primaryEventId = savedEvents.length > 0 ? savedEvents[0].id : null;
 
-        if (tasksToCreate && tasksToCreate.length > 0 && primaryEventId) {
-          try {
-            console.log('🔍 [SCHEDULE] Creating tasks for new event');
-            console.log('🔍 [SCHEDULE] tasksToCreate received:', tasksToCreate);
-            console.log('🔍 [SCHEDULE] primaryEventId:', primaryEventId);
-            console.log('🔍 [SCHEDULE] familyId:', familyId);
-            
-            const tasksPayload = tasksToCreate.map((task, index) => {
-              console.log(`🔍 [SCHEDULE] Processing task ${index}:`, task);
-              const payload = {
+          if (tasksToCreate && tasksToCreate.length > 0 && primaryEventId) {
+            try {
+              console.log('🔍 [SCHEDULE] Creating tasks for new event');
+              const tasksPayload = tasksToCreate.map((task) => ({
                 ...task,
                 family_id: familyId,
                 status: "todo",
                 ai_suggested: true,
                 related_event_id: primaryEventId,
-              };
-              console.log(`🔍 [SCHEDULE] Task ${index} payload:`, payload);
-              return payload;
-            });
-            
-            console.log('🔍 [SCHEDULE] Final tasks payload:', tasksPayload);
-            
-            // Validate payload before sending
-            const invalidTasks = tasksPayload.filter(task => !task.title || !task.family_id);
-            if (invalidTasks.length > 0) {
-              console.error('🚨 [SCHEDULE] Invalid tasks in payload:', invalidTasks);
-              throw new Error(`Invalid tasks detected: ${invalidTasks.length} tasks missing required fields`);
+              }));
+              
+              await Task.bulkCreate(tasksPayload);
+              requestTracker.current.log('Task.bulkCreate', { count: tasksPayload.length });
+              console.log('🔍 [SCHEDULE] Tasks created successfully');
+              toast({
+                title: t("tasksCreated") || "Tasks Created",
+                description: `${tasksToCreate.length} task(s) added to your list`,
+                duration: 3000
+              });
+            } catch (taskError) {
+              console.error('🚨 [SCHEDULE] Error creating tasks:', taskError);
+              toast({
+                title: "Error Creating Tasks",
+                description: `Failed to create tasks: ${taskError.message || 'Unknown error'}`,
+                variant: "destructive",
+                duration: 5000
+              });
             }
-            
-            console.log('🔍 [SCHEDULE] About to call Task.bulkCreate with', tasksPayload.length, 'tasks');
-            const createdTasks = await Task.bulkCreate(tasksPayload);
-            console.log('🔍 [SCHEDULE] Task.bulkCreate returned:', createdTasks);
-            requestTracker.current.log('Task.bulkCreate (new event)', { count: tasksPayload.length });
-            console.log('🔍 [SCHEDULE] Tasks created successfully');
-            toast({
-              title: t("tasksCreated") || "Tasks Created", 
-              description: `${tasksToCreate.length} task(s) added to your list`,
-              duration: 3000
-            });
-          } catch (taskError) {
-            console.error('🚨 [SCHEDULE] Error creating tasks for new event:', taskError);
-            toast({
-              title: "Error Creating Tasks",
-              description: `Failed to create tasks: ${taskError.message || 'Unknown error'}`,
-              variant: "destructive", 
-              duration: 5000
-            });
           }
-        } else {
-          console.log('🔍 [SCHEDULE] Not creating tasks:', {
-            hasTasksToCreate: !!tasksToCreate,
-            taskCount: tasksToCreate?.length,
-            hasPrimaryEventId: !!primaryEventId
-          });
-        }
-
-          toast({
-            title: t("eventSaved"),
-            description:
-              t("eventSavedDescription", { title: finalEventData.title }) +
-              (eventsToCreate.length > 1 ? ` (${t("instancesCreated", { count: eventsToCreate.length })})` : ""),
-            duration: 5000 
-          });
           
-          // Close dialogs - WebSocket will handle data refresh
-          setIsEventDialogOpen(false);
-          setIsReviewDialogOpen(false);        // --- Actionable notification for event assignees (toast + push) ---
-        const assignees = Array.isArray(finalEventData.family_member_ids) ? finalEventData.family_member_ids : [];
-        if (user && assignees.includes(user.id)) {
-          let assignerName = user.name || "Someone";
-          const notifTitle = t("event.assignedToYouTitle") || "New Event Scheduled";
-          const notifBody = `${assignerName} scheduled an event for you: ${finalEventData.title}`;
-          toast({ title: notifTitle, description: notifBody, duration: 5000 });
-          // Push notification
-          triggerPushNotification({
-            title: notifTitle,
-            body: notifBody,
-            url: window.location.origin + createPageUrl ? createPageUrl('Schedule') : '/schedule',
+          toast({
+            title: t("eventCreated") || "Event created",
+            description: t("eventCreatedDescription", { title: finalEventData.title}) || `${finalEventData.title} added to your schedule`,
+            duration: 5000
           });
         }
+      }
+      
+      // Close dialogs - WebSocket will handle data refresh
+      setIsEventDialogOpen(false);
+      setIsReviewDialogOpen(false);
+      
+      // --- Actionable notification for event assignees (toast + push) ---
+      const assignees = Array.isArray(finalEventData.family_member_ids) ? finalEventData.family_member_ids : [];
+      if (user && assignees.includes(user.id)) {
+        let assignerName = user.name || "Someone";
+        const notifTitle = t("event.assignedToYouTitle") || "New Event Scheduled";
+        const notifBody = `${assignerName} scheduled an event for you: ${finalEventData.title}`;
+        toast({ title: notifTitle, description: notifBody, duration: 5000 });
+        // Push notification
+        triggerPushNotification({
+          title: notifTitle,
+          body: notifBody,
+          url: window.location.origin + createPageUrl ? createPageUrl('Schedule') : '/schedule',
+        });
       }
     } catch (error) {
       console.error("Error during final save:", error);
       toast({ title: t("saveFailed"), description: t("somethingWentWrong"), variant: "destructive", duration: 5000  });
     } finally {
+      setIsSaving(false);
+      setIsAiProcessing(false);
       setIsReviewDialogOpen(false);
       setReviewData(null);
       setSelectedEvent(null);
@@ -684,91 +741,139 @@ export default function Schedule() {
     }
   };
 
-  const handleDeleteEvent = async (event) => {
-    let deletionSuccessful = false;
-
-    if (event.recurrence_id && !event.is_series_exception) {
-      const action = window.confirm(
-        `${t("recurringEventWarning")}\n\n${t("chooseDeletionOption")}\n\n${t("okOption")} = ${t("deleteEntireSeries")}\n${t("cancelOption")} = ${t("deleteOnlyThisOccurrence")}`
-      );
-
-      if (action) {
-        try {
-          setIsLoadingDelete(true);
-          const allSeriesEvents = await ScheduleEvent.filter({ recurrence_id: event.recurrence_id });
-          requestTracker.current.log('ScheduleEvent.filter', { recurrence_id: event.recurrence_id, count: allSeriesEvents.length });
-          let deletedTasksCount = 0;
-
-          for (const seriesEvent of allSeriesEvents) {
-            const relatedTasks = (await Task.filter({ related_event_id: seriesEvent.id }))
-              .filter((task) => task.related_event_id === seriesEvent.id);
-            if (relatedTasks.length > 0) {
-              for (const task of relatedTasks) await Task.delete(task.id);
-              deletedTasksCount += relatedTasks.length;
-            }
-            await ScheduleEvent.delete(seriesEvent.id);
-          }
-
-          toast({ duration: 5000,
-            title: t("seriesDeleted"),
-            description: t("seriesDeletedDescription", { title: event.title, count: deletedTasksCount }),
-          });
-          deletionSuccessful = true;
-        } catch (error) {
-          console.error("Error deleting event series:", error);
-          toast({ title: t("deleteFailed"), description: t("couldNotDeleteSeries"), variant: "destructive", duration: 5000  });
-        } finally {
-          setIsLoadingDelete(false);
-        }
-      } else {
-        try {
-          const relatedTasks = (await Task.filter({ related_event_id: event.id }))
-            .filter((task) => task.related_event_id === event.id);
-          if (relatedTasks.length > 0) {
-            const shouldDeleteTasks = window.confirm(t("confirmDeleteRelatedTasks", { count: relatedTasks.length }));
-            if (shouldDeleteTasks) {
-              for (const task of relatedTasks) {
-                await Task.delete(task.id);
-              }
-            }
-          }
-
-          await ScheduleEvent.update(event.id, {
-            is_recurring: false,
-            is_series_exception: true,
-            original_recurrence_id: event.recurrence_id,
-            recurrence_id: null,
-          });
-          toast({ title: t("eventDeleted"), description: t("singleOccurrenceDeletedDescription", { title: event.title }), duration: 5000  });
-          deletionSuccessful = true;
-        } catch (error) {
-          console.error("Error deleting single event:", error);
-          toast({ title: t("deleteFailed"), description: t("somethingWentWrong"), variant: "destructive", duration: 5000  });
-        }
-      }
+  const handleDeleteEvent = async (event, deleteType = 'single') => {
+    // deleteType can be: 'single', 'occurrence', 'series'
+    if (deleteType === 'series') {
+      await deleteEntireSeries(event);
+    } else if (deleteType === 'occurrence') {
+      await deleteSingleOccurrence(event);
     } else {
-      if (window.confirm(t("confirmDeleteEvent", { title: event.title }))) {
-        try {
-          const relatedTasks = (await Task.filter({ related_event_id: event.id }))
-            .filter((task) => task.related_event_id === event.id);
+      await deleteSingleEvent(event);
+    }
+  };
+
+  const deleteEntireSeries = async (event) => {
+    let deletionSuccessful = false;
+    try {
+      setIsLoadingDelete(true);
+      
+      if (event.recurrence_pattern_id) {
+        // OUTLOOK-STYLE: Delete the master pattern (fast!)
+        console.log('🗑️ Deleting pattern:', event.recurrence_pattern_id);
+        const response = await fetch(`/api/recurrence_patterns/${event.recurrence_pattern_id}`, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('famlyai_token')}`
+          }
+        });
+        
+        if (!response.ok) throw new Error('Failed to delete pattern');
+        
+        toast({ 
+          duration: 5000,
+          title: t("seriesDeleted") || "Series deleted",
+          description: t("seriesDeletedDescription", { title: event.title, count: 0 }) || `Deleted series "${event.title}"`,
+        });
+        deletionSuccessful = true;
+      } else {
+        // LEGACY: Delete all individual events with same recurrence_id
+        const allSeriesEvents = await ScheduleEvent.filter({ recurrence_id: event.recurrence_id });
+        requestTracker.current.log('ScheduleEvent.filter', { recurrence_id: event.recurrence_id, count: allSeriesEvents.length });
+        let deletedTasksCount = 0;
+
+        for (const seriesEvent of allSeriesEvents) {
+          const relatedTasks = (await Task.filter({ related_event_id: seriesEvent.id }))
+            .filter((task) => task.related_event_id === seriesEvent.id);
           if (relatedTasks.length > 0) {
-            const shouldDeleteTasks = window.confirm(t("confirmDeleteRelatedTasks", { count: relatedTasks.length }));
-            if (shouldDeleteTasks) {
-              for (const task of relatedTasks) {
-                await Task.delete(task.id);
-              }
+            for (const task of relatedTasks) await Task.delete(task.id);
+            deletedTasksCount += relatedTasks.length;
+          }
+          await ScheduleEvent.delete(seriesEvent.id);
+        }
+
+        toast({ duration: 5000,
+          title: t("seriesDeleted"),
+          description: t("seriesDeletedDescription", { title: event.title, count: deletedTasksCount }),
+        });
+        deletionSuccessful = true;
+      }
+    } catch (error) {
+      console.error("Error deleting event series:", error);
+      toast({ title: t("deleteFailed"), description: t("couldNotDeleteSeries"), variant: "destructive", duration: 5000  });
+    } finally {
+      setIsLoadingDelete(false);
+    }
+  };
+
+  const deleteSingleOccurrence = async (event) => {
+    try {
+      if (event.recurrence_pattern_id) {
+        // OUTLOOK-STYLE: Create deletion exception (marks this occurrence as deleted)
+        console.log('🗑️ Creating deletion exception for:', event.start_time);
+        const response = await fetch(`/api/recurrence_patterns/${event.recurrence_pattern_id}/exceptions?exception_date=${encodeURIComponent(event.start_time)}&is_deletion=true`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('famlyai_token')}`
+          }
+        });
+        
+        if (!response.ok) throw new Error('Failed to create deletion exception');
+        
+        toast({ 
+          title: t("eventDeleted") || "Occurrence deleted", 
+          description: t("singleOccurrenceDeletedDescription", { title: event.title }) || `Deleted one occurrence of "${event.title}"`,
+          duration: 5000  
+        });
+      } else {
+        // LEGACY: Mark as exception
+        const relatedTasks = (await Task.filter({ related_event_id: event.id }))
+          .filter((task) => task.related_event_id === event.id);
+        if (relatedTasks.length > 0) {
+          const shouldDeleteTasks = window.confirm(t("confirmDeleteRelatedTasks", { count: relatedTasks.length }));
+          if (shouldDeleteTasks) {
+            for (const task of relatedTasks) {
+              await Task.delete(task.id);
             }
           }
+        }
 
-          await ScheduleEvent.delete(event.id);
-          requestTracker.current.log('ScheduleEvent.delete', { eventId: event.id });
-          toast({ title: t("eventDeleted"), description: t("eventDeletedDescription", { title: event.title }) , duration: 5000 });
-          deletionSuccessful = true;
-        } catch (error) {
-          console.error("Error deleting event:", error);
-          toast({ title: t("deleteFailed"), description: t("somethingWentWrong"), variant: "destructive" , duration: 5000 });
+        await ScheduleEvent.update(event.id, {
+          is_recurring: false,
+          is_series_exception: true,
+          original_recurrence_id: event.recurrence_id,
+          recurrence_id: null,
+        });
+        toast({ title: t("eventDeleted"), description: t("singleOccurrenceDeletedDescription", { title: event.title }), duration: 5000  });
+      }
+    } catch (error) {
+      console.error("Error deleting single event:", error);
+      toast({ title: t("deleteFailed"), description: t("somethingWentWrong"), variant: "destructive", duration: 5000  });
+    }
+  };
+
+  const deleteSingleEvent = async (event) => {
+    if (!window.confirm(t("confirmDeleteEvent", { title: event.title }))) return;
+
+    let deletionSuccessful = false;
+    try {
+      const relatedTasks = (await Task.filter({ related_event_id: event.id }))
+        .filter((task) => task.related_event_id === event.id);
+      if (relatedTasks.length > 0) {
+        const shouldDeleteTasks = window.confirm(t("confirmDeleteRelatedTasks", { count: relatedTasks.length }));
+        if (shouldDeleteTasks) {
+          for (const task of relatedTasks) {
+            await Task.delete(task.id);
+          }
         }
       }
+
+      await ScheduleEvent.delete(event.id);
+      requestTracker.current.log('ScheduleEvent.delete', { eventId: event.id });
+      toast({ title: t("eventDeleted"), description: t("eventDeletedDescription", { title: event.title }) , duration: 5000 });
+      deletionSuccessful = true;
+    } catch (error) {
+      console.error("Error deleting event:", error);
+      toast({ title: t("deleteFailed"), description: t("somethingWentWrong"), variant: "destructive" , duration: 5000 });
     }
 
     if (deletionSuccessful) {
@@ -922,7 +1027,9 @@ export default function Schedule() {
         <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm">
           <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
           <div className="mt-4 text-blue-700 font-semibold text-xl">FamlyAI is trying to help...</div>
-          <div className="mt-2 text-gray-600 text-sm">Analyzing your event and generating suggestions</div>
+          <div className="mt-2 text-gray-600 text-sm">
+            {isSaving ? 'Saving your event...' : 'Analyzing your event and generating suggestions'}
+          </div>
         </div>
       )}
 
@@ -967,6 +1074,7 @@ export default function Schedule() {
         onClose={() => { setIsReviewDialogOpen(false); setReviewData(null); }}
         reviewData={reviewData}
         onConfirm={handleConfirmSave}
+        isSaving={isSaving}
         familyMembers={familyMembers}
       />
     </div>

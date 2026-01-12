@@ -22,9 +22,21 @@ export class EventCreationService {
    */
   async processAndSaveEvent(eventData, editType = "single") {
     try {
-      // FIRST: Save the event to the database
-      const { ScheduleEvent } = await import("@/api/entities");
-      const savedEvent = await ScheduleEvent.create(eventData);
+      let savedEvent = null;
+      
+      // Check if this is a recurring event
+      if (eventData.is_recurring && !eventData.id) {
+        // DON'T create recurring events here - let handleConfirmSave create the pattern
+        console.log('🔍 [EventService] Skipping event creation for recurring event - will create pattern later');
+        savedEvent = {
+          ...eventData,
+          id: null, // Force no ID so handleConfirmSave knows it's a create
+        };
+      } else {
+        // FIRST: Save non-recurring event to the database
+        const { ScheduleEvent } = await import("@/api/entities");
+        savedEvent = await ScheduleEvent.create(eventData);
+      }
       
       // SECOND: Call backend AI agent for analysis (ONE call for everything)
       let aiResult = { suggestedTasks: [] };

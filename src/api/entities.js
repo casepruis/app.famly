@@ -370,7 +370,7 @@ const sanitizeEventPayload = (e) => {
 };
 
 export const ScheduleEvent = {
-  list: () => fetchWithAuth(`/schedule_events`),
+  list: () => fetchWithAuth(`/schedule_events/`),
   filter: (params = {}, orderBy = null, limit = 1000) => {
     const query = buildQueryParams(params, orderBy, limit);
     return fetchWithAuth(
@@ -633,4 +633,53 @@ export const Push = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+};
+
+// ---------- Recurrence Patterns (Outlook-style) ----------
+export const RecurrencePattern = {
+  // Expand patterns into occurrences for calendar display
+  expandForCalendar: async (startDate, endDate) => {
+    const params = new URLSearchParams({
+      start_date: startDate.toISOString(),
+      end_date: endDate.toISOString(),
+    });
+    const occurrences = await fetchWithAuth(`/recurrence_patterns/expand/calendar?${params.toString()}`);
+    // Map pattern_id to recurrence_pattern_id for frontend compatibility
+    return occurrences.map(occ => ({
+      ...occ,
+      recurrence_pattern_id: occ.pattern_id,
+      id: occ.pattern_id + '_' + occ.occurrence_date, // Generate unique ID for each occurrence
+      is_recurring: true, // Mark as recurring so frontend shows series edit dialog
+      is_series_exception: occ.is_exception || false, // Track if this is an exception
+    }));
+  },
+  
+  // Get single pattern by ID
+  get: (id) => fetchWithAuth(`/recurrence_patterns/${id}`),
+  
+  // List all patterns for family
+  filter: (params = {}) => {
+    const query = buildQueryParams(params);
+    return fetchWithAuth(
+      ensureTrailingSlash(`/recurrence_patterns${query ? `?${query}` : ""}`)
+    );
+  },
+  
+  // Create new pattern
+  create: (data) =>
+    fetchWithAuth("/recurrence_patterns/", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  
+  // Update pattern
+  update: (id, data) =>
+    fetchWithAuth(`/recurrence_patterns/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
+  
+  // Delete pattern
+  delete: (id) => 
+    fetchWithAuth(`/recurrence_patterns/${id}`, { method: "DELETE" }),
 };

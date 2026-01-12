@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from "react";
-import { User, Family, FamilyMember, ScheduleEvent, Task } from '@/api/entities';
+import { User, Family, FamilyMember, ScheduleEvent, Task, RecurrencePattern } from '@/api/entities';
 import { toast } from "@/components/ui/use-toast";
+import { addDays } from "date-fns";
 
 const FamilyDataContext = createContext(null);
 
@@ -45,18 +46,38 @@ export function FamilyDataProvider({ children }) {
         return;
       }
       const familyId = currentUser.family_id;
-      const [familyData, membersData, eventsData, tasksData] = await Promise.all([
+      
+      // Calculate date range for pattern expansion (3 months back, 12 months forward)
+      const startDate = addDays(new Date(), -90);
+      const endDate = addDays(new Date(), 365);
+      
+      const [familyData, membersData, expandedEvents, storedEvents, tasksData] = await Promise.all([
         Family.get(familyId).catch(() => null),
         FamilyMember.filter({ family_id: familyId }, "-created_date").catch(() => []),
+        RecurrencePattern.expandForCalendar(startDate, endDate).catch(() => []),
         ScheduleEvent.filter({ family_id: familyId }, "-start_time", 1000).catch(() => []),
         Task.filter({ family_id: familyId }, "due_date", 1000).catch(() => []),
       ]);
+      
+      // Filter out stored events that have a pattern_id (they're generated from patterns now)
+      // Keep only: non-recurring events AND exceptions (is_series_exception = true)
+      const nonPatternEvents = storedEvents.filter(e => 
+        !e.recurrence_pattern_id || e.is_series_exception
+      );
+      
+      // Merge expanded events with non-pattern events
+      const allEvents = [...expandedEvents, ...nonPatternEvents];
+      
       console.log('[FamilyDataContext] 🔍 [API-BATCH] Loaded all family data in batch');
       console.log('[FamilyDataContext] Loaded family:', familyData);
       console.log('[FamilyDataContext] Loaded members:', membersData);
+      console.log('[FamilyDataContext] Expanded patterns:', expandedEvents.length);
+      console.log('[FamilyDataContext] Stored events (total):', storedEvents.length);
+      console.log('[FamilyDataContext] Non-pattern events (kept):', nonPatternEvents.length);
+      console.log('[FamilyDataContext] Total events:', allEvents.length);
       setFamily(familyData);
       setMembers(membersData);
-      setEvents(eventsData);
+      setEvents(allEvents);
       setTasks(tasksData);
     } catch (err) {
       setError(err);
@@ -101,6 +122,23 @@ export function FamilyDataProvider({ children }) {
               return next;
             }
             return prevEvents;
+          });
+        }
+        // --- Recurrence Pattern Updates (Outlook-style) ---
+        if (["recurrence_pattern_created", "recurrence_pattern_updated", "recurrence_pattern_deleted"].includes(type)) {
+          console.log('🔍 [WS] Recurrence pattern update:', type, payload?.id);
+          // Reload expanded events from patterns (this regenerates all occurrences)
+          const startDate = addDays(new Date(), -90);
+          const endDate = addDays(new Date(), 365);
+          RecurrencePattern.expandForCalendar(startDate, endDate).then(expandedEvents => {
+            setEvents(prevEvents => {
+              // Keep stored events (non-recurring + exceptions), replace generated ones
+              const storedEvents = prevEvents.filter(e => !e.recurrence_pattern_id || e.is_series_exception);
+              return [...expandedEvents, ...storedEvents];
+            });
+            console.log('[WS] ✅ Refreshed pattern occurrences after pattern update');
+          }).catch(err => {
+            console.error('[WS] Failed to refresh patterns:', err);
           });
         }
         // --- Tasks ---

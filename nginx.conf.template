@@ -33,7 +33,7 @@ http {
     # --- Optional: proxy API calls to your backend (adjust the URL!)
     # Example: http://backend.internal:8000
     location /api/ {
-      proxy_pass ${API_URL};              # e.g. https://famly-backend.internal...  (NO trailing slash)
+      proxy_pass ${API_URL}/api/;         # e.g. https://famly-backend.internal.../api/
       proxy_http_version 1.1;
 
       # 🔑 Route & TLS: use the upstream host for both Host and SNI

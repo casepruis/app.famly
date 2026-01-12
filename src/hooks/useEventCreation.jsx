@@ -254,8 +254,23 @@ export function useEventCreation() {
 
     try {
       if (deleteSeries && event.recurrence_id) {
+        // 🚨 CRITICAL: Validate recurrence_id exists to prevent deleting all events
+        if (!event.recurrence_id) {
+          console.error('🚨 [useEventCreation] Cannot delete series: no recurrence_id!');
+          throw new Error('Invalid series deletion: recurrence_id is missing');
+        }
+        
         // Delete all events in the series
         const seriesEvents = await ScheduleEvent.filter({ recurrence_id: event.recurrence_id });
+        
+        // Double-check we're deleting the right events
+        if (seriesEvents.length === 0) {
+          console.warn('⚠️ [useEventCreation] No events found for series deletion');
+          throw new Error('No events found for this series');
+        }
+        
+        console.log(`🗑️ [useEventCreation] Deleting ${seriesEvents.length} events in series ${event.recurrence_id}`);
+        
         for (const ev of seriesEvents) {
           await ScheduleEvent.delete(ev.id);
         }
